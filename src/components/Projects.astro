@@ -1,0 +1,190 @@
+---
+// One sheet per project: the work drawn in a frame, with the real screenshots or the real terminal output inside.
+// Frame lines (.f) and dimensions draw in as the sheet arrives; see unfoldSheets in journey.ts.
+import { getImage } from "astro:assets";
+import { PROJECTS } from "../projects";
+
+const pictures = await Promise.all(
+  PROJECTS.map(async ({ media }) =>
+    media.kind === "site"
+      ? {
+          desktop: await getImage({ src: media.desktop, width: 1200, format: "webp" }),
+          phone: await getImage({ src: media.phone, width: 400, format: "webp" }),
+          // Height of the screenshot when drawn 756 units wide, so it keeps its proportions.
+          desktopHeight: Math.round((756 * media.desktop.height) / media.desktop.width),
+          phoneHeight: Math.round((186 * media.phone.height) / media.phone.width),
+        }
+      : null,
+  ),
+);
+const LINE_GAP = 36;
+---
+
+<section class="projects" id="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title" class="hidden-text">Projects</h2>
+  {
+    PROJECTS.map(({ name, line, facts, link, media }, index) => {
+      const picture = pictures[index];
+      return (
+        <article class="sheet" data-sheet>
+          <div class="about" data-about>
+            <h3>{name}</h3>
+            <p>{line}</p>
+            <ul class="facts">
+              {facts.map((fact) => (
+                <li>{fact}</li>
+              ))}
+            </ul>
+            {link && (
+              <p>
+                <a class="open" href={link.href}>
+                  {link.label}
+                </a>
+              </p>
+            )}
+          </div>
+
+          {media.kind === "site" && picture && (
+            <svg class="figure" viewBox="0 0 1000 720" role="img" aria-label={`${name}: the website on a desktop and on a phone`}>
+              <defs>
+                <clipPath id={`screen-${index}`}>
+                  <rect x="22" y="102" width="756" height="476" />
+                </clipPath>
+                <clipPath id={`phone-${index}`}>
+                  <rect x="782" y="222" width="186" height="396" rx="14" />
+                </clipPath>
+              </defs>
+              <g class="dimension" data-dimension>
+                <path d="M20 36H780M20 28V44M780 28V44" />
+                <text x="400" y="22">1440 px</text>
+              </g>
+              <rect class="f" x="20" y="60" width="760" height="520" rx="10" />
+              <path class="f" d="M20 100H780" />
+              <circle class="f" cx="44" cy="80" r="5" />
+              <circle class="f" cx="62" cy="80" r="5" />
+              <circle class="f" cx="80" cy="80" r="5" />
+              <rect class="f" x="120" y="70" width="300" height="20" rx="10" />
+              <text class="address" x="138" y="85">
+                {media.address}
+              </text>
+              <image data-shot href={picture.desktop.src} x="22" y="102" width="756" height={picture.desktopHeight} clip-path={`url(#screen-${index})`} />
+              <rect class="f solid" x="770" y="190" width="210" height="440" rx="30" />
+              <path class="f" d="M855 208H895" />
+              <image data-shot href={picture.phone.src} x="782" y="222" width="186" height={picture.phoneHeight} clip-path={`url(#phone-${index})`} />
+              <g class="dimension" data-dimension>
+                <path d="M770 660H980M770 652V668M980 652V668" />
+                <text x="875" y="692">390 px</text>
+              </g>
+            </svg>
+          )}
+
+          {media.kind === "terminal" && (
+            <svg class="figure" viewBox="0 0 1000 720" role="img" aria-label={`${name}: its output in a terminal`}>
+              <rect class="f" x="20" y="40" width="960" height="640" rx="10" />
+              <path class="f" d="M20 80H980" />
+              <circle class="f" cx="44" cy="60" r="5" />
+              <circle class="f" cx="62" cy="60" r="5" />
+              <circle class="f" cx="80" cy="60" r="5" />
+              {media.lines.map((text, row) => (
+                <text class:list={["row", { typed: text.startsWith("$") }]} x="60" y={130 + row * LINE_GAP} data-row xml:space="preserve">
+                  {text}
+                </text>
+              ))}
+            </svg>
+          )}
+        </article>
+      );
+    })
+  }
+</section>
+
+<style>
+  .sheet {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 4vw;
+    padding: var(--header) var(--gutter) 5rem;
+  }
+  .about {
+    display: grid;
+    gap: 1.3rem;
+  }
+  h3 {
+    font-size: min(clamp(2.2rem, 3.8vw, 4.6rem), 11svh);
+  }
+  .about p {
+    max-width: 38ch;
+    font-size: clamp(1.1rem, 1.35vw, 1.4rem);
+    line-height: 1.45;
+    color: var(--text-soft);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+    border: 1.5px solid var(--line-faint);
+    width: fit-content;
+  }
+  .facts li {
+    padding: 0.45rem 0.9rem;
+    font-weight: 600;
+    font-stretch: 82%;
+  }
+  .facts li + li {
+    border-left: 1.5px solid var(--line-faint);
+  }
+  .open {
+    font-weight: 650;
+    color: var(--mark);
+  }
+  .figure {
+    width: 100%;
+    max-height: 74svh;
+    overflow: visible;
+  }
+  .figure :is(rect, path, circle) {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .figure .solid {
+    fill: var(--ground);
+  }
+  .figure .dimension path {
+    stroke: rgb(232 240 249 / 60%);
+    stroke-width: 1.2;
+  }
+  .figure text {
+    font-family: "Instrument Sans Variable", sans-serif;
+    font-stretch: 75%;
+    fill: rgb(232 240 249 / 60%);
+  }
+  .dimension text {
+    font-size: 16px;
+    text-anchor: middle;
+  }
+  .address {
+    font-size: 15px;
+  }
+  .figure .row {
+    font: 500 19px ui-monospace, "Cascadia Code", Consolas, monospace;
+    fill: var(--line);
+    white-space: pre;
+  }
+  .figure .typed {
+    fill: var(--mark);
+  }
+
+  @media (max-width: 899px) {
+    .sheet {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      gap: 2rem;
+    }
+  }
+</style>

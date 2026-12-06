@@ -1,0 +1,161 @@
+---
+// The hero and the four services over one drawing. With motion, the view stays in place and each step zooms the
+// drawing to the next service; without motion, the texts read as a normal page under the finished drawing.
+import { SERVICES } from "../services";
+import { SITE } from "../site";
+import Drawing from "./Drawing.astro";
+---
+
+<section class="journey" id="top" data-journey style={`--steps:${SERVICES.length + 1}`}>
+  <div class="view">
+    <Drawing />
+    <div class="texts">
+      <div class="text" data-text>
+        <h1>{SITE.headline}</h1>
+        <p>{SITE.description}</p>
+        <p><a class="button" href="#contact">Get in touch</a></p>
+      </div>
+      {
+        SERVICES.map((service) => (
+          <article class="text" data-text id={service.id}>
+            <h2>{service.name}</h2>
+            <p>{service.line}</p>
+            <ul class="items">
+              {service.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .view {
+    position: relative;
+    padding: var(--header) var(--gutter) 3rem;
+  }
+  .view :global(.drawing) {
+    display: block;
+    width: 100%;
+    height: 70svh;
+  }
+  .texts {
+    display: grid;
+    gap: 4rem;
+  }
+  .text {
+    display: grid;
+    gap: 1.4rem;
+    align-content: center;
+  }
+  .text p {
+    max-width: 30ch;
+    font-size: clamp(1.1rem, 1.4vw, 1.45rem);
+    line-height: 1.45;
+    color: var(--text-soft);
+  }
+  .items {
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+    font-weight: 600;
+    color: var(--mark);
+  }
+
+  /* With motion: one window height per step, the view held in place while the steps play. */
+  :global(.motion) .journey {
+    height: calc(var(--steps) * 100svh);
+  }
+  :global(.motion) .view {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+  /* Between the header and the title block, and never much taller than wide, so neighbouring parts of the
+     drawing stay out of view on tall windows. */
+  :global(.motion) .view :global(.drawing) {
+    position: absolute;
+    top: var(--header);
+    bottom: 4.5rem;
+    right: 0;
+    width: 58vw;
+    height: calc(100% - var(--header) - 4.5rem);
+    max-height: calc(58vw * 0.9);
+    margin-block: auto;
+  }
+  :global(.motion) .texts {
+    position: absolute;
+    left: var(--gutter);
+    top: 0;
+    bottom: 0;
+    width: min(36vw, 36rem);
+    gap: 0;
+  }
+  :global(.motion) .text {
+    grid-area: 1 / 1;
+  }
+  @media (min-width: 900px) {
+    /* The callouts name the items on the drawing; the list stays for screen readers. */
+    :global(.motion) .items {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  /* Upright phones: the drawing above, the text below. */
+  @media (max-width: 899px) and (orientation: portrait) {
+    :global(.motion) .view :global(.drawing) {
+      top: 4rem;
+      bottom: auto;
+      width: 100%;
+      height: 44svh;
+      max-height: none;
+    }
+    :global(.motion) .texts {
+      top: auto;
+      left: var(--gutter);
+      right: var(--gutter);
+      width: auto;
+      height: 50svh;
+      padding-bottom: 2rem;
+    }
+    :global(.motion) .text {
+      align-content: start;
+    }
+  }
+  /* Short upright phones: a smaller drawing leaves the text enough height to show whole. */
+  @media (max-width: 899px) and (orientation: portrait) and (max-height: 700px) {
+    :global(.motion) .view :global(.drawing) {
+      top: 3.5rem;
+      height: 32svh;
+    }
+    :global(.motion) .texts {
+      height: 58svh;
+      padding-bottom: 1.25rem;
+    }
+  }
+  /* Phones on their side: text and drawing side by side, so the text has the full height below the header. */
+  @media (max-width: 899px) and (orientation: landscape) {
+    :global(.motion) .view :global(.drawing) {
+      bottom: 1rem;
+      width: 46vw;
+      height: calc(100% - var(--header) - 1rem);
+    }
+    :global(.motion) .texts {
+      top: var(--header);
+      width: 52vw;
+    }
+    :global(.motion) .text {
+      gap: 0.9rem;
+    }
+  }
+</style>

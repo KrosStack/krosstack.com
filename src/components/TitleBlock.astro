@@ -1,0 +1,45 @@
+---
+// The drawing's title block: which sheet of the page is on screen. journey.ts keeps it current.
+import { SHEETS } from "../drawing";
+import { SITE } from "../site";
+---
+
+<dl class="title-block" data-title-block aria-hidden="true">
+  <div><dt>Project</dt><dd>{SITE.name}</dd></div>
+  <div><dt>Drawing</dt><dd data-sheet-name>{SHEETS[0]}</dd></div>
+  <div><dt>Sheet</dt><dd><span data-sheet-number>1</span> of {SHEETS.length}</dd></div>
+</dl>
+
+<style>
+  .title-block {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    :global(.motion) .title-block {
+      position: fixed;
+      z-index: 10;
+      right: var(--gutter);
+      bottom: 1.4rem;
+      display: grid;
+      grid-template-columns: auto auto auto;
+      margin: 0;
+      border: 1.5px solid rgb(232 240 249 / 60%);
+      background: var(--ground);
+      font-size: 0.85rem;
+    }
+  }
+  div {
+    padding: 0.45rem 0.9rem;
+  }
+  div + div {
+    border-left: 1.5px solid rgb(232 240 249 / 60%);
+  }
+  dt {
+    font-stretch: 75%;
+    color: rgb(232 240 249 / 60%);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+</style>
