@@ -1,0 +1,26 @@
+---
+import "@fontsource-variable/instrument-sans/wdth.css";
+import "../styles/global.css";
+import { IS_DRAFT, SITE } from "../site";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{SITE.name}</title>
+    <meta name="description" content={SITE.description} />
+    <meta name="theme-color" content="#183b62" />
+    {IS_DRAFT && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url).href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      // Without motion (or without JavaScript) the same content reads as a normal page.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

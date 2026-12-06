@@ -1,0 +1,224 @@
+---
+// The technical drawing of a whole software setup. Outlines (.o) draw in on load; each service's details (.d-<id>)
+// and callouts (.c-<id>) draw in when its step plays. Coordinates are in drawing units; views are in drawing.ts.
+import { CALLOUTS, OVERVIEW } from "../drawing";
+import { SERVICES } from "../services";
+
+const cards = [130, 302, 475];
+const rows = [350, 385, 420, 455];
+const rackUnits = [900, 960, 1020, 1080];
+const checklist = [930, 970, 1010];
+---
+
+<svg class="drawing" data-drawing viewBox={OVERVIEW} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <!-- Construction lines: how the parts connect. -->
+  <g class="construction">
+    <path class="o" d="M1100 385H890" />
+    <path class="o" d="M640 716V900" />
+    <path class="o" d="M820 1020H1180" />
+  </g>
+
+  <!-- Software -->
+  <text class="tag" x="100" y="84">Software</text>
+  <g class="dimension">
+    <path class="o" d="M100 118H660M100 110V126M660 110V126" />
+    <text x="380" y="108">1440 px</text>
+  </g>
+  <rect class="o" x="100" y="140" width="560" height="360" rx="10" />
+  <path class="o" d="M100 180H660" />
+  <circle class="o" cx="124" cy="160" r="5" /><circle class="o" cx="142" cy="160" r="5" /><circle class="o" cx="160" cy="160" r="5" />
+  <rect class="o" x="200" y="150" width="300" height="20" rx="10" />
+  <g class="detail d-software">
+    <rect x="130" y="205" width="500" height="64" rx="6" />
+    <path d="M150 230H330M150 250H260" />
+    {
+      cards.map((x) => (
+        <>
+          <rect x={x} y="290" width="155" height="105" rx="6" />
+          <rect x={x + 15} y="305" width="125" height="40" rx="4" />
+          <path d={`M${x + 15} 360H${x + 110}M${x + 15} 377H${x + 80}`} />
+        </>
+      ))
+    }
+    <rect x="130" y="420" width="130" height="36" rx="18" />
+    <path d="M285 430H560M285 447H480" />
+  </g>
+
+  <rect class="o" x="720" y="200" width="170" height="330" rx="26" />
+  <path class="o" d="M785 222H825" />
+  <g class="detail d-software">
+    <rect x="740" y="245" width="130" height="78" rx="8" />
+    {
+      rows.map((y) => (
+        <>
+          <circle cx="754" cy={y} r="8" />
+          <path d={`M770 ${y - 4}H860M770 ${y + 6}H830`} />
+        </>
+      ))
+    }
+    <path d="M780 510H830" />
+  </g>
+
+  <rect class="o" x="130" y="560" width="360" height="215" rx="8" />
+  <path class="o" d="M290 775V815M330 775V815M250 815H370" />
+  <g class="detail d-software">
+    <path d="M200 560V775" />
+    <rect x="220" y="585" width="250" height="30" rx="4" />
+    <path d="M220 640H470M220 670H470M220 700H470M220 730H470M300 640V745M385 640V745" />
+  </g>
+
+  <circle class="o" cx="640" cy="680" r="36" />
+  <text class="glyph" x="640" y="690">{"{ }"}</text>
+  <g class="detail d-software">
+    <path d="M560 500L612 652M805 530L668 662M490 690L604 684" />
+  </g>
+
+  <!-- Publishing -->
+  <text class="tag" x="1100" y="190">Publishing</text>
+  <rect class="o" x="1100" y="280" width="280" height="210" />
+  <path class="o" d="M1100 280L1160 220H1440L1380 280ZM1380 280L1440 220V430L1380 490" />
+  <path class="o" d="M1490 130H1650L1690 170V420H1490ZM1650 130V170H1690" />
+  <g class="detail d-publishing">
+    <path d="M1220 280L1280 220M1250 280L1310 220" />
+    <rect x="1220" y="280" width="30" height="210" />
+    <rect x="1120" y="400" width="85" height="60" />
+    <path d="M1515 190H1640M1515 215H1660M1515 240H1600M1515 280H1660M1515 305H1630M1515 330H1580" />
+    <circle cx="1630" cy="375" r="26" />
+    <path d="M1618 376L1627 385L1644 366" />
+    <path d="M1515 385C1535 365 1545 400 1565 377S1590 390 1600 380" />
+    <path d="M1240 490V560M1230 548L1240 560L1250 548" />
+    <rect x="1150" y="570" width="180" height="110" rx="6" />
+    <rect x="1172" y="635" width="136" height="12" rx="6" />
+    <path d="M1240 680V705M1205 705H1275" />
+    <path d="M1560 560A40 40 0 1 1 1600 600M1588 590L1600 600L1590 612" />
+  </g>
+  <text class="glyph fade f-publishing" x="1162" y="440">2.4</text>
+  <text class="glyph fade f-publishing" x="1600" y="568">2.5</text>
+  <rect class="fill fade f-publishing" x="1172" y="635" width="92" height="12" rx="6" />
+
+  <!-- Hosting -->
+  <text class="tag" x="560" y="884">Hosting</text>
+  <rect class="o" x="560" y="900" width="260" height="250" rx="8" />
+  <path class="o" d="M560 960H820M560 1020H820M560 1080H820" />
+  <circle class="o" cx="790" cy="930" r="5" /><circle class="o" cx="790" cy="990" r="5" /><circle class="o" cx="790" cy="1050" r="5" /><circle class="o" cx="790" cy="1112" r="5" />
+  <ellipse class="o" cx="960" cy="940" rx="70" ry="20" />
+  <path class="o" d="M890 940V1080M1030 940V1080M890 1080A70 20 0 0 0 1030 1080" />
+  <g class="detail d-hosting">
+    {rackUnits.map((y) => <path d={`M590 ${y + 22}H740M590 ${y + 34}H700`} />)}
+    <path d="M890 985A70 20 0 0 0 1030 985M890 1030A70 20 0 0 0 1030 1030" />
+    <path d="M960 1100V1116M952 1108L960 1116L968 1108" />
+    <rect x="915" y="1120" width="90" height="40" rx="4" />
+    <path d="M930 1135H990M930 1146H970" />
+    <path d="M730 870C705 870 700 842 724 836C726 812 760 803 776 822C788 806 826 812 824 838C846 842 845 870 822 870Z" />
+    <path d="M780 870V900" />
+  </g>
+
+  <!-- Advice -->
+  <text class="tag" x="1180" y="884">Advice</text>
+  <rect class="o" x="1180" y="900" width="380" height="250" />
+  <rect class="o" x="1210" y="940" width="90" height="50" /><rect class="o" x="1340" y="940" width="90" height="50" /><rect class="o" x="1470" y="940" width="70" height="50" />
+  <path class="o" d="M1300 965H1340M1430 965H1470M1385 990V1030M1385 1030L1425 1065L1385 1100L1345 1065Z" />
+  <g class="detail d-consultancy">
+    <path d="M1225 960H1285M1225 972H1265M1355 960H1415M1355 972H1395M1485 960H1525M1485 972H1512" />
+    <path d="M1345 1065H1250V1110M1425 1065H1500V1110" />
+    <rect x="1210" y="1110" width="80" height="30" />
+    <rect x="1460" y="1110" width="80" height="30" />
+    {
+      checklist.map((y) => (
+        <>
+          <rect x="1590" y={y} width="18" height="18" />
+          <path d={`M1620 ${y + 9}H1690M1593 ${y + 9}L1599 ${y + 15}L1606 ${y + 3}`} />
+        </>
+      ))
+    }
+    <circle cx="1640" cy="1090" r="34" />
+    <path d="M1664 1114L1700 1150" />
+  </g>
+
+  <!-- Callouts: one per service item, labelled with its name. -->
+  {
+    SERVICES.map((service) =>
+      CALLOUTS[service.id].map((callout, index) => (
+        <g class={`callout c-${service.id}`}>
+          <circle cx={callout.dot[0]} cy={callout.dot[1]} r="6" />
+          <path d={callout.leader} />
+          <text x={callout.label[0]} y={callout.label[1]} class:list={{ "reads-left": callout.readsLeft }}>
+            {service.items[index]}
+          </text>
+        </g>
+      )),
+    )
+  }
+</svg>
+
+<style>
+  .drawing :is(path, rect, circle, ellipse) {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .drawing .detail :is(path, rect, circle) {
+    stroke: var(--line-soft);
+    stroke-width: 1.4;
+  }
+  .drawing .construction path {
+    stroke: var(--line-faint);
+    stroke-dasharray: 6 9;
+  }
+  .drawing .fill {
+    fill: var(--mark);
+    stroke: none;
+  }
+  .drawing text {
+    fill: var(--line);
+    font-family: "Instrument Sans Variable", sans-serif;
+    font-stretch: 75%;
+  }
+  .drawing .tag {
+    font-size: 24px;
+    font-weight: 600;
+    fill: rgb(232 240 249 / 70%);
+  }
+  .dimension text {
+    font-size: 16px;
+    text-anchor: middle;
+    fill: rgb(232 240 249 / 60%);
+  }
+  .drawing .dimension path {
+    stroke-width: 1.2;
+    stroke: rgb(232 240 249 / 60%);
+  }
+  .glyph {
+    font-size: 26px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  .drawing .callout path {
+    stroke: var(--mark);
+    stroke-width: 1.8;
+  }
+  .drawing .callout circle {
+    fill: var(--mark);
+    stroke: none;
+  }
+  .drawing .callout text {
+    fill: var(--mark);
+    font-size: 25px;
+    font-weight: 600;
+  }
+  .drawing .callout .reads-left {
+    text-anchor: end;
+  }
+  /* Without motion the whole drawing shows at once, where all callouts together would only be clutter. */
+  :global(html:not(.motion)) .callout {
+    display: none;
+  }
+  /* On a phone the labels would be too small to read; the items are listed under the text instead. */
+  @media (max-width: 899px) {
+    .drawing .callout text {
+      display: none;
+    }
+  }
+</style>

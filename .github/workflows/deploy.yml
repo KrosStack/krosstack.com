@@ -1,0 +1,57 @@
+# Every change merged into main is checked, built and put on the deploy branch. OVH web hosting follows that
+# branch through a GitHub webhook and copies it into the site's folder, so the live site updates by itself.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# One deploy at a time, in the order the merges happened.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      # Pull requests stop here: they are checked and built, never published.
+      - name: Publish the built site to the deploy branch
+        if: github.event_name != 'pull_request'
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          target="$RUNNER_TEMP/deploy"
+          # Commits stack on the existing branch, so OVH can always fast-forward to the newest one.
+          if git ls-remote --exit-code --heads origin deploy > /dev/null; then
+            git fetch --depth 1 origin deploy
+            git worktree add -B deploy "$target" origin/deploy
+          else
+            git worktree add --orphan -b deploy "$target"
+          fi
+          find "$target" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist/. "$target"/
+          cd "$target"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The built site did not change."
+            exit 0
+          fi
+          git commit -m "Site built from $SOURCE"
+          git push origin deploy

@@ -1,0 +1,110 @@
+:root {
+  --ground: #183b62;
+  --ground-light: #1e4673;
+  --line: #e8f0f9;
+  --line-soft: rgb(232 240 249 / 72%);
+  --line-faint: rgb(232 240 249 / 38%);
+  --text-soft: rgb(232 240 249 / 82%);
+  --mark: #ffd84d;
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --header: 5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Blueprint paper: a fine grid and a coarse one, fixed so it does not travel with the steps. */
+body {
+  margin: 0;
+  color: var(--line);
+  font: 450 1.15rem/1.5 "Instrument Sans Variable", sans-serif;
+  background:
+    linear-gradient(rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(120% 90% at 70% 40%, var(--ground-light), var(--ground) 70%);
+  background-attachment: fixed;
+  background-color: var(--ground);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 650;
+  font-stretch: 82%;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: min(clamp(3rem, 6vw, 7.5rem), 15svh);
+}
+
+h2 {
+  font-size: min(clamp(2.4rem, 4.4vw, 5.4rem), 12svh);
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 4px;
+}
+
+/* Sections that receive focus after a link takes the page to them. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.3rem;
+  padding: 0 1.6rem;
+  border: 2px solid var(--line);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--line);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 180ms,
+    color 180ms;
+}
+
+.button:hover {
+  background: var(--line);
+  color: var(--ground);
+}
+
+/* Read by screen readers, not shown. */
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Drawing labels set in the narrow cut of the type. */
+.tag {
+  font-stretch: 75%;
+  font-weight: 600;
+}

@@ -1,0 +1,167 @@
+---
+import { FORM, LIMITS } from "../contact-copy";
+import { SITE, mailHref } from "../site";
+---
+
+<section class="contact" id="contact" data-sheet>
+  <div class="direct" data-about>
+    <h2>Contact</h2>
+    <a class="mail" href={mailHref}>{SITE.email}</a>
+    <address>
+      <span>{SITE.name}, {SITE.owner}</span>
+      <span>{SITE.street}</span>
+      <span>{SITE.locality}</span>
+      <span>{SITE.country}</span>
+      <span>{SITE.vat}</span>
+    </address>
+  </div>
+  <form
+    action="/contact.php"
+    method="post"
+    data-contact-form
+    data-about
+    data-sending={FORM.sending}
+    data-sent={FORM.sent}
+    data-invalid={FORM.invalid}
+    data-failed={FORM.failed}
+    data-unverified={FORM.unverified}
+  >
+    <input type="hidden" name="elapsed" value="" />
+    <!-- Left empty by people; bots that fill it are ignored by contact.php. -->
+    <div class="trap" aria-hidden="true">
+      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <fieldset>
+      <label>
+        <span>{FORM.name}</span>
+        <input type="text" name="name" required maxlength={LIMITS.name} autocomplete="name" />
+      </label>
+      <label>
+        <span>{FORM.email}</span>
+        <input type="email" name="email" required maxlength={LIMITS.email} autocomplete="email" />
+      </label>
+      <label class="wide">
+        <span>{FORM.message}</span>
+        <textarea name="message" required maxlength={LIMITS.message} rows="6"></textarea>
+      </label>
+    </fieldset>
+    <button class="button" type="submit">{FORM.send}</button>
+    <p class="status" data-status role="status"></p>
+    <template data-fallback>&#32;<a href={mailHref}>{SITE.email}</a></template>
+  </form>
+</section>
+
+<script>
+  import { mountContactForm } from "../scripts/contact-form";
+
+  document.querySelectorAll<HTMLFormElement>("[data-contact-form]").forEach(mountContactForm);
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-content: center;
+    gap: 3rem clamp(2.5rem, 6vw, 8rem);
+    min-height: 100svh;
+    padding: calc(var(--header) + 2rem) var(--gutter) 6rem;
+  }
+  .direct {
+    display: grid;
+    align-content: start;
+    gap: 1.6rem;
+  }
+  .mail {
+    font-size: clamp(1.15rem, 1.9vw, 2rem);
+    font-weight: 650;
+    color: var(--mark);
+    overflow-wrap: anywhere;
+  }
+  /* Set like a drawing's title block: one ruled row per line. */
+  address {
+    display: grid;
+    width: fit-content;
+    min-width: min(100%, 22rem);
+    border: 1.5px solid var(--line-faint);
+    font-style: normal;
+    color: var(--text-soft);
+  }
+  address span {
+    padding: 0.4rem 0.9rem;
+  }
+  address span + span {
+    border-top: 1.5px solid var(--line-faint);
+  }
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  label {
+    display: grid;
+    gap: 0.45rem;
+  }
+  label span {
+    font-weight: 600;
+    font-stretch: 82%;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font: inherit;
+    color: var(--line);
+    background: rgb(10 30 52 / 35%);
+    border: 1.5px solid var(--line-soft);
+    border-radius: 0.3rem;
+    transition: border-color 180ms;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--mark);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .button {
+    margin-top: 1.4rem;
+  }
+  .button:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+  .status {
+    min-height: 3.2rem;
+    margin-top: 0.9rem;
+  }
+  .status[data-state="sent"] {
+    color: #9ff0c0;
+  }
+  .status[data-state="invalid"],
+  .status[data-state="failed"],
+  .status[data-state="unverified"] {
+    color: var(--mark);
+  }
+  @media (max-width: 899px) {
+    .contact,
+    fieldset {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

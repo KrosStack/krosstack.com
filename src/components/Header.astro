@@ -1,0 +1,44 @@
+---
+import { SITE } from "../site";
+---
+
+<header class="header">
+  <a class="name" href="#top">{SITE.name}</a>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<style>
+  .header {
+    position: absolute;
+    z-index: 10;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem var(--gutter);
+    font-weight: 600;
+  }
+  /* With motion the header stays while the steps play. */
+  :global(.motion) .header {
+    position: fixed;
+  }
+  a {
+    padding-block: 0.4rem;
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--mark);
+  }
+  .name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-stretch: 85%;
+  }
+  nav {
+    display: flex;
+    gap: clamp(1.2rem, 3vw, 2.4rem);
+  }
+</style>
