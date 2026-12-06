@@ -25,6 +25,7 @@ const TEXT_SPREAD = 0.1;
 const PAGE = 0.85;
 const NEAR_PX = 2;
 
+const content = document.querySelector<HTMLElement>("main");
 const journey = document.querySelector<HTMLElement>("[data-journey]");
 const drawing = document.querySelector<SVGSVGElement>("[data-drawing]");
 const texts = [...document.querySelectorAll<HTMLElement>("[data-text]")];
@@ -36,11 +37,11 @@ const isMoving = document.documentElement.classList.contains("motion");
 const length = ([from, to]: Span) => to - from;
 const shapes = (root: ParentNode, selector: string) => root.querySelectorAll(`${selector} :is(path, rect, circle, ellipse), :is(path, rect, circle, ellipse)${selector}`);
 
-if (journey && drawing && isMoving) {
+if (content && journey && drawing && isMoving) {
   drawOutlines(drawing);
   const trigger = travel(journey, drawing);
   unfoldSheets();
-  startSteps(() => stops(trigger));
+  startSteps(() => stops(trigger), content);
   followSheets(trigger);
 }
 
