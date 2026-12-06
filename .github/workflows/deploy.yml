@@ -28,9 +28,9 @@ jobs:
       - run: npm run check
       - run: npm run build
 
-      # Pull requests stop here: they are checked and built, never published.
+      # Only main is published, whether by a merge or a manual run; everything else is checked and built only.
       - name: Publish the built site to the deploy branch
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           SOURCE: ${{ github.sha }}
         run: |
