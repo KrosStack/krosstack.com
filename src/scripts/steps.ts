@@ -134,8 +134,10 @@ export function startSteps(measure: () => Stops): void {
     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
     const target = link?.hash ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
-    if (!target) return;
+    if (!link || !target) return;
     event.preventDefault();
+    // The address keeps the section, as a native jump would, so Back, refresh and copied links still lead there.
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
     const { at } = measure();
     const top = target.getBoundingClientRect().top + scrollY;
     go(at.find((stop) => stop >= top - SAME_PX) ?? at[at.length - 1], JUMP_SECONDS, () => {
