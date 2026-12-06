@@ -111,7 +111,8 @@ import Drawing from "./Drawing.astro";
       clip-path: inset(50%);
     }
   }
-  @media (max-width: 899px) {
+  /* Upright phones: the drawing above, the text below. */
+  @media (max-width: 899px) and (orientation: portrait) {
     :global(.motion) .view :global(.drawing) {
       top: 4rem;
       bottom: auto;
@@ -129,6 +130,32 @@ import Drawing from "./Drawing.astro";
     }
     :global(.motion) .text {
       align-content: start;
+    }
+  }
+  /* Short upright phones: a smaller drawing leaves the text enough height to show whole. */
+  @media (max-width: 899px) and (orientation: portrait) and (max-height: 700px) {
+    :global(.motion) .view :global(.drawing) {
+      top: 3.5rem;
+      height: 32svh;
+    }
+    :global(.motion) .texts {
+      height: 58svh;
+      padding-bottom: 1.25rem;
+    }
+  }
+  /* Phones on their side: text and drawing side by side, so the text has the full height below the header. */
+  @media (max-width: 899px) and (orientation: landscape) {
+    :global(.motion) .view :global(.drawing) {
+      bottom: 1rem;
+      width: 46vw;
+      height: calc(100% - var(--header) - 1rem);
+    }
+    :global(.motion) .texts {
+      top: var(--header);
+      width: 52vw;
+    }
+    :global(.motion) .text {
+      gap: 0.9rem;
     }
   }
 </style>
