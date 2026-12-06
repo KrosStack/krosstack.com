@@ -29,7 +29,7 @@ Merging into `main` publishes the site; nothing is uploaded by hand.
 ## Before it goes online
 
 - Set `IS_DRAFT` in `src/site.ts` to `false`; until then search engines are asked not to list the site.
-- Add a short privacy notice: the form collects a name, an e-mail address and a message.
+- Add a short privacy notice: the form collects a name, an e-mail address and a message, and `contact.php` keeps a hash of each sender's IP address for one day to limit abuse (in `contact-limits/`, next to the hosting's `www` folder).
 - Check the [public KBO page](https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=en&ondernemingsnummer=1045749971). Its data of 30/11/2026 showed no trade name, establishment unit or activities yet.
 - Check the VAT number in [VIES](https://ec.europa.eu/taxation_customs/vies/). On 1/12/2026 VIES did not know it yet.
 - The address, e-mail and VAT number on the page are [required on a Belgian business website](https://news.economie.fgov.be/203683-deze-info-moet-u-zeker-vermelden-op-uw-bedrijfswebsite/) (FPS Economy notice of 22 October 2021; check that it is still current).

@@ -25,6 +25,7 @@ import { SITE, mailHref } from "../site";
     data-invalid={FORM.invalid}
     data-failed={FORM.failed}
     data-unverified={FORM.unverified}
+    data-busy={FORM.busy}
   >
     <input type="hidden" name="elapsed" value="" />
     <!-- Left empty by people; bots that fill it are ignored by contact.php. -->
@@ -155,7 +156,8 @@ import { SITE, mailHref } from "../site";
   }
   .status[data-state="invalid"],
   .status[data-state="failed"],
-  .status[data-state="unverified"] {
+  .status[data-state="unverified"],
+  .status[data-state="busy"] {
     color: var(--mark);
   }
   @media (max-width: 899px) {

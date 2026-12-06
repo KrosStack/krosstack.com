@@ -9,6 +9,7 @@ export const FORM = {
   invalid: "Fill in your name, e-mail and message.",
   unverified: "The message was not sent. Send it by e-mail instead:",
   failed: "The message was not sent. Send it by e-mail instead:",
+  busy: "Too many messages were sent just now. Try again later, or send an e-mail instead:",
   back: "Back to the website",
 } as const;
 

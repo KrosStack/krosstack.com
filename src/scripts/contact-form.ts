@@ -4,8 +4,8 @@
 // a page offering the e-mail address. When the handler cannot be reached or does not answer
 // in JSON (for example on a static preview), the visitor gets the e-mail link too.
 
-type Outcome = "sent" | "invalid" | "unverified" | "failed";
-const NEEDS_DIRECT_CONTACT: ReadonlySet<Outcome> = new Set(["unverified", "failed"]);
+type Outcome = "sent" | "invalid" | "unverified" | "failed" | "busy";
+const NEEDS_DIRECT_CONTACT: ReadonlySet<Outcome> = new Set(["unverified", "failed", "busy"]);
 
 const REQUEST_TIMEOUT_MS = 15000;
 
@@ -22,7 +22,7 @@ async function send(form: HTMLFormElement, data: FormData): Promise<Outcome> {
     if (typeof answer !== "object" || answer === null) return "failed";
     const { ok, code } = answer as { ok?: unknown; code?: unknown };
     if (ok === true) return "sent";
-    if (code === "invalid" || code === "unverified") return code;
+    if (code === "invalid" || code === "unverified" || code === "busy") return code;
     return "failed";
   } catch {
     return "failed";
@@ -44,6 +44,7 @@ export function mountContactForm(form: HTMLFormElement): void {
     invalid: form.dataset.invalid ?? "",
     unverified: form.dataset.unverified ?? "",
     failed: form.dataset.failed ?? "",
+    busy: form.dataset.busy ?? "",
   };
 
   form.addEventListener("submit", async (event) => {

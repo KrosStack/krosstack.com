@@ -13,7 +13,10 @@ function phpMap(entries: Record<string, string | number>): string {
   return `[${pairs.join(", ")}]`;
 }
 
-const { sent, invalid, unverified, failed, back } = FORM;
+const { sent, invalid, unverified, failed, busy, back } = FORM;
+// The bot checks above are values a caller controls, so sending is also capped on the server: per visitor in a
+// short window, and for everyone together per day.
+const RATE = { visitorWindowSeconds: 600, visitorMax: 3, dayMax: 30 };
 
 const source = `<?php
 // Contact form handler for ${SITE.url}.
@@ -28,7 +31,10 @@ const SENDER = ${php(SITE.formSender)};
 const SITE_NAME = ${php(SITE.name)};
 const MIN_FILL_SECONDS = 3;
 const LIMITS = ${phpMap(LIMITS)};
-const TEXT = ${phpMap({ sent, invalid, unverified, failed, back })};
+const TEXT = ${phpMap({ sent, invalid, unverified, failed, busy, back })};
+const RATE = ${phpMap(RATE)};
+// Outside the web folder, so it is never served and a deploy does not replace it.
+const RATE_DIR = __DIR__ . '/../contact-limits';
 
 function field(string $key): string
 {
@@ -40,6 +46,49 @@ function field(string $key): string
 function one_line(string $value): string
 {
     return trim((string) preg_replace('/[\\x00-\\x1F\\x7F]+/u', ' ', $value));
+}
+
+// Records one send for this visitor, unless the visitor or the day is over its limit. Visitors are kept only as a
+// hash of their address, for one day. When the record cannot be kept, nothing is sent: an open door is worse.
+function within_rate(): bool
+{
+    if (!is_dir(RATE_DIR) && !mkdir(RATE_DIR, 0700, true) && !is_dir(RATE_DIR)) {
+        error_log('contact.php: cannot create ' . RATE_DIR);
+        return false;
+    }
+    $handle = fopen(RATE_DIR . '/sent.json', 'c+');
+    if ($handle === false) {
+        error_log('contact.php: cannot open the send record');
+        return false;
+    }
+    try {
+        if (!flock($handle, LOCK_EX)) {
+            error_log('contact.php: cannot lock the send record');
+            return false;
+        }
+        $now = time();
+        $visitor = hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $saved = json_decode((string) stream_get_contents($handle), true);
+        $sends = array_values(array_filter(is_array($saved) ? $saved : [], static function ($send) use ($now): bool {
+            return is_array($send) && is_int($send[0] ?? null) && is_string($send[1] ?? null) && $send[0] > $now - 86400;
+        }));
+        $byVisitor = array_filter($sends, static function (array $send) use ($now, $visitor): bool {
+            return $send[1] === $visitor && $send[0] > $now - RATE['visitorWindowSeconds'];
+        });
+        if (count($byVisitor) >= RATE['visitorMax'] || count($sends) >= RATE['dayMax']) {
+            return false;
+        }
+        $sends[] = [$now, $visitor];
+        if (!ftruncate($handle, 0) || !rewind($handle) || fwrite($handle, (string) json_encode($sends)) === false) {
+            error_log('contact.php: cannot write the send record');
+            return false;
+        }
+        fflush($handle);
+        return true;
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
 }
 
 function respond(string $code, int $status): void
@@ -56,12 +105,12 @@ function respond(string $code, int $status): void
     $title = htmlspecialchars(SITE_NAME, ENT_QUOTES, 'UTF-8');
     $mail = htmlspecialchars(RECIPIENT, ENT_QUOTES, 'UTF-8');
     $back = htmlspecialchars(TEXT['back'], ENT_QUOTES, 'UTF-8');
-    $direct = $code === 'sent' ? '' : '<p><a href="mailto:' . $mail . '" style="color:#e5935c">' . $mail . '</a></p>';
+    $direct = $code === 'sent' ? '' : '<p><a href="mailto:' . $mail . '" style="color:#ffd84d">' . $mail . '</a></p>';
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . '</title></head>'
         . '<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:1rem;padding:2rem;'
-        . 'background:#0e1013;color:#f5f0e7;font:18px/1.6 system-ui,sans-serif;text-align:center">'
-        . '<p>' . $message . '</p>' . $direct . '<p><a href="/#contact" style="color:#e5935c">' . $back . '</a></p></body></html>';
+        . 'background:#183b62;color:#e8f0f9;font:18px/1.6 system-ui,sans-serif;text-align:center">'
+        . '<p>' . $message . '</p>' . $direct . '<p><a href="/#contact" style="color:#ffd84d">' . $back . '</a></p></body></html>';
     exit;
 }
 
@@ -102,6 +151,9 @@ $headers = [
 $subject = '=?UTF-8?B?' . base64_encode('Website message from ' . $name) . '?=';
 $body = "Name: {$name}\\nE-mail: {$email}\\n\\n{$message}\\n";
 
+if (!within_rate()) {
+    respond('busy', 429);
+}
 $sent = mail(RECIPIENT, $subject, $body, $headers, '-f' . SENDER);
 respond($sent ? 'sent' : 'failed', $sent ? 200 : 500);
 `;
