@@ -13,13 +13,17 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
+# Nothing may write unless a job asks for it; only the publish job does.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -27,12 +31,30 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
 
-      # Only main is published, whether by a merge or a manual run; everything else is checked and built only.
-      - name: Publish the built site to the deploy branch
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  # Only main is published, whether by a merge or a manual run; everything else is checked and built only.
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Commit the built site to the deploy branch
         env:
           SOURCE: ${{ github.sha }}
+          SITE: ${{ runner.temp }}/site
         run: |
           set -euo pipefail
           git config --global user.name "github-actions[bot]"
@@ -40,13 +62,13 @@ jobs:
           target="$RUNNER_TEMP/deploy"
           # Commits stack on the existing branch, so OVH can always fast-forward to the newest one.
           if git ls-remote --exit-code --heads origin deploy > /dev/null; then
-            git fetch --depth 1 origin deploy
-            git worktree add -B deploy "$target" origin/deploy
+            git fetch --depth 1 origin +refs/heads/deploy:refs/remotes/origin/deploy
+            git worktree add -B deploy "$target" refs/remotes/origin/deploy
           else
             git worktree add --orphan -b deploy "$target"
           fi
           find "$target" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a dist/. "$target"/
+          cp -a "$SITE"/. "$target"/
           cd "$target"
           git add -A
           if git diff --cached --quiet; then
