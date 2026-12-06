@@ -1,5 +1,7 @@
 // Scrolling moves from stop to stop: one wheel click, key press or swipe plays one whole section, and input that
-// arrives while a section plays is dropped. Past the last stop (the contact form) the browser scrolls on its own.
+// arrives while a section plays is dropped. A wheel that keeps rolling, or a key held down, moves on to the next
+// section as soon as one ends. Links, Home and End fade the page out and back in at a far stop instead of racing
+// through the sections between. Past the last stop (the contact form) the browser scrolls on its own.
 // Every animation on the page is tied to the scroll position, so a section's animation ends exactly when its step does.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,30 +17,44 @@ export interface Stops {
 type Direction = 1 | -1;
 
 const STEP_SECONDS = 1.6;
-const JUMP_SECONDS = 1.6;
+const FADE_SECONDS = 0.25;
 const SETTLE_SECONDS = 0.6;
-// A wheel that was quiet this long starts a new step. A trackpad keeps sending while it glides, so one swipe is one step.
+// A wheel that was quiet this long starts a new gesture.
 const QUIET_MS = 200;
+// Within one gesture, the wheel still pushes when its last few events are as strong as the gesture so far and strong
+// enough to be a hand on the wheel. A trackpad's glide only fades, so one swipe stays one step.
+const RECENT_EVENTS = 10;
+const GESTURE_EVENTS = 70;
+const PUSH_PX = 20;
 const SWIPE_PX = 40;
 const SAME_PX = 2;
 const KEYS: Partial<Record<string, Direction>> = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 };
 
-export function startSteps(measure: () => Stops): void {
-  let tween: gsap.core.Tween | null = null;
+/** Starts stepping. `content` fades out and back in when a link jumps over sections. */
+export function startSteps(measure: () => Stops, content: HTMLElement): void {
+  let motion: gsap.core.Animation | null = null;
   let lastWheel = -Infinity;
+  let strengths: number[] = [];
   let touch: { y: number; isStep: boolean | null } | null = null;
 
+  function halt(): void {
+    motion?.kill();
+    motion = null;
+    gsap.set(content, { clearProps: "opacity" });
+  }
+
   function go(target: number, seconds: number, then?: () => void): void {
-    tween?.kill();
+    halt();
     const position = { y: scrollY };
-    tween = gsap.to(position, {
+    motion = gsap.to(position, {
       y: target,
       duration: seconds,
-      ease: "power2.inOut",
+      // Moves at once on the click and comes gently to rest.
+      ease: "power2.out",
       onUpdate: () => place(position.y),
       onComplete: () => {
         place(target);
-        tween = null;
+        motion = null;
         then?.();
       },
     });
@@ -50,14 +66,49 @@ export function startSteps(measure: () => Stops): void {
     if (target !== undefined) go(target, STEP_SECONDS);
   }
 
+  /** Goes to a far place: the next stop is a normal step; further away, the page fades out, moves and fades back in. */
+  function jump(target: number, stops: Stops, then?: () => void): void {
+    const low = Math.min(scrollY, target) + SAME_PX;
+    const high = Math.max(scrollY, target) - SAME_PX;
+    if (high < low) {
+      then?.();
+      return;
+    }
+    if (!stops.at.some((stop) => stop > low && stop < high)) {
+      go(target, STEP_SECONDS, then);
+      return;
+    }
+    halt();
+    motion = gsap
+      .timeline({
+        onComplete: () => {
+          motion = null;
+          then?.();
+        },
+      })
+      .to(content, { opacity: 0, duration: FADE_SECONDS, ease: "power1.in" })
+      .add(() => place(target))
+      .to(content, { opacity: 1, duration: FADE_SECONDS * 1.6, ease: "power1.out" });
+  }
+
+  /** Whether this wheel event is a hand pushing the wheel, rather than a trackpad's glide running out. */
+  function isPush(event: WheelEvent): boolean {
+    const isNewGesture = event.timeStamp - lastWheel > QUIET_MS;
+    lastWheel = event.timeStamp;
+    if (isNewGesture) strengths = [];
+    strengths.push(Math.abs(pixels(event)));
+    if (strengths.length > GESTURE_EVENTS) strengths.shift();
+    const recent = average(strengths.slice(-RECENT_EVENTS));
+    return isNewGesture || (recent >= average(strengths) && recent >= PUSH_PX);
+  }
+
   addEventListener(
     "wheel",
     (event) => {
       if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || scrollsInside(event.target, event.deltaY)) return;
-      const isNewGesture = event.timeStamp - lastWheel > QUIET_MS;
-      lastWheel = event.timeStamp;
+      const pushes = isPush(event);
       if (!event.cancelable) return;
-      if (tween) {
+      if (motion) {
         event.preventDefault();
         return;
       }
@@ -72,7 +123,7 @@ export function startSteps(measure: () => Stops): void {
         return;
       }
       event.preventDefault();
-      if (isNewGesture) step(direction, stops);
+      if (pushes) step(direction, stops);
     },
     { passive: false },
   );
@@ -81,20 +132,21 @@ export function startSteps(measure: () => Stops): void {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || ownsKey(event.target, event.key)) return;
     if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      if (!tween && !event.repeat) go(event.key === "Home" ? 0 : ScrollTrigger.maxScroll(window), JUMP_SECONDS);
+      if (!motion && !event.repeat) jump(event.key === "Home" ? 0 : ScrollTrigger.maxScroll(window), measure());
       return;
     }
     const key = KEYS[event.key];
     if (!key) return;
     const direction: Direction = event.key === " " && event.shiftKey ? -1 : key;
-    if (tween) {
+    if (motion) {
       event.preventDefault();
       return;
     }
     const stops = measure();
     if (isFree(direction, stops)) return;
     event.preventDefault();
-    if (!event.repeat) step(direction, stops);
+    // A held key repeats, so it keeps stepping, one whole section at a time.
+    step(direction, stops);
   });
 
   addEventListener(
@@ -112,7 +164,7 @@ export function startSteps(measure: () => Stops): void {
       // The first movement decides the whole swipe: a step, or the browser's own scrolling.
       if (touch.isStep === null) {
         if (scrolled === 0) return;
-        touch.isStep = Boolean(tween) || !(isFree(scrolled > 0 ? 1 : -1, measure()) || scrollsInside(event.target, scrolled));
+        touch.isStep = Boolean(motion) || !(isFree(scrolled > 0 ? 1 : -1, measure()) || scrollsInside(event.target, scrolled));
       }
       if (touch.isStep) event.preventDefault();
     },
@@ -121,7 +173,7 @@ export function startSteps(measure: () => Stops): void {
   addEventListener("touchend", (event) => {
     const started = touch;
     touch = null;
-    if (!started?.isStep || tween) return;
+    if (!started?.isStep || motion) return;
     const scrolled = started.y - event.changedTouches[0].clientY;
     if (Math.abs(scrolled) >= SWIPE_PX) step(scrolled > 0 ? 1 : -1, measure());
   });
@@ -129,7 +181,7 @@ export function startSteps(measure: () => Stops): void {
     touch = null;
   });
 
-  // Links within the page travel to the first stop at or after their target.
+  // Links within the page go to the first stop at or after their target.
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
@@ -138,9 +190,9 @@ export function startSteps(measure: () => Stops): void {
     event.preventDefault();
     // The address keeps the section, as a native jump would, so Back, refresh and copied links still lead there.
     if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-    const { at } = measure();
+    const stops = measure();
     const top = target.getBoundingClientRect().top + scrollY;
-    go(at.find((stop) => stop >= top - SAME_PX) ?? at[at.length - 1], JUMP_SECONDS, () => {
+    jump(stops.at.find((stop) => stop >= top - SAME_PX) ?? stops.at[stops.at.length - 1], stops, () => {
       if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
       target.focus({ preventScroll: true });
     });
@@ -148,16 +200,13 @@ export function startSteps(measure: () => Stops): void {
 
   // The scrollbar, find-in-page or a focused link can leave the page between two stops: it then moves to the nearest.
   addEventListener("scrollend", () => {
-    if (tween) return;
+    if (motion) return;
     const stops = measure();
     const nearest = nearestStop(stops);
     if (scrollY < stops.freeFrom - SAME_PX && Math.abs(nearest - scrollY) > SAME_PX) go(nearest, SETTLE_SECONDS);
   });
   // A new window size moves every stop; the page goes straight to the stop nearest to where it was.
-  ScrollTrigger.addEventListener("refreshInit", () => {
-    tween?.kill();
-    tween = null;
-  });
+  ScrollTrigger.addEventListener("refreshInit", halt);
   ScrollTrigger.addEventListener("refresh", () => {
     const stops = measure();
     if (scrollY < stops.freeFrom - SAME_PX) place(nearestStop(stops));
@@ -167,6 +216,10 @@ export function startSteps(measure: () => Stops): void {
 function place(y: number): void {
   scrollTo({ top: y, behavior: "instant" });
   ScrollTrigger.update();
+}
+
+function average(values: readonly number[]): number {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
 function isFree(direction: Direction, { freeFrom }: Stops): boolean {
