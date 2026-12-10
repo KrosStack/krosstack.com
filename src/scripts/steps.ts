@@ -3,6 +3,8 @@
 // section as soon as one ends. Links, Home and End fade the page out and back in at a far stop instead of racing
 // through the sections between. Past the last stop (the contact form) the browser scrolls on its own.
 // Every animation on the page is tied to the scroll position, so a section's animation ends exactly when its step does.
+// journey.ts starts this only on a device with a mouse or a trackpad. A phone or a tablet scrolls freely, so the
+// swipes handled here are those on a computer's touch screen.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 

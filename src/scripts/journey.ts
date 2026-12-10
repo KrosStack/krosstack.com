@@ -1,6 +1,7 @@
-// The blueprint's motion. Every animation is tied to the scroll position, and steps.ts moves the page from stop to
-// stop, so each step plays its animation whole: the drawing zooms to a service, its details draw in, its callouts
-// appear and its text comes in. Project sheets and the contact sheet draw themselves as they arrive.
+// The blueprint's motion. Every animation is tied to the scroll position. With a mouse or a trackpad, steps.ts moves
+// the page from stop to stop, so each step plays its animation whole: the drawing zooms to a service, its details draw
+// in, its callouts appear and its text comes in. On a phone or a tablet the page scrolls freely and the same animations
+// follow the finger. Project sheets and the contact sheet draw themselves as they arrive.
 import gsap from "gsap";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -21,7 +22,7 @@ const STEP = {
 } as const satisfies Record<string, Span>;
 // How far apart the lines of a text start, in total; it comes out of the text's own span so the text ends in its step.
 const TEXT_SPREAD = 0.1;
-// On a phone, a sheet taller than the window gets extra stops this far apart, as a share of the window.
+// A sheet taller than the window gets extra stops this far apart, as a share of the window.
 const PAGE = 0.85;
 const NEAR_PX = 2;
 
@@ -33,6 +34,9 @@ const sheets = [...document.querySelectorAll<HTMLElement>("[data-sheet]")];
 const sheetName = document.querySelector("[data-sheet-name]");
 const sheetNumber = document.querySelector("[data-sheet-number]");
 const isMoving = document.documentElement.classList.contains("motion");
+// A phone or a tablet scrolls freely (owner's choice, 10/12/2026): steps were too bothersome under a finger.
+// 1 is ScrollTrigger's value for a device with touch only; a computer with a touch screen is 2 and keeps its steps.
+const isTouchOnly = ScrollTrigger.isTouch === 1;
 
 const length = ([from, to]: Span) => to - from;
 const shapes = (root: ParentNode, selector: string) => root.querySelectorAll(`${selector} :is(path, rect, circle, ellipse), :is(path, rect, circle, ellipse)${selector}`);
@@ -41,7 +45,7 @@ if (content && journey && drawing && isMoving) {
   drawOutlines(drawing);
   const trigger = travel(journey, drawing);
   unfoldSheets();
-  startSteps(() => stops(trigger), content);
+  if (!isTouchOnly) startSteps(() => stops(trigger), content);
   followSheets(trigger);
 }
 
