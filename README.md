@@ -13,6 +13,7 @@ npm run build     # writes the site to dist/
 - `src/services.ts`: the four services and their texts.
 - `src/projects.ts`: the projects section; add an entry and it appears.
 - The look is a blueprint (owner's pick, 3/12/2026): `src/components/Drawing.astro` is the drawing, `src/drawing.ts` holds the zoomed views, the callouts that name each service's items and the title block's sheet names. `src/components/Projects.astro` draws one sheet per project.
+- The logo (owner's pick, 9/12/2026): `src/components/Header.astro` draws its compact mark beside the name, and `public/favicon.svg` is its icon. Both are copies; the logo's own files are kept outside this repository.
 - `src/scripts/journey.ts`: every animation and the stops between them, all tied to the scroll position.
 - `src/scripts/steps.ts`: scrolling moves in steps (owner's choice, 2/12/2026). One wheel click, key press or swipe plays one whole section, about 1.6 seconds, and input during it is dropped. The contact form scrolls normally. No scrolling library: an earlier one made scrolling feel ignored.
 - `src/pages/contact.php.ts`: generates `dist/contact.php`, the form handler. It needs web hosting with PHP and mail.

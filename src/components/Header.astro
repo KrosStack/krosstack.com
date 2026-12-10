@@ -1,9 +1,22 @@
 ---
+// The mark beside the name is the logo's compact drawing: one K across a phone, a browser window and a monitor.
 import { SITE } from "../site";
 ---
 
 <header class="header">
-  <a class="name" href="#top">{SITE.name}</a>
+  <a class="name" href="#top" aria-label={SITE.name}>
+    <svg class="mark" viewBox="0 0 123 127" width="123" height="127" aria-hidden="true">
+      <path
+        fill-rule="evenodd"
+        d="M14 0H41A14 14 0 0 1 55 14V113A14 14 0 0 1 41 127H14A14 14 0 0 1 0 113V14A14 14 0 0 1 14 0ZM14 6H41A8 8 0 0 1 49 14V113A8 8 0 0 1 41 121H14A8 8 0 0 1 6 113V14A8 8 0 0 1 14 6ZM68 0H115A8 8 0 0 1 123 8V53A8 8 0 0 1 115 61H68A8 8 0 0 1 60 53V8A8 8 0 0 1 68 0ZM66 15.5H117V53A2 2 0 0 1 115 55H68A2 2 0 0 1 66 53ZM68 66H115A8 8 0 0 1 123 74V109.5A8 8 0 0 1 115 117.5H94.5V121H102.5A3 3 0 0 1 102.5 127H80.5A3 3 0 0 1 80.5 121H88.5V117.5H68A8 8 0 0 1 60 109.5V74A8 8 0 0 1 68 66ZM68 72H115A2 2 0 0 1 117 74V109.5A2 2 0 0 1 115 111.5H68A2 2 0 0 1 66 109.5V74A2 2 0 0 1 68 72Z"
+      ></path>
+      <path
+        class="letter"
+        d="M13.5 19.5L29.5 19.5L29.5 50.62L45 42.96L45 60.81L39.55 63.5L45 66.19L45 84.04L29.5 76.38L29.5 107.5L13.5 107.5ZM70 30.6L92.45 19.5L113 19.5L113 27.19L70 48.45ZM70 78.55L113 99.81L113 107.5L92.45 107.5L70 96.4Z"
+      ></path>
+    </svg>
+    <span>{SITE.name}</span>
+  </a>
   <nav aria-label="Main">
     <a href="#projects">Projects</a>
     <a href="#contact">Contact</a>
@@ -33,9 +46,30 @@ import { SITE } from "../site";
     color: var(--mark);
   }
   .name {
+    display: flex;
+    align-items: center;
+    /* This gap and the mark's height are the proportions of the logo drawn with its name. */
+    gap: 0.6em;
     font-size: 1.35rem;
     font-weight: 700;
     font-stretch: 85%;
+  }
+  .mark {
+    flex: none;
+    width: auto;
+    height: 1.9em;
+    /* Taller than the name's line of text; it overhangs so that the header keeps its height. */
+    margin-block: -0.2em;
+    fill: currentColor;
+  }
+  .letter {
+    fill: var(--mark);
+  }
+  /* Too narrow for the mark, the name and the links in one row: the mark stands alone. */
+  @media (max-width: 23rem) {
+    .name span {
+      display: none;
+    }
   }
   nav {
     display: flex;
