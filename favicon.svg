@@ -1,4 +1,1 @@
-<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-  <rect width="24" height="24" rx="5.3" fill="#0c3d5a" />
-  <path d="M8 5.5v13M16.5 5.5 8.8 12l7.7 6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>KrosStack</title><path d="M14 0H50A14 14 0 0 1 64 14V50A14 14 0 0 1 50 64H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0Z" fill="#183b62"/><path d="M12 12L20 12L20 24.53L28 19.19L28 28.81L23.21 32L28 35.19L28 44.81L20 39.47L20 52L12 52ZM32 16.53L38.79 12L52 12L52 12.81L32 26.14ZM32 37.86L52 51.19L52 52L38.79 52L32 47.47Z" fill="#ffd84d"/></svg>
