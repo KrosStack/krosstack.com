@@ -90,19 +90,19 @@ function follow(holder: HTMLElement, svg: SVGSVGElement): void {
   const move = () => {
     fade?.kill();
     travel?.kill();
-    const view = reading;
-    const steps = Math.abs(view - path.time());
+    const steps = Math.abs(reading - path.time());
     if (steps > NEAR_STEPS) {
       fade = gsap
         .timeline()
         .to(svg, { autoAlpha: 0, duration: FADE_SECONDS, ease: "power1.in" })
-        .call(() => void path.time(view))
+        // The text in reading by then: it may have changed again while the drawing faded out.
+        .call(() => void path.time(reading))
         .to(svg, { autoAlpha: 1, duration: FADE_SECONDS * 2, ease: "power1.out" });
       return;
     }
     // Brings the drawing back if a fade was cut short.
     fade = gsap.timeline().to(svg, { autoAlpha: 1, duration: FADE_SECONDS });
-    travel = path.tweenTo(view, { duration: STEP_SECONDS * Math.max(SHORTEST_STEP, Math.min(1, steps)), ease: "power2.out" });
+    travel = path.tweenTo(reading, { duration: STEP_SECONDS * Math.max(SHORTEST_STEP, Math.min(1, steps)), ease: "power2.out" });
   };
   const look = () => {
     const now = textInReading(holder, readAt);

@@ -72,6 +72,8 @@ import Drawing from "./Drawing.astro";
     /* How far down the stage the text being read stands, as a share of its height. journey.ts shows the view of the
        text nearest to that line. */
     --read-at: 0.5;
+    /* Where the texts' part of the window starts: below the header. */
+    --texts-from: var(--header);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding: 0;
@@ -107,6 +109,11 @@ import Drawing from "./Drawing.astro";
   :global(.motion) .text {
     transition: opacity 300ms;
   }
+  /* A link or the Tab key brings a text, or the link in it, to where the texts' part of the window starts. */
+  :global(.motion) .text,
+  :global(.motion) .text a {
+    scroll-margin-top: var(--texts-from);
+  }
   /* journey.ts marks the texts whose view the drawing is not showing. */
   :global(.motion) .text[data-dim] {
     opacity: 0.4;
@@ -117,9 +124,10 @@ import Drawing from "./Drawing.astro";
       min-height: 64svh;
       padding-block: 2rem;
     }
-    /* The hero fills the first screen. */
+    /* The hero fills the first screen. In a window too short for it, it still starts below the header. */
     :global(.motion) .text:first-child {
       min-height: 100svh;
+      padding-block: var(--header);
     }
   }
   @media (min-width: 900px) {
@@ -135,7 +143,7 @@ import Drawing from "./Drawing.astro";
   /* Upright phones: the drawing above, the texts below. They scroll away behind the drawing's own piece of paper. */
   @media (max-width: 899px) and (orientation: portrait) {
     :global(.motion) .journey {
-      /* Where the texts' part of the window starts. */
+      /* The texts' part of the window starts under the drawing. */
       --texts-from: 50svh;
       --read-at: 0.75;
     }
@@ -178,7 +186,6 @@ import Drawing from "./Drawing.astro";
     }
     :global(.motion) .text {
       align-content: start;
-      scroll-margin-top: var(--texts-from);
     }
   }
   /* Short upright phones: a smaller drawing leaves the texts more of the window. */
@@ -192,7 +199,7 @@ import Drawing from "./Drawing.astro";
       height: calc(var(--texts-from) - 4.5rem);
     }
   }
-  /* Phones on their side: the drawing is narrower, and the first text starts below the header. */
+  /* Phones on their side: the drawing is narrower, and the first text keeps no more room under it than the others. */
   @media (max-width: 899px) and (orientation: landscape) {
     :global(.motion) .stage :global(.drawing) {
       bottom: 1rem;
@@ -206,7 +213,7 @@ import Drawing from "./Drawing.astro";
       gap: 0.9rem;
     }
     :global(.motion) .text:first-child {
-      padding-top: var(--header);
+      padding-bottom: 2rem;
     }
   }
 </style>

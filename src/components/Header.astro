@@ -38,18 +38,22 @@ import { SITE } from "../site";
   :global(.motion) .header {
     position: fixed;
   }
+  /* A strip behind the header: what scrolls up goes behind it and never runs through the name. */
+  :global(.motion) .header::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: calc(var(--header) - 0.25rem);
+    background: var(--ground);
+    pointer-events: none;
+  }
   @supports (mask-image: linear-gradient(#000, transparent)) {
-    /* A strip of the page's own paper behind the header, as large as the paper so that its grid lines up: what
-       scrolls up fades out behind it and never runs through the name. */
+    /* The page's own paper, as large as the paper so that its grid lines up, fading out at the header's lower edge. */
     :global(.motion) .header::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0 0 auto;
       height: var(--paper-height);
       background: var(--paper);
       mask-image: linear-gradient(#000 calc(var(--header) - 1.5rem), transparent calc(var(--header) - 0.25rem));
-      pointer-events: none;
     }
   }
   a {
