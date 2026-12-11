@@ -70,6 +70,12 @@ a {
   outline-offset: 4px;
 }
 
+/* With motion the header and the title block keep their place on the window. What the Tab key or a form's check brings
+   into view stops clear of both: below the header, and above the room the sheets leave for the title block. */
+.motion :is(a, button, input, textarea) {
+  scroll-margin: var(--header) 0 6rem;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
