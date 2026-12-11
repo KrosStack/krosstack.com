@@ -132,6 +132,11 @@ import { SITE, mailHref } from "../site";
     resize: vertical;
     min-height: 9rem;
   }
+  /* A field comes into view with its label: a line of text and the gap above the field, below the header. */
+  :global(.motion) input,
+  :global(.motion) textarea {
+    scroll-margin-top: calc(var(--header) + 2.5rem);
+  }
   .trap {
     position: absolute;
     left: -9999px;
