@@ -8,6 +8,17 @@
   --mark: #ffd84d;
   --gutter: clamp(1.25rem, 4vw, 4.5rem);
   --header: 5rem;
+  /* Blueprint paper: a fine grid and a coarse one over a soft light. It keeps its place while the page scrolls over
+     it. Parts that keep their place too (the header, the drawing on a phone) cover what scrolls behind them with a
+     piece of it of the same size, so that the grids line up. */
+  --paper:
+    linear-gradient(rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(120% 90% at 70% 40%, var(--ground-light), var(--ground) 70%);
+  /* The paper is as large as the window. */
+  --paper-height: 100vh;
 }
 
 *,
@@ -16,17 +27,11 @@
   box-sizing: border-box;
 }
 
-/* Blueprint paper: a fine grid and a coarse one, fixed so it does not travel with the page. */
 body {
   margin: 0;
   color: var(--line);
   font: 450 1.15rem/1.5 "Instrument Sans Variable", sans-serif;
-  background:
-    linear-gradient(rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(90deg, rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
-    radial-gradient(120% 90% at 70% 40%, var(--ground-light), var(--ground) 70%);
+  background: var(--paper);
   background-attachment: fixed;
   background-color: var(--ground);
 }

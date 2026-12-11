@@ -4,7 +4,7 @@ import { SITE, mailHref } from "../site";
 ---
 
 <section class="contact" id="contact" data-sheet>
-  <div class="direct" data-about>
+  <div class="direct">
     <h2>Contact</h2>
     <a class="mail" href={mailHref}>{SITE.email}</a>
     <address>
@@ -19,7 +19,6 @@ import { SITE, mailHref } from "../site";
     action="/contact.php"
     method="post"
     data-contact-form
-    data-about
     data-sending={FORM.sending}
     data-sent={FORM.sent}
     data-invalid={FORM.invalid}

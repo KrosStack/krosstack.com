@@ -1,43 +1,43 @@
 ---
-// The hero and the four services over one drawing. With motion, the view stays in place and scrolling zooms the
-// drawing from one service to the next; without motion, the texts read as a normal page under the finished drawing.
+// The hero and the four services beside one drawing. With motion, the texts scroll like any page while the drawing
+// keeps its place and moves to the service whose text is being read (journey.ts); without motion, the texts read as a
+// normal page under the finished drawing.
 import { SERVICES } from "../services";
 import { SITE } from "../site";
 import Drawing from "./Drawing.astro";
 ---
 
-<section class="journey" id="top" data-journey style={`--steps:${SERVICES.length + 1}`}>
-  <div class="view">
+<section class="journey" id="top">
+  <div class="stage" data-stage>
     <Drawing />
-    <div class="texts">
-      <div class="text" data-text>
-        <h1>{SITE.headline}</h1>
-        <p>{SITE.description}</p>
-        <p><a class="button" href="#contact">Get in touch</a></p>
-      </div>
-      {
-        SERVICES.map((service) => (
-          <article class="text" data-text id={service.id}>
-            <h2>{service.name}</h2>
-            <p>{service.line}</p>
-            <ul class="items">
-              {service.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
+  </div>
+  <div class="texts">
+    <div class="text" data-text>
+      <h1>{SITE.headline}</h1>
+      <p>{SITE.description}</p>
+      <p><a class="button" href="#contact">Get in touch</a></p>
     </div>
+    {
+      SERVICES.map((service) => (
+        <article class="text" data-text id={service.id}>
+          <h2>{service.name}</h2>
+          <p>{service.line}</p>
+          <ul class="items">
+            {service.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
   </div>
 </section>
 
 <style>
-  .view {
-    position: relative;
+  .journey {
     padding: var(--header) var(--gutter) 3rem;
   }
-  .view :global(.drawing) {
+  .stage :global(.drawing) {
     display: block;
     width: 100%;
     height: 70svh;
@@ -67,20 +67,28 @@ import Drawing from "./Drawing.astro";
     color: var(--mark);
   }
 
-  /* With motion: one window height of scrolling for the hero and for each service, the view held in place meanwhile. */
+  /* With motion: the texts scroll past the drawing, which keeps its place until the last text leaves. */
   :global(.motion) .journey {
-    height: calc(var(--steps) * 100svh);
+    /* How far down the stage the text being read stands, as a share of its height. journey.ts shows the view of the
+       text nearest to that line. */
+    --read-at: 0.5;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
   }
-  :global(.motion) .view {
+  :global(.motion) .stage {
+    grid-area: 1 / 1;
     position: sticky;
     top: 0;
+    z-index: 1;
+    align-self: start;
     height: 100svh;
-    padding: 0;
-    overflow: hidden;
+    /* The stage lies over the texts, and what is on it is only looked at. */
+    pointer-events: none;
   }
   /* Between the header and the title block, and never much taller than wide, so neighbouring parts of the
      drawing stay out of view on tall windows. */
-  :global(.motion) .view :global(.drawing) {
+  :global(.motion) .stage :global(.drawing) {
     position: absolute;
     top: var(--header);
     bottom: 4.5rem;
@@ -91,15 +99,28 @@ import Drawing from "./Drawing.astro";
     margin-block: auto;
   }
   :global(.motion) .texts {
-    position: absolute;
-    left: var(--gutter);
-    top: 0;
-    bottom: 0;
+    grid-area: 1 / 1;
     width: min(36vw, 36rem);
+    margin-left: var(--gutter);
     gap: 0;
   }
   :global(.motion) .text {
-    grid-area: 1 / 1;
+    transition: opacity 300ms;
+  }
+  /* journey.ts marks the texts whose view the drawing is not showing. */
+  :global(.motion) .text[data-dim] {
+    opacity: 0.4;
+  }
+  /* Text and drawing side by side: computers, and phones on their side. */
+  @media (min-width: 900px), (orientation: landscape) {
+    :global(.motion) .text {
+      min-height: 64svh;
+      padding-block: 2rem;
+    }
+    /* The hero fills the first screen. */
+    :global(.motion) .text:first-child {
+      min-height: 100svh;
+    }
   }
   @media (min-width: 900px) {
     /* The callouts name the items on the drawing; the list stays for screen readers. */
@@ -111,51 +132,81 @@ import Drawing from "./Drawing.astro";
       clip-path: inset(50%);
     }
   }
-  /* Upright phones: the drawing above, the text below. */
+  /* Upright phones: the drawing above, the texts below. They scroll away behind the drawing's own piece of paper. */
   @media (max-width: 899px) and (orientation: portrait) {
-    :global(.motion) .view :global(.drawing) {
+    :global(.motion) .journey {
+      /* Where the texts' part of the window starts. */
+      --texts-from: 50svh;
+      --read-at: 0.75;
+    }
+    :global(.motion) .stage::before,
+    :global(.motion) .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--texts-from);
+    }
+    :global(.motion) .stage::before {
+      background: var(--ground);
+    }
+    /* This part of the stage takes the taps, so none reaches a link hidden behind the paper. */
+    :global(.motion) .stage::after {
+      pointer-events: auto;
+    }
+    @supports (mask-image: linear-gradient(#000, transparent)) {
+      /* The page's own paper, as large as the paper so that its grid lines up, fading out where the texts come
+         out from behind it. */
+      :global(.motion) .stage::before {
+        height: var(--paper-height);
+        background: var(--paper);
+        mask-image: linear-gradient(#000 calc(var(--texts-from) - 1rem), transparent var(--texts-from));
+      }
+    }
+    :global(.motion) .stage :global(.drawing) {
       top: 4rem;
       bottom: auto;
       width: 100%;
-      height: 44svh;
+      height: calc(var(--texts-from) - 5rem);
       max-height: none;
     }
     :global(.motion) .texts {
-      top: auto;
-      left: var(--gutter);
-      right: var(--gutter);
       width: auto;
-      height: 50svh;
-      padding-bottom: 2rem;
+      margin-inline: var(--gutter);
+      /* Room under the last text, so that it reaches the reading line before the drawing leaves. */
+      padding: var(--texts-from) 0 20svh;
+      gap: 26svh;
     }
     :global(.motion) .text {
       align-content: start;
+      scroll-margin-top: var(--texts-from);
     }
   }
-  /* Short upright phones: a smaller drawing leaves the text enough height to show whole. */
+  /* Short upright phones: a smaller drawing leaves the texts more of the window. */
   @media (max-width: 899px) and (orientation: portrait) and (max-height: 700px) {
-    :global(.motion) .view :global(.drawing) {
-      top: 3.5rem;
-      height: 32svh;
+    :global(.motion) .journey {
+      --texts-from: 42svh;
+      --read-at: 0.71;
     }
-    :global(.motion) .texts {
-      height: 58svh;
-      padding-bottom: 1.25rem;
+    :global(.motion) .stage :global(.drawing) {
+      top: 3.5rem;
+      height: calc(var(--texts-from) - 4.5rem);
     }
   }
-  /* Phones on their side: text and drawing side by side, so the text has the full height below the header. */
+  /* Phones on their side: the drawing is narrower, and the first text starts below the header. */
   @media (max-width: 899px) and (orientation: landscape) {
-    :global(.motion) .view :global(.drawing) {
+    :global(.motion) .stage :global(.drawing) {
       bottom: 1rem;
       width: 46vw;
       height: calc(100% - var(--header) - 1rem);
     }
     :global(.motion) .texts {
-      top: var(--header);
       width: 52vw;
     }
     :global(.motion) .text {
       gap: 0.9rem;
+    }
+    :global(.motion) .text:first-child {
+      padding-top: var(--header);
     }
   }
 </style>
