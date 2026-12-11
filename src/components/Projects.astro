@@ -1,6 +1,6 @@
 ---
 // One sheet per project: the work drawn in a frame, with the real screenshots or the real terminal output inside.
-// Frame lines (.f) and dimensions draw in as the sheet arrives; see unfoldSheets in journey.ts.
+// Frame lines (.f) and dimensions draw in once, when the sheet arrives; see drawSheets in journey.ts.
 import { getImage } from "astro:assets";
 import { PROJECTS } from "../projects";
 
@@ -27,7 +27,7 @@ const LINE_GAP = 36;
       const picture = pictures[index];
       return (
         <article class="sheet" data-sheet>
-          <div class="about" data-about>
+          <div class="about">
             <h3>{name}</h3>
             <p>{line}</p>
             <ul class="facts">
@@ -45,7 +45,7 @@ const LINE_GAP = 36;
           </div>
 
           {media.kind === "site" && picture && (
-            <svg class="figure" viewBox="0 0 1000 720" role="img" aria-label={`${name}: the website on a desktop and on a phone`}>
+            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: the website on a desktop and on a phone`}>
               <defs>
                 <clipPath id={`screen-${index}`}>
                   <rect x="22" y="102" width="756" height="476" />
@@ -79,7 +79,7 @@ const LINE_GAP = 36;
           )}
 
           {media.kind === "terminal" && (
-            <svg class="figure" viewBox="0 0 1000 720" role="img" aria-label={`${name}: its output in a terminal`}>
+            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: its output in a terminal`}>
               <rect class="f" x="20" y="40" width="960" height="640" rx="10" />
               <path class="f" d="M20 80H980" />
               <circle class="f" cx="44" cy="60" r="5" />
@@ -100,7 +100,9 @@ const LINE_GAP = 36;
 
 <style>
   .sheet {
-    min-height: 100svh;
+    /* A whole window, but no more than the sheet needs on a tall one: the page scrolls freely, and a taller sheet
+       would only add empty paper to scroll through. */
+    min-height: min(100svh, 52rem);
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: center;

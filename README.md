@@ -14,8 +14,8 @@ npm run build     # writes the site to dist/
 - `src/projects.ts`: the projects section; add an entry and it appears.
 - The look is a blueprint (owner's pick, 3/12/2026): `src/components/Drawing.astro` is the drawing, `src/drawing.ts` holds the zoomed views, the callouts that name each service's items and the title block's sheet names. `src/components/Projects.astro` draws one sheet per project.
 - The logo (owner's pick, 9/12/2026): `src/components/Header.astro` draws its compact mark beside the name, and `public/favicon.svg` is its icon. Both are copies; the logo's own files are kept outside this repository.
-- `src/scripts/journey.ts`: every animation and the stops between them, all tied to the scroll position.
-- `src/scripts/steps.ts`: scrolling moves in steps (owner's choice, 2/12/2026). One wheel click, key press or swipe plays one whole section, about 1.6 seconds, and input during it is dropped. The contact form scrolls normally. No scrolling library: an earlier one made scrolling feel ignored.
+- `src/scripts/journey.ts`: every animation. Each one plays by itself, in its own time, when its part of the page arrives.
+- The page scrolls freely on every device (owner's choice, 10/12/2026) and no animation holds it up (11/12/2026): the texts scroll like any page, and the drawing keeps its place beside them and moves to the service whose text is being read. Before that the page moved in whole steps, one section per wheel click, key press or swipe (2/12/2026; felt blocked), and then stood still for a window height per service while scrolling played the animations (felt stuck). So nothing in the site cancels scroll input, moves the page by itself or ties an animation to the scroll position, and links within the page are plain browser jumps. No scrolling library either: an earlier one made scrolling feel ignored.
 - `src/pages/contact.php.ts`: generates `dist/contact.php`, the form handler. It needs web hosting with PHP and mail.
 
 ## Publishing
