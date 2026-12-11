@@ -16,7 +16,7 @@
   box-sizing: border-box;
 }
 
-/* Blueprint paper: a fine grid and a coarse one, fixed so it does not travel with the steps. */
+/* Blueprint paper: a fine grid and a coarse one, fixed so it does not travel with the page. */
 body {
   margin: 0;
   color: var(--line);
@@ -63,11 +63,6 @@ a {
 :focus-visible {
   outline: 3px solid var(--mark);
   outline-offset: 4px;
-}
-
-/* Sections that receive focus after a link takes the page to them. */
-[tabindex="-1"]:focus-visible {
-  outline: none;
 }
 
 .button {

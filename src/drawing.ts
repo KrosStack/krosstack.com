@@ -52,5 +52,5 @@ for (const service of SERVICES) {
   }
 }
 
-/** The title block's drawing names, one per stop of the page, in order. */
+/** The title block's drawing names, one per sheet of the page, in order. */
 export const SHEETS: readonly string[] = ["Overview", ...SERVICES.map((service) => service.name), ...PROJECTS.map((project) => project.name), "Contact"];

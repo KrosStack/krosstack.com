@@ -14,8 +14,8 @@ npm run build     # writes the site to dist/
 - `src/projects.ts`: the projects section; add an entry and it appears.
 - The look is a blueprint (owner's pick, 3/12/2026): `src/components/Drawing.astro` is the drawing, `src/drawing.ts` holds the zoomed views, the callouts that name each service's items and the title block's sheet names. `src/components/Projects.astro` draws one sheet per project.
 - The logo (owner's pick, 9/12/2026): `src/components/Header.astro` draws its compact mark beside the name, and `public/favicon.svg` is its icon. Both are copies; the logo's own files are kept outside this repository.
-- `src/scripts/journey.ts`: every animation and the stops between them, all tied to the scroll position.
-- `src/scripts/steps.ts`: with a mouse or a trackpad, scrolling moves in steps (owner's choice, 2/12/2026). One wheel click, key press or swipe on a touch screen plays one whole section, about 1.6 seconds, and input during it is dropped. The contact form scrolls normally. No scrolling library: an earlier one made scrolling feel ignored. Phones and tablets scroll freely instead (owner's choice, 10/12/2026): steps were too bothersome there.
+- `src/scripts/journey.ts`: every animation, all tied to the scroll position.
+- The page scrolls freely on every device (owner's choice, 10/12/2026). Before that it moved in whole steps, one section per wheel click, key press or swipe (2/12/2026), and that felt blocked. So nothing in the site cancels scroll input or moves the page by itself, and links within the page are plain browser jumps. No scrolling library either: an earlier one made scrolling feel ignored.
 - `src/pages/contact.php.ts`: generates `dist/contact.php`, the form handler. It needs web hosting with PHP and mail.
 
 ## Publishing

@@ -1,6 +1,6 @@
 ---
-// The hero and the four services over one drawing. With motion, the view stays in place and each step zooms the
-// drawing to the next service; without motion, the texts read as a normal page under the finished drawing.
+// The hero and the four services over one drawing. With motion, the view stays in place and scrolling zooms the
+// drawing from one service to the next; without motion, the texts read as a normal page under the finished drawing.
 import { SERVICES } from "../services";
 import { SITE } from "../site";
 import Drawing from "./Drawing.astro";
@@ -67,7 +67,7 @@ import Drawing from "./Drawing.astro";
     color: var(--mark);
   }
 
-  /* With motion: one window height per step, the view held in place while the steps play. */
+  /* With motion: one window height of scrolling for the hero and for each service, the view held in place meanwhile. */
   :global(.motion) .journey {
     height: calc(var(--steps) * 100svh);
   }

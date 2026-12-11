@@ -1,13 +1,13 @@
-// The blueprint's motion. Every animation is tied to the scroll position. With a mouse or a trackpad, steps.ts moves
-// the page from stop to stop, so each step plays its animation whole: the drawing zooms to a service, its details draw
-// in, its callouts appear and its text comes in. On a phone or a tablet the page scrolls freely and the same animations
-// follow the finger. Project sheets and the contact sheet draw themselves as they arrive.
+// The blueprint's motion. Every animation is tied to the scroll position and follows it: over one window height of
+// scrolling the drawing zooms to a service, its details draw in, its callouts appear and its text comes in. Project
+// sheets and the contact sheet draw themselves as they arrive.
+// The browser does all the scrolling (owner's choice, 10/12/2026). Until then the page moved in whole steps, one
+// section per wheel click, key press or swipe, and that felt blocked.
 import gsap from "gsap";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OVERVIEW, SHEETS, VIEWS } from "../drawing";
 import { SERVICES } from "../services";
-import { startSteps, type Stops } from "./steps";
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
 
@@ -22,11 +22,7 @@ const STEP = {
 } as const satisfies Record<string, Span>;
 // How far apart the lines of a text start, in total; it comes out of the text's own span so the text ends in its step.
 const TEXT_SPREAD = 0.1;
-// A sheet taller than the window gets extra stops this far apart, as a share of the window.
-const PAGE = 0.85;
-const NEAR_PX = 2;
 
-const content = document.querySelector<HTMLElement>("main");
 const journey = document.querySelector<HTMLElement>("[data-journey]");
 const drawing = document.querySelector<SVGSVGElement>("[data-drawing]");
 const texts = [...document.querySelectorAll<HTMLElement>("[data-text]")];
@@ -34,18 +30,14 @@ const sheets = [...document.querySelectorAll<HTMLElement>("[data-sheet]")];
 const sheetName = document.querySelector("[data-sheet-name]");
 const sheetNumber = document.querySelector("[data-sheet-number]");
 const isMoving = document.documentElement.classList.contains("motion");
-// A phone or a tablet scrolls freely (owner's choice, 10/12/2026): steps were too bothersome under a finger.
-// 1 is ScrollTrigger's value for a device with touch only; a computer with a touch screen is 2 and keeps its steps.
-const isTouchOnly = ScrollTrigger.isTouch === 1;
 
 const length = ([from, to]: Span) => to - from;
 const shapes = (root: ParentNode, selector: string) => root.querySelectorAll(`${selector} :is(path, rect, circle, ellipse), :is(path, rect, circle, ellipse)${selector}`);
 
-if (content && journey && drawing && isMoving) {
+if (journey && drawing && isMoving) {
   drawOutlines(drawing);
   const trigger = travel(journey, drawing);
   unfoldSheets();
-  if (!isTouchOnly) startSteps(() => stops(trigger), content);
   followSheets(trigger);
 }
 
@@ -91,7 +83,7 @@ function travel(trigger: HTMLElement, svg: SVGSVGElement): ScrollTrigger {
   return timeline.scrollTrigger as ScrollTrigger;
 }
 
-/** Each sheet draws itself while it arrives, and is complete when it comes to rest. */
+/** Each sheet draws itself while it arrives, and is complete when its top reaches the top of the window. */
 function unfoldSheets(): void {
   for (const sheet of sheets) {
     const timeline = gsap.timeline({
@@ -106,29 +98,6 @@ function unfoldSheets(): void {
     timeline.fromTo(sheet.querySelectorAll("[data-about] > *"), { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.04, ease: "power3.out" }, 0.6);
     timeline.set({}, {}, 1);
   }
-}
-
-/** Every place scrolling may rest: the hero, each service, each project sheet, then the contact sheet. */
-function stops(trigger: ScrollTrigger): Stops {
-  const max = ScrollTrigger.maxScroll(window);
-  const unit = (trigger.end - trigger.start) / (SERVICES.length + 1);
-  const at = Array.from({ length: SERVICES.length + 1 }, (_, step) => trigger.start + step * unit);
-  const contact = sheets[sheets.length - 1];
-  for (const sheet of sheets.slice(0, -1)) {
-    const top = topOf(sheet);
-    at.push(top, ...pages(top, sheet.offsetHeight - innerHeight));
-  }
-  const freeFrom = contact ? Math.min(max, topOf(contact)) : max;
-  at.push(freeFrom);
-  const sorted = at.map((stop) => Math.round(Math.min(max, Math.max(0, stop)))).sort((a, b) => a - b);
-  return { at: sorted.filter((stop, index) => index === 0 || stop - sorted[index - 1] > NEAR_PX), freeFrom: Math.round(freeFrom) };
-}
-
-/** Extra stops inside a sheet that is taller than the window, the last one showing its bottom edge. */
-function pages(top: number, overflow: number): number[] {
-  const page = innerHeight * PAGE;
-  const count = Math.max(0, Math.ceil(overflow / page));
-  return Array.from({ length: count }, (_, index) => top + Math.min((index + 1) * page, overflow));
 }
 
 /** Keeps the title block on the sheet that fills most of the window. */
