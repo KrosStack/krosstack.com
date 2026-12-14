@@ -1,13 +1,22 @@
 ---
 // The drawing's title block: which sheet of the page is on screen. journey.ts keeps it current.
-import { SHEETS } from "../drawing";
+import { sheetNames } from "../drawing";
+import { TEXTS, type Locale } from "../locales";
 import { SITE } from "../site";
+
+interface Props {
+  locale: Locale;
+}
+
+const texts = TEXTS[Astro.props.locale];
+const { project, drawing, sheet, of } = texts.titleBlock;
+const names = sheetNames(texts);
 ---
 
-<dl class="title-block" data-title-block aria-hidden="true">
-  <div><dt>Project</dt><dd>{SITE.name}</dd></div>
-  <div><dt>Drawing</dt><dd data-sheet-name>{SHEETS[0]}</dd></div>
-  <div><dt>Sheet</dt><dd><span data-sheet-number>1</span> of {SHEETS.length}</dd></div>
+<dl class="title-block" data-title-block data-sheet-names={JSON.stringify(names)} aria-hidden="true">
+  <div><dt>{project}</dt><dd>{SITE.name}</dd></div>
+  <div><dt>{drawing}</dt><dd data-sheet-name>{names[0]}</dd></div>
+  <div><dt>{sheet}</dt><dd><span data-sheet-number>1</span> {of} {names.length}</dd></div>
 </dl>
 
 <style>

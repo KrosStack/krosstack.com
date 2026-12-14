@@ -1,0 +1,30 @@
+---
+// The whole page in one language. src/pages has one file per language, each at that language's address.
+import type { Locale } from "../locales";
+import Base from "../layouts/Base.astro";
+import Contact from "./Contact.astro";
+import Header from "./Header.astro";
+import Journey from "./Journey.astro";
+import Projects from "./Projects.astro";
+import TitleBlock from "./TitleBlock.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Base locale={locale}>
+  <Header locale={locale} />
+  <main>
+    <Journey locale={locale} />
+    <Projects locale={locale} />
+    <Contact locale={locale} />
+  </main>
+  <TitleBlock locale={locale} />
+</Base>
+
+<script>
+  import "../scripts/journey";
+</script>

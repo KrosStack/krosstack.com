@@ -1,7 +1,10 @@
-// The blueprint: where the camera looks for each step, and where each service's callouts point.
-// Callout labels are the service items from services.ts, in the same order; the geometry lives here.
+// The blueprint's labels: where each service's callouts point, and the title block's names. Callout labels are the
+// service items from src/texts, in the same order; the geometry lives here. Only the build reads this file: it
+// holds every text in every language. What the page's script needs of the drawing is in views.ts.
+import { LOCALES, TEXTS } from "./locales";
 import { PROJECTS } from "./projects";
-import { SERVICES, type ServiceId } from "./services";
+import { SERVICE_IDS, type ServiceId } from "./services";
+import type { Texts } from "./texts/en";
 
 /** A yellow callout: a dot on the drawing, a leader line, and where its label starts (or ends, when it reads leftwards). */
 export interface Callout {
@@ -10,15 +13,6 @@ export interface Callout {
   label: readonly [number, number];
   readsLeft?: boolean;
 }
-
-/** viewBox of the whole drawing, then of each service in page order. */
-export const OVERVIEW = "60 60 1680 1120";
-export const VIEWS: Record<ServiceId, string> = {
-  software: "20 40 1100 860",
-  publishing: "1040 100 940 680",
-  hosting: "340 665 880 640",
-  consultancy: "1000 700 1000 660",
-};
 
 export const CALLOUTS: Record<ServiceId, readonly Callout[]> = {
   software: [
@@ -46,11 +40,21 @@ export const CALLOUTS: Record<ServiceId, readonly Callout[]> = {
   ],
 };
 
-for (const service of SERVICES) {
-  if (CALLOUTS[service.id].length !== service.items.length) {
-    throw new Error(`drawing.ts: ${service.id} has ${service.items.length} items but ${CALLOUTS[service.id].length} callouts`);
+for (const locale of LOCALES) {
+  for (const id of SERVICE_IDS) {
+    const { items } = TEXTS[locale].services[id];
+    if (CALLOUTS[id].length !== items.length) {
+      throw new Error(`drawing.ts: ${id} has ${items.length} items in "${locale}" but ${CALLOUTS[id].length} callouts`);
+    }
   }
 }
 
-/** The title block's drawing names, one per sheet of the page, in order. */
-export const SHEETS: readonly string[] = ["Overview", ...SERVICES.map((service) => service.name), ...PROJECTS.map((project) => project.name), "Contact"];
+/** The title block's drawing names in one language, one per sheet of the page, in order. */
+export function sheetNames(texts: Texts): readonly string[] {
+  return [
+    texts.titleBlock.overview,
+    ...SERVICE_IDS.map((id) => texts.services[id].name),
+    ...PROJECTS.map((project) => project.name),
+    texts.contact.heading,
+  ];
+}

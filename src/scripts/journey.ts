@@ -6,8 +6,8 @@
 // whole steps (felt blocked), then stood still while scrolling played the animations (felt stuck).
 import gsap from "gsap";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
-import { OVERVIEW, SHEETS, VIEWS } from "../drawing";
-import { SERVICES } from "../services";
+import { SERVICE_IDS } from "../services";
+import { OVERVIEW, VIEWS } from "../views";
 
 gsap.registerPlugin(DrawSVGPlugin);
 
@@ -42,6 +42,8 @@ const drawing = document.querySelector<SVGSVGElement>("[data-drawing]");
 const texts = [...document.querySelectorAll<HTMLElement>("[data-text]")];
 const sheets = [...document.querySelectorAll<HTMLElement>("[data-sheet]")];
 const sheetName = document.querySelector("[data-sheet-name]");
+// The title block's drawing names, in the language of the page: the page carries them, this script holds no texts.
+const sheetNames: readonly string[] = JSON.parse(document.querySelector<HTMLElement>("[data-sheet-names]")?.dataset.sheetNames ?? "[]");
 const sheetNumber = document.querySelector("[data-sheet-number]");
 const isMoving = document.documentElement.classList.contains("motion");
 
@@ -64,8 +66,8 @@ function drawOutlines(svg: SVGSVGElement): void {
 
 /** Keeps the drawing on the text in reading, marks the other texts and keeps the title block current. */
 function follow(holder: HTMLElement, svg: SVGSVGElement): void {
-  if (texts.length !== SERVICES.length + 1 || sheets.length !== SHEETS.length - texts.length) {
-    console.error("journey.ts: the page's texts and sheets do not match SERVICES and SHEETS");
+  if (texts.length !== SERVICE_IDS.length + 1 || sheets.length !== sheetNames.length - texts.length) {
+    console.error("journey.ts: the page's texts and sheets do not match the services and the title block's names");
   }
   const path = plot(svg);
   let readAt = readingLine(holder);
@@ -84,7 +86,7 @@ function follow(holder: HTMLElement, svg: SVGSVGElement): void {
     const index = sheet >= 0 ? texts.length + sheet : reading;
     if (index === titled || !sheetName || !sheetNumber) return;
     titled = index;
-    sheetName.textContent = SHEETS[index] ?? "";
+    sheetName.textContent = sheetNames[index] ?? "";
     sheetNumber.textContent = String(index + 1);
   };
   const move = () => {
@@ -131,23 +133,23 @@ function follow(holder: HTMLElement, svg: SVGSVGElement): void {
 /** The drawing's whole path, paused. At time n it shows view n finished: its details drawn, its callouts out, the earlier callouts gone. */
 function plot(svg: SVGSVGElement): gsap.core.Timeline {
   const path = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-  const views = [OVERVIEW, ...SERVICES.map((service) => VIEWS[service.id])];
+  const views = [OVERVIEW, ...SERVICE_IDS.map((id) => VIEWS[id])];
 
-  SERVICES.forEach((service, step) => {
-    if (step > 0) path.to(parts(svg, `.c-${SERVICES[step - 1].id}`), { autoAlpha: 0, duration: 0.15 }, step);
+  SERVICE_IDS.forEach((id, step) => {
+    if (step > 0) path.to(parts(svg, `.c-${SERVICE_IDS[step - 1]}`), { autoAlpha: 0, duration: 0.15 }, step);
     path.to(svg, { attr: { viewBox: views[step + 1] }, duration: length(STEP.view), ease: "power1.inOut" }, step + STEP.view[0]);
-    path.fromTo(shapes(svg, `.d-${service.id}`), { drawSVG: 0 }, { drawSVG: "100%", duration: length(STEP.details), stagger: { amount: 0.1 } }, step + STEP.details[0]);
+    path.fromTo(shapes(svg, `.d-${id}`), { drawSVG: 0 }, { drawSVG: "100%", duration: length(STEP.details), stagger: { amount: 0.1 } }, step + STEP.details[0]);
     // Not every service has parts that fade in.
-    const fades = parts(svg, `.f-${service.id}`);
+    const fades = parts(svg, `.f-${id}`);
     if (fades.length > 0) path.fromTo(fades, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, step + STEP.details[1] - 0.15);
 
     const start = step + STEP.callouts[0];
-    path.fromTo(parts(svg, `.c-${service.id}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, start);
-    path.fromTo(parts(svg, `.c-${service.id} path`), { drawSVG: 0 }, { drawSVG: "100%", duration: 0.16, stagger: 0.025 }, start);
-    path.fromTo(parts(svg, `.c-${service.id} :is(circle, text)`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, stagger: 0.012 }, start + 0.08);
+    path.fromTo(parts(svg, `.c-${id}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, start);
+    path.fromTo(parts(svg, `.c-${id} path`), { drawSVG: 0 }, { drawSVG: "100%", duration: 0.16, stagger: 0.025 }, start);
+    path.fromTo(parts(svg, `.c-${id} :is(circle, text)`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, stagger: 0.012 }, start + 0.08);
   });
   // Pads the path to whole steps, so the last view stands at a whole number like the others.
-  path.set({}, {}, SERVICES.length);
+  path.set({}, {}, SERVICE_IDS.length);
   return path;
 }
 

@@ -1,6 +1,15 @@
 ---
 // The mark beside the name is the logo's compact drawing: one K across a phone, a browser window and a monitor.
+import { CHOICE_KEY, LOCALES, TEXTS, homePath, type Locale } from "../locales";
 import { SITE } from "../site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { nav } = TEXTS[locale];
+const otherLocales = LOCALES.filter((other) => other !== locale);
 ---
 
 <header class="header">
@@ -17,11 +26,32 @@ import { SITE } from "../site";
     </svg>
     <span>{SITE.name}</span>
   </a>
-  <nav aria-label="Main">
-    <a href="#projects">Projects</a>
-    <a href="#contact">Contact</a>
+  <nav aria-label={nav.label}>
+    <a href="#projects">{nav.projects}</a>
+    <a href="#contact">{nav.contact}</a>
+    {
+      otherLocales.map((other) => (
+        <a href={homePath(other)} lang={other} hreflang={other} aria-label={TEXTS[other].language.name} data-language={other}>
+          {TEXTS[other].language.code}
+        </a>
+      ))
+    }
   </nav>
 </header>
+
+<script define:vars={{ CHOICE_KEY }} is:inline>
+  // A visitor who picks a language keeps it: the page at "/" then no longer follows the device's language.
+  for (const link of document.querySelectorAll("[data-language]")) {
+    link.addEventListener("click", () => {
+      try {
+        localStorage.setItem(CHOICE_KEY, link.dataset.language);
+      } catch {
+        // A browser that keeps nothing still follows the link, and the page at "/" stays for a visitor who comes
+        // from the site itself; the choice is then not kept for a later visit.
+      }
+    });
+  }
+</script>
 
 <style>
   .header {
@@ -84,7 +114,7 @@ import { SITE } from "../site";
     fill: var(--mark);
   }
   /* Too narrow for the mark, the name and the links in one row: the mark stands alone. */
-  @media (max-width: 23rem) {
+  @media (max-width: 27rem) {
     .name span {
       display: none;
     }

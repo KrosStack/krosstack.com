@@ -1,8 +1,16 @@
 ---
 // The technical drawing of a whole software setup. Outlines (.o) draw in on load; each service's details (.d-<id>)
-// and callouts (.c-<id>) draw in when its text is being read. Coordinates are in drawing units; views are in drawing.ts.
-import { CALLOUTS, OVERVIEW } from "../drawing";
-import { SERVICES } from "../services";
+// and callouts (.c-<id>) draw in when its text is being read. Coordinates are in drawing units; views are in views.ts.
+import { CALLOUTS } from "../drawing";
+import { TEXTS, type Locale } from "../locales";
+import { SERVICE_IDS } from "../services";
+import { OVERVIEW } from "../views";
+
+interface Props {
+  locale: Locale;
+}
+
+const { services, drawingTags } = TEXTS[Astro.props.locale];
 
 const cards = [130, 302, 475];
 const rows = [350, 385, 420, 455];
@@ -19,7 +27,7 @@ const checklist = [930, 970, 1010];
   </g>
 
   <!-- Software -->
-  <text class="tag" x="100" y="84">Software</text>
+  <text class="tag" x="100" y="84">{drawingTags.software}</text>
   <g class="dimension">
     <path class="o" d="M100 118H660M100 110V126M660 110V126" />
     <text x="380" y="108">1440 px</text>
@@ -74,7 +82,7 @@ const checklist = [930, 970, 1010];
   </g>
 
   <!-- Publishing -->
-  <text class="tag" x="1100" y="190">Publishing</text>
+  <text class="tag" x="1100" y="190">{drawingTags.publishing}</text>
   <rect class="o" x="1100" y="280" width="280" height="210" />
   <path class="o" d="M1100 280L1160 220H1440L1380 280ZM1380 280L1440 220V430L1380 490" />
   <path class="o" d="M1490 130H1650L1690 170V420H1490ZM1650 130V170H1690" />
@@ -97,7 +105,7 @@ const checklist = [930, 970, 1010];
   <rect class="fill fade f-publishing" x="1172" y="635" width="92" height="12" rx="6" />
 
   <!-- Hosting -->
-  <text class="tag" x="560" y="884">Hosting</text>
+  <text class="tag" x="560" y="884">{drawingTags.hosting}</text>
   <rect class="o" x="560" y="900" width="260" height="250" rx="8" />
   <path class="o" d="M560 960H820M560 1020H820M560 1080H820" />
   <circle class="o" cx="790" cy="930" r="5" /><circle class="o" cx="790" cy="990" r="5" /><circle class="o" cx="790" cy="1050" r="5" /><circle class="o" cx="790" cy="1112" r="5" />
@@ -114,7 +122,7 @@ const checklist = [930, 970, 1010];
   </g>
 
   <!-- Advice -->
-  <text class="tag" x="1180" y="884">Advice</text>
+  <text class="tag" x="1180" y="884">{drawingTags.consultancy}</text>
   <rect class="o" x="1180" y="900" width="380" height="250" />
   <rect class="o" x="1210" y="940" width="90" height="50" /><rect class="o" x="1340" y="940" width="90" height="50" /><rect class="o" x="1470" y="940" width="70" height="50" />
   <path class="o" d="M1300 965H1340M1430 965H1470M1385 990V1030M1385 1030L1425 1065L1385 1100L1345 1065Z" />
@@ -137,13 +145,13 @@ const checklist = [930, 970, 1010];
 
   <!-- Callouts: one per service item, labelled with its name. -->
   {
-    SERVICES.map((service) =>
-      CALLOUTS[service.id].map((callout, index) => (
-        <g class={`callout c-${service.id}`}>
+    SERVICE_IDS.map((id) =>
+      CALLOUTS[id].map((callout, index) => (
+        <g class={`callout c-${id}`}>
           <circle cx={callout.dot[0]} cy={callout.dot[1]} r="6" />
           <path d={callout.leader} />
           <text x={callout.label[0]} y={callout.label[1]} class:list={{ "reads-left": callout.readsLeft }}>
-            {service.items[index]}
+            {services[id].items[index]}
           </text>
         </g>
       )),
