@@ -46,7 +46,8 @@ const otherLocales = LOCALES.filter((other) => other !== locale);
       try {
         localStorage.setItem(CHOICE_KEY, link.dataset.language);
       } catch {
-        // A browser that keeps nothing still follows the link; the choice then holds for this visit only.
+        // A browser that keeps nothing still follows the link, and the page at "/" stays for a visitor who comes
+        // from the site itself; the choice is then not kept for a later visit.
       }
     });
   }

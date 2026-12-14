@@ -52,13 +52,17 @@ const businessJson = JSON.stringify(business).replace(/</g, "\\u003c");
       forwardFrom && (
         <script is:inline define:vars={{ CHOICE_KEY, DEFAULT_LOCALE, forwardFrom }}>
           // Shows the site in the device's language: the first language the device asks for that the site is written
-          // in decides, unless the visitor picked a language with the header's switch before. It runs before the page
-          // is drawn and replaces this address, so Back does not return here.
-          let wanted = null;
+          // in decides, unless the visitor picked a language before. It runs before the page is drawn and replaces
+          // this address, so Back does not return here.
+          // A visitor who comes here from a page of the site itself picked this language: by the header's switch,
+          // also when it opened in a new tab or the browser keeps nothing, where the switch's own note is missing.
+          const pickedHere = document.referrer.startsWith(location.origin + "/");
+          let wanted = pickedHere ? DEFAULT_LOCALE : null;
           try {
-            wanted = localStorage.getItem(CHOICE_KEY);
+            if (pickedHere) localStorage.setItem(CHOICE_KEY, DEFAULT_LOCALE);
+            else wanted = localStorage.getItem(CHOICE_KEY);
           } catch {
-            // A browser that keeps nothing has no choice to read; the device's language decides.
+            // A browser that keeps nothing has no choice to read or to keep; this visit goes by what is known now.
           }
           if (wanted === null) {
             const written = [DEFAULT_LOCALE, ...Object.keys(forwardFrom)];

@@ -6,8 +6,8 @@
 // whole steps (felt blocked), then stood still while scrolling played the animations (felt stuck).
 import gsap from "gsap";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
-import { OVERVIEW, VIEWS } from "../drawing";
 import { SERVICE_IDS } from "../services";
+import { OVERVIEW, VIEWS } from "../views";
 
 gsap.registerPlugin(DrawSVGPlugin);
 

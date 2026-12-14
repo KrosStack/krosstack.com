@@ -1,5 +1,6 @@
-// The blueprint: where the camera looks for each step, and where each service's callouts point.
-// Callout labels are the service items from src/texts, in the same order; the geometry lives here.
+// The blueprint's labels: where each service's callouts point, and the title block's names. Callout labels are the
+// service items from src/texts, in the same order; the geometry lives here. Only the build reads this file: it
+// holds every text in every language. What the page's script needs of the drawing is in views.ts.
 import { LOCALES, TEXTS } from "./locales";
 import { PROJECTS } from "./projects";
 import { SERVICE_IDS, type ServiceId } from "./services";
@@ -12,15 +13,6 @@ export interface Callout {
   label: readonly [number, number];
   readsLeft?: boolean;
 }
-
-/** viewBox of the whole drawing, then of each service in page order. */
-export const OVERVIEW = "60 60 1680 1120";
-export const VIEWS: Record<ServiceId, string> = {
-  software: "20 40 1100 860",
-  publishing: "1040 100 940 680",
-  hosting: "340 665 880 640",
-  consultancy: "1000 700 1000 660",
-};
 
 export const CALLOUTS: Record<ServiceId, readonly Callout[]> = {
   software: [
