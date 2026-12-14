@@ -1,7 +1,8 @@
 // Builds dist/contact.php, the form handler for PHP web hosting, from src/site.ts and the form
 // texts, so the recipient and the messages are written down only once.
 import type { APIRoute } from "astro";
-import { FORM, LIMITS } from "../contact-copy";
+import { LIMITS } from "../form-limits";
+import { DEFAULT_LOCALE, LOCALES, TEXTS, homePath } from "../locales";
 import { SITE } from "../site";
 
 function php(value: string): string {
@@ -13,7 +14,12 @@ function phpMap(entries: Record<string, string | number>): string {
   return `[${pairs.join(", ")}]`;
 }
 
-const { sent, invalid, unverified, failed, busy, back } = FORM;
+// The page of its own that contact.php answers with when the browser posted the form without JavaScript: its
+// texts in every language, and where "back" leads.
+const replies = LOCALES.map((locale) => {
+  const { sent, invalid, unverified, failed, busy, back } = TEXTS[locale].form;
+  return `${php(locale)} => ${phpMap({ sent, invalid, unverified, failed, busy, back, backHref: `${homePath(locale)}#contact` })}`;
+});
 // The bot checks above are values a caller controls, so sending is also capped on the server: per visitor in a
 // short window, and for everyone together per day.
 const RATE = { visitorWindowSeconds: 600, visitorMax: 3, dayMax: 30 };
@@ -31,7 +37,8 @@ const SENDER = ${php(SITE.formSender)};
 const SITE_NAME = ${php(SITE.name)};
 const MIN_FILL_SECONDS = 3;
 const LIMITS = ${phpMap(LIMITS)};
-const TEXT = ${phpMap({ sent, invalid, unverified, failed, busy, back })};
+const DEFAULT_LANG = ${php(DEFAULT_LOCALE)};
+const TEXT = [${replies.join(", ")}];
 const RATE = ${phpMap(RATE)};
 // Outside the web folder, so it is never served and a deploy does not replace it.
 const RATE_DIR = __DIR__ . '/../contact-limits';
@@ -101,16 +108,20 @@ function respond(string $code, int $status): void
     }
     // Without JavaScript the browser posted the form itself: answer with a short page.
     header('Content-Type: text/html; charset=utf-8');
-    $message = htmlspecialchars(TEXT[$code] ?? TEXT['failed'], ENT_QUOTES, 'UTF-8');
+    // The page says which of its languages it is in; anything else gets the default one.
+    $lang = array_key_exists(field('lang'), TEXT) ? field('lang') : DEFAULT_LANG;
+    $text = TEXT[$lang];
+    $message = htmlspecialchars($text[$code] ?? $text['failed'], ENT_QUOTES, 'UTF-8');
     $title = htmlspecialchars(SITE_NAME, ENT_QUOTES, 'UTF-8');
     $mail = htmlspecialchars(RECIPIENT, ENT_QUOTES, 'UTF-8');
-    $back = htmlspecialchars(TEXT['back'], ENT_QUOTES, 'UTF-8');
+    $back = htmlspecialchars($text['back'], ENT_QUOTES, 'UTF-8');
+    $backHref = htmlspecialchars($text['backHref'], ENT_QUOTES, 'UTF-8');
     $direct = $code === 'sent' ? '' : '<p><a href="mailto:' . $mail . '" style="color:#ffd84d">' . $mail . '</a></p>';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    echo '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . '</title></head>'
         . '<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:1rem;padding:2rem;'
         . 'background:#183b62;color:#e8f0f9;font:18px/1.6 system-ui,sans-serif;text-align:center">'
-        . '<p>' . $message . '</p>' . $direct . '<p><a href="/#contact" style="color:#ffd84d">' . $back . '</a></p></body></html>';
+        . '<p>' . $message . '</p>' . $direct . '<p><a href="' . $backHref . '" style="color:#ffd84d">' . $back . '</a></p></body></html>';
     exit;
 }
 

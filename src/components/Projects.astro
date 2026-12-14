@@ -2,8 +2,14 @@
 // One sheet per project: the work drawn in a frame, with the real screenshots or the real terminal output inside.
 // Frame lines (.f) and dimensions draw in once, when the sheet arrives; see drawSheets in journey.ts.
 import { getImage } from "astro:assets";
+import { TEXTS, type Locale } from "../locales";
 import { PROJECTS } from "../projects";
 
+interface Props {
+  locale: Locale;
+}
+
+const { heading, siteFigure, terminalFigure, entries } = TEXTS[Astro.props.locale].projects;
 const pictures = await Promise.all(
   PROJECTS.map(async ({ media }) =>
     media.kind === "site"
@@ -21,10 +27,11 @@ const LINE_GAP = 36;
 ---
 
 <section class="projects" id="projects" aria-labelledby="projects-title">
-  <h2 id="projects-title" class="hidden-text">Projects</h2>
+  <h2 id="projects-title" class="hidden-text">{heading}</h2>
   {
-    PROJECTS.map(({ name, line, facts, link, media }, index) => {
+    PROJECTS.map(({ id, name, link, media }, index) => {
       const picture = pictures[index];
+      const { line, facts, link: linkLabel } = entries[id];
       return (
         <article class="sheet" data-sheet>
           <div class="about">
@@ -37,15 +44,15 @@ const LINE_GAP = 36;
             </ul>
             {link && (
               <p>
-                <a class="open" href={link.href}>
-                  {link.label}
+                <a class="open" href={link}>
+                  {linkLabel}
                 </a>
               </p>
             )}
           </div>
 
           {media.kind === "site" && picture && (
-            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: the website on a desktop and on a phone`}>
+            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: ${siteFigure}`}>
               <defs>
                 <clipPath id={`screen-${index}`}>
                   <rect x="22" y="102" width="756" height="476" />
@@ -79,7 +86,7 @@ const LINE_GAP = 36;
           )}
 
           {media.kind === "terminal" && (
-            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: its output in a terminal`}>
+            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: ${terminalFigure}`}>
               <rect class="f" x="20" y="40" width="960" height="640" rx="10" />
               <path class="f" d="M20 80H980" />
               <circle class="f" cx="44" cy="60" r="5" />

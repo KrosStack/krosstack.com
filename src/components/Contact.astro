@@ -1,51 +1,94 @@
 ---
-import { FORM, LIMITS } from "../contact-copy";
+import { LIMITS } from "../form-limits";
+import { TEXTS, type Locale } from "../locales";
 import { SITE, mailHref } from "../site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { contact, form } = TEXTS[locale];
+
+// Two links can read "GitHub", so each one is also named with whose account it is.
+const PROFILES = [
+  {
+    who: SITE.name,
+    links: [
+      { site: "Instagram", href: SITE.instagram },
+      { site: "GitHub", href: SITE.github },
+    ],
+  },
+  {
+    who: SITE.owner,
+    links: [
+      { site: "LinkedIn", href: SITE.ownerLinkedin },
+      { site: "GitHub", href: SITE.ownerGithub },
+    ],
+  },
+];
 ---
 
 <section class="contact" id="contact" data-sheet>
   <div class="direct">
-    <h2>Contact</h2>
+    <h2>{contact.heading}</h2>
     <a class="mail" href={mailHref}>{SITE.email}</a>
     <address>
       <span>{SITE.name}, {SITE.owner}</span>
       <span>{SITE.street}</span>
-      <span>{SITE.locality}</span>
-      <span>{SITE.country}</span>
+      <span>{SITE.postalCode} {SITE.city}</span>
+      <span>{contact.country}</span>
       <span>{SITE.vat}</span>
     </address>
+    <ul class="profiles">
+      {
+        PROFILES.map(({ who, links }) => (
+          <li>
+            <span>{who}</span>
+            {links.map(({ site, href }) => (
+              <a href={href} aria-label={`${who}, ${site}`}>
+                {site}
+              </a>
+            ))}
+          </li>
+        ))
+      }
+    </ul>
   </div>
   <form
     action="/contact.php"
     method="post"
     data-contact-form
-    data-sending={FORM.sending}
-    data-sent={FORM.sent}
-    data-invalid={FORM.invalid}
-    data-failed={FORM.failed}
-    data-unverified={FORM.unverified}
-    data-busy={FORM.busy}
+    data-sending={form.sending}
+    data-sent={form.sent}
+    data-invalid={form.invalid}
+    data-failed={form.failed}
+    data-unverified={form.unverified}
+    data-busy={form.busy}
   >
     <input type="hidden" name="elapsed" value="" />
+    <!-- Without JavaScript contact.php answers with a page of its own, in the language of this one. -->
+    <input type="hidden" name="lang" value={locale} />
     <!-- Left empty by people; bots that fill it are ignored by contact.php. -->
     <div class="trap" aria-hidden="true">
-      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      <label>{contact.trap} <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
     <fieldset>
       <label>
-        <span>{FORM.name}</span>
+        <span>{form.name}</span>
         <input type="text" name="name" required maxlength={LIMITS.name} autocomplete="name" />
       </label>
       <label>
-        <span>{FORM.email}</span>
+        <span>{form.email}</span>
         <input type="email" name="email" required maxlength={LIMITS.email} autocomplete="email" />
       </label>
       <label class="wide">
-        <span>{FORM.message}</span>
+        <span>{form.message}</span>
         <textarea name="message" required maxlength={LIMITS.message} rows="6"></textarea>
       </label>
     </fieldset>
-    <button class="button" type="submit">{FORM.send}</button>
+    <p class="privacy">{form.privacy}</p>
+    <button class="button" type="submit">{form.send}</button>
     <p class="status" data-status role="status"></p>
     <template data-fallback>&#32;<a href={mailHref}>{SITE.email}</a></template>
   </form>
@@ -92,6 +135,32 @@ import { SITE, mailHref } from "../site";
   address span + span {
     border-top: 1.5px solid var(--line-faint);
   }
+  /* Ruled like the address above it: one row per owner of the accounts. */
+  .profiles {
+    display: grid;
+    width: fit-content;
+    min-width: min(100%, 22rem);
+    padding: 0;
+    list-style: none;
+    border: 1.5px solid var(--line-faint);
+  }
+  .profiles li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.2rem;
+    padding: 0.4rem 0.9rem;
+  }
+  .profiles li + li {
+    border-top: 1.5px solid var(--line-faint);
+  }
+  .profiles span {
+    margin-right: auto;
+    color: var(--text-soft);
+  }
+  .profiles a {
+    font-weight: 650;
+    color: var(--mark);
+  }
   fieldset {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -136,6 +205,12 @@ import { SITE, mailHref } from "../site";
   :global(.motion) input,
   :global(.motion) textarea {
     scroll-margin-top: calc(var(--header) + 2.5rem);
+  }
+  .privacy {
+    max-width: 62ch;
+    margin-top: 1.1rem;
+    font-size: 0.9rem;
+    color: var(--text-soft);
   }
   .trap {
     position: absolute;

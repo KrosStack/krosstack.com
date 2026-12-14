@@ -1,25 +1,27 @@
-// The projects on the page, in order. Add one here and it appears.
+// The projects on the page, in order. To add one: its name in PROJECT_IDS, its entry here, and its texts in every
+// language in src/texts.
 import type { ImageMetadata } from "astro";
 
 type Media =
   | { kind: "site"; desktop: ImageMetadata; phone: ImageMetadata; address: string }
   | { kind: "terminal"; lines: readonly string[] };
 
+export const PROJECT_IDS = ["krosscope"] as const;
+export type ProjectId = (typeof PROJECT_IDS)[number];
+
 export interface Project {
+  id: ProjectId;
   name: string;
-  line: string;
-  facts: readonly string[];
-  /** Null while there is nothing public to open. */
-  link: { href: string; label: string } | null;
+  /** Where the project can be opened. Null while there is nothing public to open. */
+  link: string | null;
   media: Media;
 }
 
 export const PROJECTS: readonly Project[] = [
   {
+    id: "krosscope",
     name: "KrosScope",
-    line: "A command line tool that reads a Kotlin, Android or Kotlin Multiplatform project and tells you which files a task touches.",
-    facts: ["Open source", "Apache 2.0", "Kotlin"],
-    link: { href: "https://github.com/KrosStack/KrosScope", label: "KrosScope on GitHub" },
+    link: "https://github.com/KrosStack/KrosScope",
     // Real output of kscope 0.1.0-SNAPSHOT on the sample workspace in its own repository.
     media: {
       kind: "terminal",

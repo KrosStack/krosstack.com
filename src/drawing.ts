@@ -1,7 +1,9 @@
 // The blueprint: where the camera looks for each step, and where each service's callouts point.
-// Callout labels are the service items from services.ts, in the same order; the geometry lives here.
+// Callout labels are the service items from src/texts, in the same order; the geometry lives here.
+import { LOCALES, TEXTS } from "./locales";
 import { PROJECTS } from "./projects";
-import { SERVICES, type ServiceId } from "./services";
+import { SERVICE_IDS, type ServiceId } from "./services";
+import type { Texts } from "./texts/en";
 
 /** A yellow callout: a dot on the drawing, a leader line, and where its label starts (or ends, when it reads leftwards). */
 export interface Callout {
@@ -46,11 +48,21 @@ export const CALLOUTS: Record<ServiceId, readonly Callout[]> = {
   ],
 };
 
-for (const service of SERVICES) {
-  if (CALLOUTS[service.id].length !== service.items.length) {
-    throw new Error(`drawing.ts: ${service.id} has ${service.items.length} items but ${CALLOUTS[service.id].length} callouts`);
+for (const locale of LOCALES) {
+  for (const id of SERVICE_IDS) {
+    const { items } = TEXTS[locale].services[id];
+    if (CALLOUTS[id].length !== items.length) {
+      throw new Error(`drawing.ts: ${id} has ${items.length} items in "${locale}" but ${CALLOUTS[id].length} callouts`);
+    }
   }
 }
 
-/** The title block's drawing names, one per sheet of the page, in order. */
-export const SHEETS: readonly string[] = ["Overview", ...SERVICES.map((service) => service.name), ...PROJECTS.map((project) => project.name), "Contact"];
+/** The title block's drawing names in one language, one per sheet of the page, in order. */
+export function sheetNames(texts: Texts): readonly string[] {
+  return [
+    texts.titleBlock.overview,
+    ...SERVICE_IDS.map((id) => texts.services[id].name),
+    ...PROJECTS.map((project) => project.name),
+    texts.contact.heading,
+  ];
+}

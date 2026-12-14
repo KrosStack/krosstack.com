@@ -52,7 +52,9 @@ h1 {
 }
 
 h2 {
-  font-size: min(clamp(2.4rem, 4.4vw, 5.4rem), 12svh);
+  /* The last limit is for the narrowest phones: the longest word of a service's name ("Softwareontwikkeling") still
+     fits on one line there. */
+  font-size: min(clamp(2.4rem, 4.4vw, 5.4rem), 12svh, 10.5vw);
 }
 
 p,

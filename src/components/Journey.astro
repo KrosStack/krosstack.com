@@ -2,33 +2,43 @@
 // The hero and the four services beside one drawing. With motion, the texts scroll like any page while the drawing
 // keeps its place and moves to the service whose text is being read (journey.ts); without motion, the texts read as a
 // normal page under the finished drawing.
-import { SERVICES } from "../services";
-import { SITE } from "../site";
+import { TEXTS, type Locale } from "../locales";
+import { SERVICE_IDS } from "../services";
 import Drawing from "./Drawing.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const texts = TEXTS[locale];
 ---
 
 <section class="journey" id="top">
   <div class="stage" data-stage>
-    <Drawing />
+    <Drawing locale={locale} />
   </div>
   <div class="texts">
     <div class="text" data-text>
-      <h1>{SITE.headline}</h1>
-      <p>{SITE.description}</p>
-      <p><a class="button" href="#contact">Get in touch</a></p>
+      <h1>{texts.headline}</h1>
+      <p>{texts.description}</p>
+      <p><a class="button" href="#contact">{texts.getInTouch}</a></p>
     </div>
     {
-      SERVICES.map((service) => (
-        <article class="text" data-text id={service.id}>
-          <h2>{service.name}</h2>
-          <p>{service.line}</p>
-          <ul class="items">
-            {service.items.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </article>
-      ))
+      SERVICE_IDS.map((id) => {
+        const { name, line, items } = texts.services[id];
+        return (
+          <article class="text" data-text id={id}>
+            <h2>{name}</h2>
+            <p>{line}</p>
+            <ul class="items">
+              {items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        );
+      })
     }
   </div>
 </section>

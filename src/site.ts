@@ -1,21 +1,25 @@
-// The business's legal and contact details: the only place they are written down.
+// The business's legal and contact details: the only place they are written down. What the page says in words is
+// in src/texts, once per language.
 export const SITE = {
   name: "KrosStack",
   url: "https://krosstack.com",
   owner: "Xhuliano Tatazi",
   street: "Kardinaal Mercierstraat 12",
-  locality: "3290 Diest",
-  country: "Belgium",
+  postalCode: "3290",
+  city: "Diest",
+  countryCode: "BE",
   email: "xhuliano.tatazi@krosstack.com",
   // Sender address of form e-mails; mail is delivered best when it is on the hosted domain.
   formSender: "website@krosstack.com",
+  // The business's own accounts, then the owner's.
+  instagram: "https://www.instagram.com/krosstack/",
+  github: "https://github.com/KrosStack",
+  ownerLinkedin: "https://www.linkedin.com/in/xtatazi/",
+  ownerGithub: "https://github.com/xhuliano98",
   vat: "BE 1045.749.971",
-  headline: "Every layer of your software.",
-  // The line under the title, and the page's description for search engines.
-  description: "Software development, publishing, hosting and IT consultancy in Diest, Belgium.",
 } as const;
 
-// Asks search engines not to list the site. Set to false when it goes online.
-export const IS_DRAFT = true;
+// While true, the page asks search engines not to list the site.
+export const IS_DRAFT = false;
 
 export const mailHref = `mailto:${SITE.email}`;
