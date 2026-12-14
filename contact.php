@@ -11,7 +11,8 @@ const SENDER = 'website@krosstack.com';
 const SITE_NAME = 'KrosStack';
 const MIN_FILL_SECONDS = 3;
 const LIMITS = ['name' => 120, 'email' => 200, 'message' => 5000];
-const TEXT = ['sent' => 'Your message is sent.', 'invalid' => 'Fill in your name, e-mail and message.', 'unverified' => 'The message was not sent. Send it by e-mail instead:', 'failed' => 'The message was not sent. Send it by e-mail instead:', 'busy' => 'Too many messages were sent just now. Try again later, or send an e-mail instead:', 'back' => 'Back to the website'];
+const DEFAULT_LANG = 'en';
+const TEXT = ['en' => ['sent' => 'Your message is sent.', 'invalid' => 'Fill in your name, e-mail and message.', 'unverified' => 'The message was not sent. Send it by e-mail instead:', 'failed' => 'The message was not sent. Send it by e-mail instead:', 'busy' => 'Too many messages were sent just now. Try again later, or send an e-mail instead:', 'back' => 'Back to the website', 'backHref' => '/#contact'], 'nl' => ['sent' => 'Uw bericht is verzonden.', 'invalid' => 'Vul uw naam, e-mailadres en bericht in.', 'unverified' => 'Het bericht is niet verzonden. Stuur het in plaats daarvan per e-mail:', 'failed' => 'Het bericht is niet verzonden. Stuur het in plaats daarvan per e-mail:', 'busy' => 'Er zijn zonet te veel berichten verzonden. Probeer het later opnieuw of stuur een e-mail:', 'back' => 'Terug naar de website', 'backHref' => '/nl/#contact']];
 const RATE = ['visitorWindowSeconds' => 600, 'visitorMax' => 3, 'dayMax' => 30];
 // Outside the web folder, so it is never served and a deploy does not replace it.
 const RATE_DIR = __DIR__ . '/../contact-limits';
@@ -81,16 +82,20 @@ function respond(string $code, int $status): void
     }
     // Without JavaScript the browser posted the form itself: answer with a short page.
     header('Content-Type: text/html; charset=utf-8');
-    $message = htmlspecialchars(TEXT[$code] ?? TEXT['failed'], ENT_QUOTES, 'UTF-8');
+    // The page says which of its languages it is in; anything else gets the default one.
+    $lang = array_key_exists(field('lang'), TEXT) ? field('lang') : DEFAULT_LANG;
+    $text = TEXT[$lang];
+    $message = htmlspecialchars($text[$code] ?? $text['failed'], ENT_QUOTES, 'UTF-8');
     $title = htmlspecialchars(SITE_NAME, ENT_QUOTES, 'UTF-8');
     $mail = htmlspecialchars(RECIPIENT, ENT_QUOTES, 'UTF-8');
-    $back = htmlspecialchars(TEXT['back'], ENT_QUOTES, 'UTF-8');
+    $back = htmlspecialchars($text['back'], ENT_QUOTES, 'UTF-8');
+    $backHref = htmlspecialchars($text['backHref'], ENT_QUOTES, 'UTF-8');
     $direct = $code === 'sent' ? '' : '<p><a href="mailto:' . $mail . '" style="color:#ffd84d">' . $mail . '</a></p>';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    echo '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . '</title></head>'
         . '<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:1rem;padding:2rem;'
         . 'background:#183b62;color:#e8f0f9;font:18px/1.6 system-ui,sans-serif;text-align:center">'
-        . '<p>' . $message . '</p>' . $direct . '<p><a href="/#contact" style="color:#ffd84d">' . $back . '</a></p></body></html>';
+        . '<p>' . $message . '</p>' . $direct . '<p><a href="' . $backHref . '" style="color:#ffd84d">' . $back . '</a></p></body></html>';
     exit;
 }
 
