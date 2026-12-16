@@ -1,0 +1,238 @@
+---
+// The pages behind the QR codes for people who test KrosCourt before it is on Google Play for everyone:
+// /kroscourt/friends/ (both unlocks are free) and /kroscourt/test/ (the unlocks cost money).
+// Who unlocks for free is decided in Play Console: the friends group is the list of licence testers there.
+
+type Group = "friends" | "test";
+
+// Google shows the address of the test once the test runs. Until then the page says that installing comes later.
+const INSTALL_URL: string | null = null;
+
+const JOIN_URLS: Record<Group, string> = {
+  friends: "https://groups.google.com/g/kroscourt-friends/about",
+  test: "https://groups.google.com/g/kroscourt-testers/about",
+};
+
+const FEEDBACK_EMAIL = "info@krosstack.com";
+
+export function getStaticPaths() {
+  return [{ params: { group: "friends" } }, { params: { group: "test" } }];
+}
+
+const group = Astro.params.group as Group;
+
+const TEXTS = {
+  en: {
+    language: "English",
+    title: "Help test KrosCourt",
+    intro: "KrosCourt keeps the score of your padel or tennis match on your Android phone and Wear OS watch. You can try it before everyone else. You need an Android phone; a watch is optional.",
+    join: "Join the group",
+    joinText: "Sign in with the Google account you use on your phone, and choose “Join group”.",
+    joinButton: "Join the group",
+    install: "Install KrosCourt",
+    installText: "Open the test on your phone, become a tester and install the app from Google Play. Have a Wear OS watch? Install it there too.",
+    installButton: "Open the test",
+    installLater: "Not open yet: Google is still checking the app. You can already join the group. Come back to this page later to install.",
+    play: "Play",
+    playText: "Score two or three real matches, and please stay in the test for at least 14 days. Google only counts testers who stay.",
+    tell: "Tell us what you think",
+    tellText: "What did you like, and what went wrong? One short message helps a lot:",
+    priceTitle: "What does it cost?",
+    price: {
+      friends: "Nothing. Your first 5 matches on the phone and on the watch are free for everyone. To go on, choose the unlock in the app and pay with the test card Google shows. If Google shows your own card instead, do not pay, and write to us.",
+      test: "Your first 5 matches on the phone and on the watch are free, and that is enough to test. To play more, you unlock the phone (€2.99) or the watch (€3.99) once, with a real payment through Google Play. You do not have to buy anything.",
+    },
+    privacy: "Privacy policy",
+  },
+  nl: {
+    language: "Nederlands",
+    title: "Help KrosCourt testen",
+    intro: "KrosCourt houdt de score van je padel- of tenniswedstrijd bij op je Android-telefoon en Wear OS-horloge. Jij kunt het als eerste proberen. Je hebt een Android-telefoon nodig; een horloge hoeft niet.",
+    join: "Word lid van de groep",
+    joinText: "Log in met het Google-account dat je op je telefoon gebruikt en kies om lid te worden van de groep.",
+    joinButton: "Naar de groep",
+    install: "Installeer KrosCourt",
+    installText: "Open de test op je telefoon, word tester en installeer de app via Google Play. Heb je een Wear OS-horloge? Installeer hem daar ook.",
+    installButton: "Open de test",
+    installLater: "Nog niet open: Google controleert de app nog. Je kunt al wel lid worden van de groep. Kom later terug naar deze pagina om te installeren.",
+    play: "Speel",
+    playText: "Tel twee of drie echte wedstrijden en blijf minstens 14 dagen in de test. Google telt alleen testers die blijven.",
+    tell: "Vertel wat je ervan vindt",
+    tellText: "Wat vond je goed en wat ging er mis? Eén kort bericht helpt al veel:",
+    priceTitle: "Wat kost het?",
+    price: {
+      friends: "Niets. Je eerste 5 wedstrijden op de telefoon en op het horloge zijn voor iedereen gratis. Wil je verder, kies dan in de app om te ontgrendelen en betaal met de testkaart die Google toont. Toont Google je eigen kaart, betaal dan niet en laat het ons weten.",
+      test: "Je eerste 5 wedstrijden op de telefoon en op het horloge zijn gratis, en dat is genoeg om te testen. Wil je meer spelen, dan ontgrendel je de telefoon (€ 2,99) of het horloge (€ 3,99) één keer, met een echte betaling via Google Play. Je hoeft niets te kopen.",
+    },
+    privacy: "Privacybeleid",
+  },
+  fr: {
+    language: "Français",
+    title: "Aidez-nous à tester KrosCourt",
+    intro: "KrosCourt tient le score de votre match de padel ou de tennis sur votre téléphone Android et votre montre Wear OS. Vous pouvez l'essayer avant tout le monde. Il vous faut un téléphone Android ; la montre est facultative.",
+    join: "Rejoignez le groupe",
+    joinText: "Connectez-vous avec le compte Google que vous utilisez sur votre téléphone, puis choisissez de rejoindre le groupe.",
+    joinButton: "Aller au groupe",
+    install: "Installez KrosCourt",
+    installText: "Ouvrez le test sur votre téléphone, devenez testeur et installez l'application depuis Google Play. Vous avez une montre Wear OS ? Installez-la aussi dessus.",
+    installButton: "Ouvrir le test",
+    installLater: "Pas encore ouvert : Google vérifie encore l'application. Vous pouvez déjà rejoindre le groupe. Revenez plus tard sur cette page pour l'installer.",
+    play: "Jouez",
+    playText: "Comptez deux ou trois vrais matchs et restez au moins 14 jours dans le test. Google ne compte que les testeurs qui restent.",
+    tell: "Donnez votre avis",
+    tellText: "Qu'avez-vous aimé, et qu'est-ce qui n'a pas marché ? Un court message aide beaucoup :",
+    priceTitle: "Combien ça coûte ?",
+    price: {
+      friends: "Rien. Vos 5 premiers matchs sur le téléphone et sur la montre sont gratuits pour tout le monde. Pour continuer, choisissez le déverrouillage dans l'application et payez avec la carte de test que Google affiche. Si Google affiche votre propre carte, ne payez pas et écrivez-nous.",
+      test: "Vos 5 premiers matchs sur le téléphone et sur la montre sont gratuits, et cela suffit pour tester. Pour jouer plus, vous déverrouillez une seule fois le téléphone (2,99 €) ou la montre (3,99 €), par un vrai paiement via Google Play. Vous n'êtes pas obligé d'acheter.",
+    },
+    privacy: "Politique de confidentialité",
+  },
+  it: {
+    language: "Italiano",
+    title: "Aiutaci a provare KrosCourt",
+    intro: "KrosCourt tiene il punteggio della tua partita di padel o tennis sul telefono Android e sull'orologio Wear OS. Puoi provarlo prima di tutti gli altri. Ti serve un telefono Android; l'orologio è facoltativo.",
+    join: "Entra nel gruppo",
+    joinText: "Accedi con l'account Google che usi sul telefono e scegli di iscriverti al gruppo.",
+    joinButton: "Vai al gruppo",
+    install: "Installa KrosCourt",
+    installText: "Apri il test sul telefono, diventa tester e installa l'app da Google Play. Hai un orologio Wear OS? Installala anche lì.",
+    installButton: "Apri il test",
+    installLater: "Non ancora aperto: Google sta ancora controllando l'app. Puoi già entrare nel gruppo. Torna più tardi su questa pagina per installarla.",
+    play: "Gioca",
+    playText: "Segna due o tre partite vere e resta nel test per almeno 14 giorni. Google conta solo i tester che restano.",
+    tell: "Dicci che cosa ne pensi",
+    tellText: "Che cosa ti è piaciuto e che cosa non ha funzionato? Un breve messaggio aiuta molto:",
+    priceTitle: "Quanto costa?",
+    price: {
+      friends: "Niente. Le prime 5 partite sul telefono e sull'orologio sono gratis per tutti. Per continuare, scegli lo sblocco nell'app e paga con la carta di prova mostrata da Google. Se Google mostra la tua carta, non pagare e scrivici.",
+      test: "Le prime 5 partite sul telefono e sull'orologio sono gratis, e bastano per il test. Per giocare di più sblocchi una volta sola il telefono (2,99 €) o l'orologio (3,99 €), con un pagamento vero tramite Google Play. Non sei obbligato a comprare nulla.",
+    },
+    privacy: "Informativa sulla privacy",
+  },
+  es: {
+    language: "Español",
+    title: "Ayúdanos a probar KrosCourt",
+    intro: "KrosCourt lleva el marcador de tu partido de pádel o tenis en tu teléfono Android y tu reloj Wear OS. Puedes probarlo antes que nadie. Necesitas un teléfono Android; el reloj es opcional.",
+    join: "Únete al grupo",
+    joinText: "Inicia sesión con la cuenta de Google que usas en el teléfono y elige unirte al grupo.",
+    joinButton: "Ir al grupo",
+    install: "Instala KrosCourt",
+    installText: "Abre la prueba en tu teléfono, hazte tester e instala la aplicación desde Google Play. ¿Tienes un reloj Wear OS? Instálala también ahí.",
+    installButton: "Abrir la prueba",
+    installLater: "Aún no está abierta: Google todavía está revisando la aplicación. Ya puedes unirte al grupo. Vuelve más tarde a esta página para instalarla.",
+    play: "Juega",
+    playText: "Lleva el marcador de dos o tres partidos reales y quédate al menos 14 días en la prueba. Google solo cuenta a los testers que se quedan.",
+    tell: "Cuéntanos qué te parece",
+    tellText: "¿Qué te gustó y qué falló? Un mensaje corto ayuda mucho:",
+    priceTitle: "¿Cuánto cuesta?",
+    price: {
+      friends: "Nada. Tus primeros 5 partidos en el teléfono y en el reloj son gratis para todos. Para seguir, elige el desbloqueo en la aplicación y paga con la tarjeta de prueba que muestra Google. Si Google muestra tu propia tarjeta, no pagues y escríbenos.",
+      test: "Tus primeros 5 partidos en el teléfono y en el reloj son gratis, y bastan para la prueba. Para jugar más, desbloqueas una sola vez el teléfono (2,99 €) o el reloj (3,99 €), con un pago real a través de Google Play. No tienes que comprar nada.",
+    },
+    privacy: "Política de privacidad",
+  },
+};
+
+const languages = Object.entries(TEXTS);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>KrosCourt test</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main>
+      <h1>Kros<span>Court</span></h1>
+      <nav>{languages.map(([code, text]) => <a href={`#${code}`} lang={code}>{text.language}</a>)}</nav>
+      {languages.map(([code, text]) => (
+        <section id={code} lang={code}>
+          <h2>{text.title}</h2>
+          <p>{text.intro}</p>
+          <ol>
+            <li>
+              <h3>{text.join}</h3>
+              <p>{text.joinText}</p>
+              <a class="button" href={JOIN_URLS[group]}>{text.joinButton}</a>
+            </li>
+            <li>
+              <h3>{text.install}</h3>
+              {INSTALL_URL ? (
+                <Fragment>
+                  <p>{text.installText}</p>
+                  <a class="button" href={INSTALL_URL}>{text.installButton}</a>
+                </Fragment>
+              ) : (
+                <p class="later">{text.installLater}</p>
+              )}
+            </li>
+            <li>
+              <h3>{text.play}</h3>
+              <p>{text.playText}</p>
+            </li>
+            <li>
+              <h3>{text.tell}</h3>
+              <p>{text.tellText} <a href={`mailto:${FEEDBACK_EMAIL}?subject=KrosCourt`}>{FEEDBACK_EMAIL}</a></p>
+            </li>
+          </ol>
+          <h3>{text.priceTitle}</h3>
+          <p>{text.price[group]}</p>
+          <p><a href={`/kroscourt/privacy/#${code}`}>{text.privacy}</a></p>
+        </section>
+      ))}
+    </main>
+    <script is:inline>
+      // Shows one language: the one in the address, or else the first one of the device that the page has.
+      // Without JavaScript all languages stay visible below each other.
+      (function () {
+        var sections = Array.prototype.slice.call(document.querySelectorAll("section"));
+        function has(code) {
+          return sections.some(function (section) { return section.id === code; });
+        }
+        function show() {
+          var wanted = location.hash.slice(1);
+          if (!has(wanted)) {
+            var codes = (navigator.languages || [navigator.language]).map(function (tag) { return tag.slice(0, 2).toLowerCase(); });
+            wanted = codes.filter(has)[0] || "en";
+          }
+          sections.forEach(function (section) { section.hidden = section.id !== wanted; });
+          document.querySelectorAll("nav a").forEach(function (link) {
+            if (link.lang === wanted) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+          });
+          document.documentElement.lang = wanted;
+          window.scrollTo(0, 0);
+        }
+        window.addEventListener("hashchange", show);
+        // The browser jumps to the language in the address once the page is loaded, past the language links.
+        window.addEventListener("load", function () { setTimeout(function () { window.scrollTo(0, 0); }, 0); });
+        document.documentElement.classList.add("one-language");
+        show();
+      })();
+    </script>
+    <style is:global>
+      body { margin: 0; background: #06101C; color: #E6EDF5; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { max-width: 620px; margin: 0 auto; padding: 36px 22px 80px; }
+      h1 { font-size: 30px; margin: 0 0 8px; }
+      h1 span { color: #D7F04B; }
+      h2 { font-size: 26px; line-height: 1.25; margin: 28px 0 8px; }
+      h3 { font-size: 19px; margin: 0 0 2px; color: #D7F04B; }
+      p { margin: 0 0 14px; }
+      a { color: #8FB8E8; }
+      nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+      nav a { padding: 6px 0; }
+      nav a[aria-current] { color: #E6EDF5; text-decoration: none; font-weight: 600; }
+      ol { margin: 26px 0 30px; padding: 0; list-style: none; counter-reset: step; }
+      li { position: relative; padding: 0 0 18px 48px; counter-increment: step; }
+      li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: #16314F; color: #E6EDF5; font-weight: 700; text-align: center; line-height: 32px; }
+      .button { display: inline-block; margin: 0 0 8px; padding: 12px 22px; border-radius: 999px; background: #D7F04B; color: #06101C; font-weight: 700; text-decoration: none; }
+      .later { color: #B7C4D4; }
+      html:not(.one-language) section + section { border-top: 1px solid rgba(255, 255, 255, .2); margin-top: 44px; }
+    </style>
+  </body>
+</html>

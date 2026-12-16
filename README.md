@@ -20,6 +20,7 @@ npm run build     # writes the site to dist/
 - `src/pages/contact.php.ts`: generates `dist/contact.php`, the form handler. It needs web hosting with PHP and mail.
 - What search engines and shared links read is in `src/layouts/Base.astro`: the title and description (from `src/texts`), the pictures other sites show (described in `src/pictures.ts`: `share.png` for a shared link, `logo.png` for search engines, `favicon.png` because search engines list no SVG among the icon formats they read, `apple-touch-icon.png`; all copies in `public/`, drawn by the logo's generator) and the business's details as schema.org data. `src/pages/robots.txt.ts` and `src/pages/sitemap.xml.ts` build `robots.txt` and `sitemap.xml`; a new page needs a line in the sitemap.
 - `public/kroscourt/privacy/index.html`: the privacy policy of the KrosCourt app, in English, Dutch, French, Italian and Spanish. Google Play links to it, so its address must stay. It is plain HTML, published as it is. Change it, and its date, when the app changes what it stores, shares or asks permission for.
+- `src/pages/kroscourt/[group].astro`: the two pages for people who test KrosCourt, `/kroscourt/friends/` (unlocks are free) and `/kroscourt/test/` (unlocks cost money), in the same five languages. The owner shares them as QR codes, so their addresses must stay. Nothing links to them, they ask search engines not to list them and they are left out of the sitemap. Set `INSTALL_URL` there once Google shows the address of the closed test.
 
 ## Languages
 
