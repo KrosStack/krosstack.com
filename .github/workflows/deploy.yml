@@ -36,6 +36,8 @@ jobs:
           name: site
           path: dist/
           if-no-files-found: error
+          # public/.htaccess (the redirects) starts with a dot, and the upload leaves such files out unless asked.
+          include-hidden-files: true
           retention-days: 7
 
   # Only main is published, whether by a merge or a manual run; everything else is checked and built only.
