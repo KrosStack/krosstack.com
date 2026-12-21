@@ -35,7 +35,13 @@ export const NL: Texts = {
     heading: "Projecten",
     siteFigure: "de website op een desktop en op een telefoon",
     terminalFigure: "de uitvoer in een terminal",
+    appFigure: "de app op een telefoon en op een horloge",
     entries: {
+      kroscourt: {
+        line: "Houdt de score van uw padel- of tenniswedstrijd bij op uw Android-telefoon en Wear OS-horloge, altijd gelijk. Elke regel, van golden point tot supertiebreak.",
+        facts: ["Padel", "Tennis", "Wear OS"],
+        link: "KrosCourt op Google Play",
+      },
       krosscope: {
         line: "Een opdrachtregeltool die een Kotlin-, Android- of Kotlin Multiplatform-project leest en u vertelt welke bestanden een taak raakt.",
         facts: ["Open source", "Apache 2.0", "Kotlin"],
