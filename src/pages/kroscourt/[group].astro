@@ -2,11 +2,13 @@
 // The pages behind the QR codes for people who test KrosCourt before it is on Google Play for everyone:
 // /kroscourt/friends/ (both unlocks are free) and /kroscourt/test/ (the unlocks cost money).
 // Who unlocks for free is decided in Play Console: the friends group is the list of licence testers there.
+// Only friends need to join a group; everyone else joins the open test straight away.
 
 type Group = "friends" | "test";
 
-// Google shows the address of the test once the test runs. Until then the page says that installing comes later.
-const INSTALL_URL: string | null = null;
+// The open test of KrosCourt on Google Play: anyone with the link becomes a tester, no group needed.
+// Set to null to show "come back later" instead of the button.
+const INSTALL_URL: string | null = "https://play.google.com/apps/testing/com.krosstack.kroscourt";
 
 const JOIN_URLS: Record<Group, string> = {
   friends: "https://groups.google.com/g/kroscourt-friends/about",
@@ -41,7 +43,7 @@ const TEXTS = {
     installButton: "Open the test",
     installLater: "Not open yet: Google is still checking the app. You can already join the group. Come back to this page later to install.",
     play: "Play",
-    playText: "Score two or three real matches, and please stay in the test for at least 14 days. Google only counts testers who stay.",
+    playText: "Score two or three real matches. The free matches are enough to try everything.",
     tell: "Tell us what you think",
     tellText: "What did you like, and what went wrong? One short message helps a lot:",
     priceTitle: "What does it cost?",
@@ -63,7 +65,7 @@ const TEXTS = {
     installButton: "Open de test",
     installLater: "Nog niet open: Google controleert de app nog. Je kunt al wel lid worden van de groep. Kom later terug naar deze pagina om te installeren.",
     play: "Speel",
-    playText: "Hou de score bij van twee of drie echte wedstrijden en blijf minstens 14 dagen in de test. Google telt alleen testers die blijven.",
+    playText: "Hou de score bij van twee of drie echte wedstrijden. De gratis wedstrijden zijn genoeg om alles te proberen.",
     tell: "Vertel wat je ervan vindt",
     tellText: "Wat vond je goed en wat ging er mis? Eén kort bericht helpt al veel:",
     priceTitle: "Wat kost het?",
@@ -85,7 +87,7 @@ const TEXTS = {
     installButton: "Ouvrir le test",
     installLater: "Pas encore ouvert : Google vérifie encore l'application. Vous pouvez déjà rejoindre le groupe. Revenez plus tard sur cette page pour l'installer.",
     play: "Jouez",
-    playText: "Comptez les points de deux ou trois vrais matchs et restez au moins 14 jours dans le test. Google ne compte que les testeurs qui restent.",
+    playText: "Comptez les points de deux ou trois vrais matchs. Les matchs gratuits suffisent pour tout essayer.",
     tell: "Donnez votre avis",
     tellText: "Qu'avez-vous aimé, et qu'est-ce qui n'a pas marché ? Un court message aide beaucoup :",
     priceTitle: "Combien ça coûte ?",
@@ -107,7 +109,7 @@ const TEXTS = {
     installButton: "Apri il test",
     installLater: "Non ancora aperto: Google sta ancora controllando l'app. Puoi già entrare nel gruppo. Torna più tardi su questa pagina per installarla.",
     play: "Gioca",
-    playText: "Segna due o tre partite vere e resta nel test per almeno 14 giorni. Google conta solo i tester che restano.",
+    playText: "Segna due o tre partite vere. Le partite gratuite bastano per provare tutto.",
     tell: "Dicci che cosa ne pensi",
     tellText: "Che cosa ti è piaciuto e che cosa non ha funzionato? Un breve messaggio aiuta molto:",
     priceTitle: "Quanto costa?",
@@ -129,7 +131,7 @@ const TEXTS = {
     installButton: "Abrir la prueba",
     installLater: "Aún no está abierta: Google todavía está revisando la aplicación. Ya puedes unirte al grupo. Vuelve más tarde a esta página para instalarla.",
     play: "Juega",
-    playText: "Lleva el marcador de dos o tres partidos reales y quédate al menos 14 días en la prueba. Google solo cuenta a los testers que se quedan.",
+    playText: "Lleva el marcador de dos o tres partidos reales. Los partidos gratis bastan para probarlo todo.",
     tell: "Cuéntanos qué te parece",
     tellText: "¿Qué te gustó y qué falló? Un mensaje corto ayuda mucho:",
     priceTitle: "¿Cuánto cuesta?",
@@ -166,11 +168,13 @@ const languages = Object.entries(TEXTS);
             <p>{text.price[group]}</p>
           </div>
           <ol>
-            <li>
-              <h3>{text.join}</h3>
-              <p>{text.joinText}</p>
-              <a class="button" href={JOIN_URLS[group]}>{text.joinButton}</a>
-            </li>
+            {group === "friends" && (
+              <li>
+                <h3>{text.join}</h3>
+                <p>{text.joinText}</p>
+                <a class="button" href={JOIN_URLS[group]}>{text.joinButton}</a>
+              </li>
+            )}
             <li>
               <h3>{text.install}</h3>
               {INSTALL_URL ? (
