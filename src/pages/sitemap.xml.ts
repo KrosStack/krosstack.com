@@ -4,7 +4,7 @@ import type { APIRoute } from "astro";
 import { LOCALES, homePath } from "../locales";
 import { SITE } from "../site";
 
-const PAGES = [...LOCALES.map(homePath), "/kroscourt/privacy/", "/kroskaart/privacy/"];
+const PAGES = [...LOCALES.map(homePath), "/kroscourt/privacy/", "/kroskaart/privacy/", "/kroswoord/privacy/"];
 
 const source = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
