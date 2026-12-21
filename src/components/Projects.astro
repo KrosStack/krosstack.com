@@ -9,18 +9,27 @@ interface Props {
   locale: Locale;
 }
 
-const { heading, siteFigure, terminalFigure, entries } = TEXTS[Astro.props.locale].projects;
+const { heading, siteFigure, terminalFigure, appFigure, entries } = TEXTS[Astro.props.locale].projects;
 const pictures = await Promise.all(
   PROJECTS.map(async ({ media }) =>
     media.kind === "site"
       ? {
+          kind: "site" as const,
           desktop: await getImage({ src: media.desktop, width: 1200, format: "webp" }),
           phone: await getImage({ src: media.phone, width: 400, format: "webp" }),
           // Height of the screenshot when drawn 756 units wide, so it keeps its proportions.
           desktopHeight: Math.round((756 * media.desktop.height) / media.desktop.width),
           phoneHeight: Math.round((186 * media.phone.height) / media.phone.width),
         }
-      : null,
+      : media.kind === "app"
+        ? {
+            kind: "app" as const,
+            phone: await getImage({ src: media.phone, width: 600, format: "webp" }),
+            watch: await getImage({ src: media.watch, width: 480, format: "webp" }),
+            // Height of the phone screenshot when drawn 300 units wide.
+            phoneHeight: Math.round((300 * media.phone.height) / media.phone.width),
+          }
+        : null,
   ),
 );
 const LINE_GAP = 36;
@@ -51,7 +60,7 @@ const LINE_GAP = 36;
             )}
           </div>
 
-          {media.kind === "site" && picture && (
+          {media.kind === "site" && picture?.kind === "site" && (
             <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: ${siteFigure}`}>
               <defs>
                 <clipPath id={`screen-${index}`}>
@@ -81,6 +90,31 @@ const LINE_GAP = 36;
               <g class="dimension" data-dimension>
                 <path d="M770 660H980M770 652V668M980 652V668" />
                 <text x="875" y="692">390 px</text>
+              </g>
+            </svg>
+          )}
+
+          {media.kind === "app" && picture?.kind === "app" && (
+            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: ${appFigure}`}>
+              <defs>
+                <clipPath id={`app-phone-${index}`}>
+                  <rect x="140" y="74" width="300" height="532" rx="12" />
+                </clipPath>
+                <clipPath id={`app-watch-${index}`}>
+                  <circle cx="730" cy="340" r="148" />
+                </clipPath>
+              </defs>
+              <rect class="f" x="120" y="20" width="340" height="640" rx="42" />
+              <path class="f" d="M265 47H315" />
+              <image data-shot href={picture.phone.src} x="140" y="74" width="300" height={picture.phoneHeight} clip-path={`url(#app-phone-${index})`} />
+              <path class="f" d="M670 186L680 70H780L790 186M670 494L680 610H780L790 494" />
+              <circle class="f solid" cx="730" cy="340" r="166" />
+              <rect class="f" x="894" y="314" width="16" height="52" rx="6" />
+              <image data-shot href={picture.watch.src} x="582" y="192" width="296" height="296" clip-path={`url(#app-watch-${index})`} />
+              <g class="dimension" data-dimension>
+                <path d="M120 690H460M120 682V698M564 690H896M564 682V698M896 682V698M460 682V698" />
+                <text x="290" y="716">Android</text>
+                <text x="730" y="716">Wear OS</text>
               </g>
             </svg>
           )}

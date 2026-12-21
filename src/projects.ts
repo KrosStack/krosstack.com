@@ -1,12 +1,16 @@
 // The projects on the page, in order. To add one: its name in PROJECT_IDS, its entry here, and its texts in every
 // language in src/texts.
 import type { ImageMetadata } from "astro";
+import kroscourtPhone from "./assets/kroscourt/phone.png";
+import kroscourtWatch from "./assets/kroscourt/watch.png";
 
 type Media =
   | { kind: "site"; desktop: ImageMetadata; phone: ImageMetadata; address: string }
-  | { kind: "terminal"; lines: readonly string[] };
+  | { kind: "terminal"; lines: readonly string[] }
+  /** An app on a phone and on a round watch. The screenshots are the app's Play Store screenshots. */
+  | { kind: "app"; phone: ImageMetadata; watch: ImageMetadata };
 
-export const PROJECT_IDS = ["krosscope"] as const;
+export const PROJECT_IDS = ["kroscourt", "krosscope"] as const;
 export type ProjectId = (typeof PROJECT_IDS)[number];
 
 export interface Project {
@@ -18,6 +22,13 @@ export interface Project {
 }
 
 export const PROJECTS: readonly Project[] = [
+  {
+    id: "kroscourt",
+    name: "KrosCourt",
+    link: "https://play.google.com/store/apps/details?id=com.krosstack.kroscourt",
+    // Copies of fastlane/metadata/android/en-US/images/{phone,wear}Screenshots/1_match.png in the KrosCourt repository.
+    media: { kind: "app", phone: kroscourtPhone, watch: kroscourtWatch },
+  },
   {
     id: "krosscope",
     name: "KrosScope",

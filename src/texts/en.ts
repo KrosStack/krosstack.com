@@ -22,6 +22,7 @@ export interface Texts {
     /** What a project's figure shows, read out after the project's name. */
     siteFigure: string;
     terminalFigure: string;
+    appFigure: string;
     entries: Record<ProjectId, { line: string; facts: readonly string[]; link: string }>;
   };
   titleBlock: { project: string; drawing: string; sheet: string; of: string; overview: string };
@@ -83,7 +84,13 @@ export const EN: Texts = {
     heading: "Projects",
     siteFigure: "the website on a desktop and on a phone",
     terminalFigure: "its output in a terminal",
+    appFigure: "the app on a phone and on a watch",
     entries: {
+      kroscourt: {
+        line: "Keeps the score of your padel or tennis match on your Android phone and Wear OS watch, in sync. Every rule, from golden point to super tiebreak.",
+        facts: ["Padel", "Tennis", "Wear OS"],
+        link: "KrosCourt on Google Play",
+      },
       krosscope: {
         line: "A command line tool that reads a Kotlin, Android or Kotlin Multiplatform project and tells you which files a task touches.",
         facts: ["Open source", "Apache 2.0", "Kotlin"],
