@@ -2,7 +2,7 @@
 // texts, so the recipient and the messages are written down only once.
 import type { APIRoute } from "astro";
 import { LIMITS } from "../form-limits";
-import { DEFAULT_LOCALE, LOCALES, TEXTS, homePath } from "../locales";
+import { DEFAULT_LOCALE, LOCALES, TEXTS, pathOf } from "../locales";
 import { SITE } from "../site";
 
 function php(value: string): string {
@@ -17,8 +17,10 @@ function phpMap(entries: Record<string, string | number>): string {
 // The page of its own that contact.php answers with when the browser posted the form without JavaScript: its
 // texts in every language, and where "back" leads.
 const replies = LOCALES.map((locale) => {
-  const { sent, invalid, unverified, failed, busy, back } = TEXTS[locale].form;
-  return `${php(locale)} => ${phpMap({ sent, invalid, unverified, failed, busy, back, backHref: `${homePath(locale)}#contact` })}`;
+  const { form, client } = TEXTS[locale];
+  const { sent, unverified, failed, busy } = client.form;
+  const backHref = `${pathOf("home", locale)}#contact`;
+  return `${php(locale)} => ${phpMap({ sent, invalid: form.invalid, unverified, failed, busy, back: form.back, backHref })}`;
 });
 // The bot checks above are values a caller controls, so sending is also capped on the server: per visitor in a
 // short window, and for everyone together per day.
@@ -116,12 +118,12 @@ function respond(string $code, int $status): void
     $mail = htmlspecialchars(RECIPIENT, ENT_QUOTES, 'UTF-8');
     $back = htmlspecialchars($text['back'], ENT_QUOTES, 'UTF-8');
     $backHref = htmlspecialchars($text['backHref'], ENT_QUOTES, 'UTF-8');
-    $direct = $code === 'sent' ? '' : '<p><a href="mailto:' . $mail . '" style="color:#ffd84d">' . $mail . '</a></p>';
+    $direct = $code === 'sent' ? '' : '<p><a href="mailto:' . $mail . '" style="color:inherit">' . $mail . '</a></p>';
     echo '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . '</title></head>'
         . '<body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:1rem;padding:2rem;'
-        . 'background:#183b62;color:#e8f0f9;font:18px/1.6 system-ui,sans-serif;text-align:center">'
-        . '<p>' . $message . '</p>' . $direct . '<p><a href="' . $backHref . '" style="color:#ffd84d">' . $back . '</a></p></body></html>';
+        . 'background:#ffd84d;color:#0e2440;font:18px/1.6 system-ui,sans-serif;text-align:center">'
+        . '<p>' . $message . '</p>' . $direct . '<p><a href="' . $backHref . '" style="color:inherit">' . $back . '</a></p></body></html>';
     exit;
 }
 
@@ -148,6 +150,14 @@ foreach (['name' => $name, 'email' => $email, 'message' => $message] as $key => 
         respond('invalid', 400);
     }
 }
+// What the visitor picked under "Build your solution", and the software they have now. Both may be empty.
+$plan = one_line(field('plan'));
+$old = one_line(field('old'));
+foreach (['plan' => $plan, 'old' => $old] as $key => $value) {
+    if (mb_strlen($value, 'UTF-8') > LIMITS[$key]) {
+        respond('invalid', 400);
+    }
+}
 if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
     respond('invalid', 400);
 }
@@ -160,7 +170,10 @@ $headers = [
     'Content-Transfer-Encoding' => '8bit',
 ];
 $subject = '=?UTF-8?B?' . base64_encode('Website message from ' . $name) . '?=';
-$body = "Name: {$name}\\nE-mail: {$email}\\n\\n{$message}\\n";
+$body = "Name: {$name}\\nE-mail: {$email}\\n"
+    . ($plan === '' ? '' : "Picked: {$plan}\\n")
+    . ($old === '' ? '' : "Software now: {$old}\\n")
+    . "\\n{$message}\\n";
 
 if (!within_rate()) {
     respond('busy', 429);

@@ -1,233 +1,48 @@
 ---
-// One sheet per project: the work drawn in a frame, with the real screenshots or the real terminal output inside.
-// Frame lines (.f) and dimensions draw in once, when the sheet arrives; see drawSheets in journey.ts.
-import { getImage } from "astro:assets";
+import "../styles/projects.css";
+import { APP_NAMES, policyLink } from "../apps";
 import { TEXTS, type Locale } from "../locales";
-import { PROJECTS } from "../projects";
+import { PROJECTS, PROJECT_IDS } from "../projects";
+import FileMap from "./FileMap.astro";
+import Showcase from "./Showcase.astro";
 
 interface Props {
   locale: Locale;
 }
 
-const { heading, siteFigure, terminalFigure, appFigure, entries } = TEXTS[Astro.props.locale].projects;
-const pictures = await Promise.all(
-  PROJECTS.map(async ({ media }) =>
-    media.kind === "site"
-      ? {
-          kind: "site" as const,
-          desktop: await getImage({ src: media.desktop, width: 1200, format: "webp" }),
-          phone: await getImage({ src: media.phone, width: 400, format: "webp" }),
-          // Height of the screenshot when drawn 756 units wide, so it keeps its proportions.
-          desktopHeight: Math.round((756 * media.desktop.height) / media.desktop.width),
-          phoneHeight: Math.round((186 * media.phone.height) / media.phone.width),
-        }
-      : media.kind === "app"
-        ? {
-            kind: "app" as const,
-            phone: await getImage({ src: media.phone, width: 600, format: "webp" }),
-            watch: await getImage({ src: media.watch, width: 480, format: "webp" }),
-            // Height of the phone screenshot when drawn 300 units wide.
-            phoneHeight: Math.round((300 * media.phone.height) / media.phone.width),
-          }
-        : null,
-  ),
-);
-const LINE_GAP = 36;
+const { locale } = Astro.props;
+const { nav, services, projects } = TEXTS[locale];
 ---
 
+<section class="services" id="services" aria-labelledby="services-title">
+  <h2 id="services-title">{nav.services}</h2>
+  <ul>
+    {services.map((service) => <li>{service}</li>)}
+  </ul>
+</section>
+
 <section class="projects" id="projects" aria-labelledby="projects-title">
-  <h2 id="projects-title" class="hidden-text">{heading}</h2>
+  <h2 id="projects-title">{nav.projects}</h2>
   {
-    PROJECTS.map(({ id, name, link, media }, index) => {
-      const picture = pictures[index];
-      const { line, facts, link: linkLabel } = entries[id];
+    PROJECT_IDS.map((id) => {
+      const { name, link, colour, app } = PROJECTS[id];
       return (
-        <article class="sheet" data-sheet>
+        <article class:list={["project", colour]} id={id} aria-labelledby={`${id}-name`}>
           <div class="about">
-            <h3>{name}</h3>
-            <p>{line}</p>
-            <ul class="facts">
-              {facts.map((fact) => (
-                <li>{fact}</li>
-              ))}
-            </ul>
-            {link && (
-              <p>
-                <a class="open" href={link}>
-                  {linkLabel}
+            <h3 id={`${id}-name`}>{name}</h3>
+            <p>{projects.entries[id].line}</p>
+            <div class="links">
+              <a href={link}>{projects.entries[id].link}</a>
+              {app && (
+                <a href={policyLink(app, locale)} aria-label={`${APP_NAMES[app]}: ${projects.policy}`}>
+                  {projects.policy}
                 </a>
-              </p>
-            )}
+              )}
+            </div>
           </div>
-
-          {media.kind === "site" && picture?.kind === "site" && (
-            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: ${siteFigure}`}>
-              <defs>
-                <clipPath id={`screen-${index}`}>
-                  <rect x="22" y="102" width="756" height="476" />
-                </clipPath>
-                <clipPath id={`phone-${index}`}>
-                  <rect x="782" y="222" width="186" height="396" rx="14" />
-                </clipPath>
-              </defs>
-              <g class="dimension" data-dimension>
-                <path d="M20 36H780M20 28V44M780 28V44" />
-                <text x="400" y="22">1440 px</text>
-              </g>
-              <rect class="f" x="20" y="60" width="760" height="520" rx="10" />
-              <path class="f" d="M20 100H780" />
-              <circle class="f" cx="44" cy="80" r="5" />
-              <circle class="f" cx="62" cy="80" r="5" />
-              <circle class="f" cx="80" cy="80" r="5" />
-              <rect class="f" x="120" y="70" width="300" height="20" rx="10" />
-              <text class="address" x="138" y="85">
-                {media.address}
-              </text>
-              <image data-shot href={picture.desktop.src} x="22" y="102" width="756" height={picture.desktopHeight} clip-path={`url(#screen-${index})`} />
-              <rect class="f solid" x="770" y="190" width="210" height="440" rx="30" />
-              <path class="f" d="M855 208H895" />
-              <image data-shot href={picture.phone.src} x="782" y="222" width="186" height={picture.phoneHeight} clip-path={`url(#phone-${index})`} />
-              <g class="dimension" data-dimension>
-                <path d="M770 660H980M770 652V668M980 652V668" />
-                <text x="875" y="692">390 px</text>
-              </g>
-            </svg>
-          )}
-
-          {media.kind === "app" && picture?.kind === "app" && (
-            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: ${appFigure}`}>
-              <defs>
-                <clipPath id={`app-phone-${index}`}>
-                  <rect x="140" y="74" width="300" height="532" rx="12" />
-                </clipPath>
-                <clipPath id={`app-watch-${index}`}>
-                  <circle cx="730" cy="340" r="148" />
-                </clipPath>
-              </defs>
-              <rect class="f" x="120" y="20" width="340" height="640" rx="42" />
-              <path class="f" d="M265 47H315" />
-              <image data-shot href={picture.phone.src} x="140" y="74" width="300" height={picture.phoneHeight} clip-path={`url(#app-phone-${index})`} />
-              <path class="f" d="M670 186L680 70H780L790 186M670 494L680 610H780L790 494" />
-              <circle class="f solid" cx="730" cy="340" r="166" />
-              <rect class="f" x="894" y="314" width="16" height="52" rx="6" />
-              <image data-shot href={picture.watch.src} x="582" y="192" width="296" height="296" clip-path={`url(#app-watch-${index})`} />
-              <g class="dimension" data-dimension>
-                <path d="M120 690H460M120 682V698M564 690H896M564 682V698M896 682V698M460 682V698" />
-                <text x="290" y="716">Android</text>
-                <text x="730" y="716">Wear OS</text>
-              </g>
-            </svg>
-          )}
-
-          {media.kind === "terminal" && (
-            <svg class="figure" data-figure viewBox="0 0 1000 720" role="img" aria-label={`${name}: ${terminalFigure}`}>
-              <rect class="f" x="20" y="40" width="960" height="640" rx="10" />
-              <path class="f" d="M20 80H980" />
-              <circle class="f" cx="44" cy="60" r="5" />
-              <circle class="f" cx="62" cy="60" r="5" />
-              <circle class="f" cx="80" cy="60" r="5" />
-              {media.lines.map((text, row) => (
-                <text class:list={["row", { typed: text.startsWith("$") }]} x="60" y={130 + row * LINE_GAP} data-row xml:space="preserve">
-                  {text}
-                </text>
-              ))}
-            </svg>
-          )}
+          {id === "krosscope" ? <FileMap locale={locale} /> : <Showcase locale={locale} project={id} />}
         </article>
       );
     })
   }
 </section>
-
-<style>
-  .sheet {
-    /* A whole window, but no more than the sheet needs on a tall one: the page scrolls freely, and a taller sheet
-       would only add empty paper to scroll through. */
-    min-height: min(100svh, 52rem);
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    gap: 4vw;
-    padding: var(--header) var(--gutter) 5rem;
-  }
-  .about {
-    display: grid;
-    gap: 1.3rem;
-  }
-  h3 {
-    font-size: min(clamp(2.2rem, 3.8vw, 4.6rem), 11svh);
-  }
-  .about p {
-    max-width: 38ch;
-    font-size: clamp(1.1rem, 1.35vw, 1.4rem);
-    line-height: 1.45;
-    color: var(--text-soft);
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    padding: 0;
-    list-style: none;
-    border: 1.5px solid var(--line-faint);
-    width: fit-content;
-  }
-  .facts li {
-    padding: 0.45rem 0.9rem;
-    font-weight: 600;
-    font-stretch: 82%;
-  }
-  .facts li + li {
-    border-left: 1.5px solid var(--line-faint);
-  }
-  .open {
-    font-weight: 650;
-    color: var(--mark);
-  }
-  .figure {
-    width: 100%;
-    max-height: 74svh;
-    overflow: visible;
-  }
-  .figure :is(rect, path, circle) {
-    fill: none;
-    stroke: var(--line);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .figure .solid {
-    fill: var(--ground);
-  }
-  .figure .dimension path {
-    stroke: rgb(232 240 249 / 60%);
-    stroke-width: 1.2;
-  }
-  .figure text {
-    font-family: "Instrument Sans Variable", sans-serif;
-    font-stretch: 75%;
-    fill: rgb(232 240 249 / 60%);
-  }
-  .dimension text {
-    font-size: 16px;
-    text-anchor: middle;
-  }
-  .address {
-    font-size: 15px;
-  }
-  .figure .row {
-    font: 500 19px ui-monospace, "Cascadia Code", Consolas, monospace;
-    fill: var(--line);
-    white-space: pre;
-  }
-  .figure .typed {
-    fill: var(--mark);
-  }
-
-  @media (max-width: 899px) {
-    .sheet {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: center;
-      gap: 2rem;
-    }
-  }
-</style>

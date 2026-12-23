@@ -1,0 +1,56 @@
+---
+import "../styles/hero.css";
+import "../styles/screens.css";
+import { TEXTS, type Locale } from "../locales";
+
+interface Props {
+  locale: Locale;
+}
+
+const { headline, intro, solution, client } = TEXTS[Astro.props.locale];
+const comma = headline.indexOf(",") + 1;
+---
+
+<section class="hero" aria-labelledby="headline">
+  <div class="pitch">
+    <h1 id="headline"><span>{headline.slice(0, comma)}</span>{headline.slice(comma)}</h1>
+    <p>{intro}</p>
+    <a class="button" href="#solution">{solution.heading}</a>
+    <p class="callout"><span id="commentary" role="status">{client.commentary.invite}</span></p>
+  </div>
+
+  <!-- The logo's three devices. The scripts fill the screens; until then, and without JavaScript, they show the K. -->
+  <div class="devices asleep" id="devices">
+    <div class="stage">
+      <div class="phone"><div class="screen" id="hero-phone"></div></div>
+      <div class="browser"><i class="bar" aria-hidden="true"><b></b><b></b><b></b></i><div class="screen" id="hero-browser"></div></div>
+      <div class="monitor"><div class="screen" id="hero-monitor"></div></div>
+      <i class="stand" aria-hidden="true"></i>
+      <svg class="overlay" viewBox="0 0 123 127" aria-hidden="true">
+        <defs>
+          <clipPath id="on-phone"><rect x="3" y="3" width="49" height="121" rx="10.5"></rect></clipPath>
+          <clipPath id="on-browser"><rect x="61" y="16" width="59" height="43" rx="1"></rect></clipPath>
+          <clipPath id="on-monitor"><rect x="61" y="68" width="59" height="43" rx="4.5"></rect></clipPath>
+          <clipPath id="on-screens">
+            <rect x="3" y="3" width="49" height="121" rx="10.5"></rect>
+            <rect x="61" y="16" width="59" height="43"></rect>
+            <rect x="61" y="68" width="59" height="43" rx="4.5"></rect>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#on-screens)"><g id="ball"></g></g>
+        <g class="shade">
+          <rect x="2.5" y="2.5" width="50" height="122" rx="11"></rect>
+          <rect x="60.5" y="15.5" width="60" height="44"></rect>
+          <rect x="60.5" y="67.5" width="60" height="44" rx="5"></rect>
+        </g>
+        <g clip-path="url(#on-phone)">
+          <path
+            class="k k-stem"
+            d="M15.5 19.5L28.5 19.5L28.5 52.96L48.5 42.9L48.5 57.45L36.47 63.5L48.5 69.55L48.5 84.1L28.5 74.04L28.5 107.5L15.5 107.5Z"></path>
+        </g>
+        <g clip-path="url(#on-browser)"><path class="k k-up" d="M64.5 34.85L95.03 19.5L116.5 19.5L116.5 23.26L64.5 49.4Z"></path></g>
+        <g clip-path="url(#on-monitor)"><path class="k k-down" d="M64.5 77.6L116.5 103.74L116.5 107.5L95.03 107.5L64.5 92.15Z"></path></g>
+      </svg>
+    </div>
+  </div>
+</section>

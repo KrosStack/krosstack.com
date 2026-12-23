@@ -1,0 +1,333 @@
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(51vw, 96svh - 170px));
+  gap: clamp(28px, 4vw, 72px);
+  align-items: center;
+  min-height: min(100svh, 1000px);
+  padding: 96px var(--gutter) 40px;
+}
+.pitch {
+  display: grid;
+  gap: 26px;
+  justify-items: start;
+}
+.pitch > p:not(.callout) {
+  font-size: clamp(1.1rem, 1.35vw, 1.3rem);
+  max-width: 27em;
+}
+.callout {
+  display: flex;
+  align-items: center;
+  justify-self: stretch;
+  max-width: none;
+  margin-top: clamp(8px, 3vh, 40px);
+  margin-right: calc(-1 * clamp(28px, 4vw, 72px));
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.callout::after {
+  content: "";
+  flex: 1;
+  min-width: 24px;
+  margin-left: 14px;
+  border-top: 3px solid;
+}
+
+.devices {
+  container-type: inline-size;
+}
+.stage {
+  --u: calc(100cqw / 123);
+  position: relative;
+  height: calc(127 * var(--u));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage > * {
+  position: absolute;
+}
+.phone,
+.browser,
+.monitor {
+  border: calc(3 * var(--u)) solid var(--ink);
+  background: var(--ink);
+  overflow: hidden;
+}
+.phone {
+  inset: 0 auto auto 0;
+  width: calc(55 * var(--u));
+  height: calc(127 * var(--u));
+  border-radius: calc(13.5 * var(--u));
+}
+.browser {
+  left: calc(58 * var(--u));
+  top: 0;
+  width: calc(65 * var(--u));
+  height: calc(62 * var(--u));
+  border-radius: calc(7.5 * var(--u));
+  background: none;
+}
+.browser .bar {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  height: calc(13 * var(--u));
+  padding-left: calc(3.5 * var(--u));
+  border-bottom: calc(3 * var(--u)) solid var(--ink);
+}
+.browser .bar b {
+  width: calc(3 * var(--u));
+  height: calc(3 * var(--u));
+  border-radius: 50%;
+  background: var(--ink);
+}
+.browser .screen {
+  height: calc(43 * var(--u) + 1px);
+}
+.monitor {
+  left: calc(58 * var(--u));
+  top: calc(65 * var(--u));
+  width: calc(65 * var(--u));
+  height: calc(49 * var(--u));
+  border-radius: calc(7.5 * var(--u));
+}
+.stand {
+  left: calc(84 * var(--u));
+  top: calc(114 * var(--u));
+  width: calc(13 * var(--u));
+  height: calc(10 * var(--u));
+  border: solid var(--ink);
+  border-width: 0 calc(3 * var(--u));
+}
+.stand::after {
+  content: "";
+  position: absolute;
+  left: calc(-12 * var(--u));
+  top: 100%;
+  width: calc(31 * var(--u));
+  height: calc(3 * var(--u));
+  border-radius: calc(1.5 * var(--u));
+  background: var(--ink);
+}
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.phone .screen {
+  border-radius: calc(10.5 * var(--u));
+}
+.monitor .screen {
+  border-radius: calc(4.5 * var(--u));
+}
+
+/* The K: on the screens at first, away while they work, back for every game won. */
+.overlay {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.shade {
+  fill: var(--blue);
+  opacity: 0;
+}
+.k {
+  fill: var(--yellow);
+}
+.overlay .k {
+  visibility: hidden;
+}
+#ball circle {
+  fill: #d7f04b;
+}
+.asleep .shade {
+  opacity: 1;
+}
+.asleep .overlay .k {
+  visibility: visible;
+}
+.asleep.again .shade,
+.asleep.again .k {
+  animation: appear 0.25s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.waking .shade {
+  animation: shade-out 0.5s 0.35s both;
+}
+/* Written out: the build turns a short "animation" without a name into "none". */
+.waking .overlay .k {
+  visibility: visible;
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  animation-fill-mode: both;
+}
+.waking .overlay .k-stem {
+  animation-name: stem-out;
+}
+.waking .overlay .k-up {
+  animation-name: up-out;
+  animation-delay: 0.08s;
+}
+.waking .overlay .k-down {
+  animation-name: down-out;
+  animation-delay: 0.16s;
+}
+.cheering .shade {
+  animation: shade-flash 1.5s both;
+}
+.cheering .overlay .k {
+  visibility: visible;
+  animation-duration: 1.5s;
+  animation-fill-mode: both;
+}
+.cheering .overlay .k-stem {
+  animation-name: stem-cheer;
+}
+.cheering .overlay .k-up {
+  animation-name: up-cheer;
+}
+.cheering .overlay .k-down {
+  animation-name: down-cheer;
+}
+@keyframes shade-out {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes shade-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  74% {
+    opacity: 1;
+  }
+}
+@keyframes stem-out {
+  to {
+    transform: translateY(130px);
+  }
+}
+@keyframes up-out {
+  to {
+    transform: translate(72px, -36px);
+  }
+}
+@keyframes down-out {
+  to {
+    transform: translate(72px, 36px);
+  }
+}
+@keyframes stem-cheer {
+  0% {
+    transform: translateY(-130px);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  24%,
+  70% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  100% {
+    transform: translateY(130px);
+  }
+}
+@keyframes up-cheer {
+  0%,
+  12% {
+    transform: translate(-72px, 36px);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  34%,
+  70% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  100% {
+    transform: translate(72px, -36px);
+  }
+}
+@keyframes down-cheer {
+  0%,
+  12% {
+    transform: translate(-72px, -36px);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  34%,
+  70% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  100% {
+    transform: translate(72px, 36px);
+  }
+}
+.inviting .phone .zone.us::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  margin: -35% 0 0 -35%;
+  border: 3px solid #d7f04b;
+  border-radius: 50%;
+  opacity: 0;
+  animation: invite 2.2s ease-out;
+}
+@keyframes invite {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Narrower than this, the line would pass under the phone. */
+@media (max-width: 1150px) {
+  .callout::after {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 104px;
+    gap: 26px;
+  }
+  .devices {
+    max-width: 620px;
+  }
+  .callout {
+    margin: 8px 0 0;
+  }
+}
+/* Without motion the screens show the match at once. Without scripts there is no match, and the K stays. */
+@media (scripting: none) {
+  .callout {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (scripting: enabled) {
+  .asleep .shade {
+    opacity: 0;
+  }
+  .asleep .overlay .k {
+    visibility: hidden;
+  }
+}

@@ -1,113 +1,128 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: block;
+}
+
+/* The logo's yellow and blue lead. Colours of the KrosCourt app (Theme.kt) appear only inside its screens. */
 :root {
-  --ground: #183b62;
-  --ground-light: #1e4673;
-  --line: #e8f0f9;
-  --line-soft: rgb(232 240 249 / 72%);
-  --line-faint: rgb(232 240 249 / 38%);
-  --text-soft: rgb(232 240 249 / 82%);
-  --mark: #ffd84d;
-  --gutter: clamp(1.25rem, 4vw, 4.5rem);
-  --header: 5rem;
-  /* Blueprint paper: a fine grid and a coarse one over a soft light. It keeps its place while the page scrolls over
-     it. Parts that keep their place too (the header, the drawing on a phone) cover what scrolls behind them with a
-     piece of it of the same size, so that the grids line up. */
-  --paper:
-    linear-gradient(rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(90deg, rgb(232 240 249 / 9%) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgb(232 240 249 / 4%) 1px, transparent 1px) 0 0 / 24px 24px,
-    radial-gradient(120% 90% at 70% 40%, var(--ground-light), var(--ground) 70%);
-  /* The paper is as large as the window. */
-  --paper-height: 100vh;
+  color-scheme: light;
+  --yellow: #ffd84d;
+  --blue: #183b62;
+  --ink: #0e2440;
+  --white: #fff;
+  --quiet: #3d5371;
+  --gutter: clamp(20px, 5vw, 80px);
+  --band: clamp(72px, 10vw, 150px);
 }
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
+  min-width: 0;
 }
-
+html {
+  -webkit-text-size-adjust: 100%;
+}
 body {
   margin: 0;
-  color: var(--line);
-  font: 450 1.15rem/1.5 "Instrument Sans Variable", sans-serif;
-  background: var(--paper);
-  background-attachment: fixed;
-  background-color: var(--ground);
+  background: var(--yellow);
+  color: var(--ink);
+  font:
+    400 1.0625rem/1.55 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
 }
-
 h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 650;
-  font-stretch: 82%;
-  letter-spacing: -0.02em;
-  line-height: 0.98;
+  font-stretch: 75%;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
-
 h1 {
-  font-size: min(clamp(3rem, 6vw, 7.5rem), 15svh);
+  font-size: clamp(3.4rem, 6.9vw, 7.25rem);
 }
-
+h1 span {
+  white-space: nowrap;
+}
 h2 {
-  /* The last limit is for the narrowest phones: the longest word of a service's name ("Softwareontwikkeling") still
-     fits on one line there. */
-  font-size: min(clamp(2.4rem, 4.4vw, 5.4rem), 12svh, 10.5vw);
+  font-size: clamp(2.75rem, 5.6vw, 5.5rem);
 }
-
-p,
-ul {
+h3 {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  line-height: 1;
+}
+p {
   margin: 0;
+  max-width: 34em;
+  text-wrap: pretty;
 }
-
 a {
   color: inherit;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
 }
-
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+/* These answer a tap in their own way. */
+button,
+.choice,
+.dots,
+.frames {
+  -webkit-tap-highlight-color: transparent;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 600;
+}
 :focus-visible {
-  outline: 3px solid var(--mark);
-  outline-offset: 4px;
+  outline: 3px solid var(--focus, var(--ink));
+  outline-offset: 3px;
 }
-
-/* With motion the header keeps its place at the top of the window, and on a wide one the title block keeps its place
-   at the bottom. What the Tab key or a form's check brings into view stops clear of both. */
-.motion :is(a, button, input, textarea) {
-  scroll-margin-top: var(--header);
-}
-@media (min-width: 900px) {
-  .motion :is(a, button, input, textarea) {
-    scroll-margin-bottom: 5.5rem;
-  }
+[hidden] {
+  display: none !important;
 }
 
 .button {
   display: inline-flex;
   align-items: center;
-  min-height: 3.3rem;
-  padding: 0 1.6rem;
-  border: 2px solid var(--line);
-  border-radius: 0.4rem;
-  background: transparent;
-  color: var(--line);
-  font: inherit;
-  font-weight: 650;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 600;
   text-decoration: none;
-  cursor: pointer;
-  transition:
-    background 180ms,
-    color 180ms;
+  transition: background 0.15s;
 }
-
 .button:hover {
-  background: var(--line);
-  color: var(--ground);
+  background: var(--blue);
 }
-
+.items {
+  padding-top: 16px;
+  border-top: 2px solid;
+  font-weight: 600;
+}
 /* Read by screen readers, not shown. */
-.hidden-text {
+.unseen {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -116,8 +131,134 @@ a {
   white-space: nowrap;
 }
 
-/* Drawing labels set in the narrow cut of the type. */
-.tag {
-  font-stretch: 75%;
+/* Header */
+.top {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px var(--gutter);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-stretch: 78%;
+  text-decoration: none;
+}
+.brand svg {
+  height: 1.9em;
+  fill: var(--ink);
+}
+.top nav {
+  display: flex;
+  gap: clamp(14px, 2.4vw, 34px);
+}
+.top nav a {
+  padding: 10px 0;
   font-weight: 600;
+  text-decoration: none;
+}
+.top nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* Who is behind this website: on every page */
+footer {
+  --focus: var(--yellow);
+  display: grid;
+  grid-template-columns: 5fr 4fr 3fr 2fr;
+  gap: 30px clamp(30px, 5vw, 80px);
+  padding: clamp(40px, 5vw, 70px) var(--gutter);
+  background: var(--ink);
+  color: var(--white);
+}
+footer h3 {
+  margin-bottom: 8px;
+  font-size: inherit;
+  font-stretch: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  letter-spacing: 0;
+}
+footer h2 {
+  font-size: 1.9rem;
+  margin-bottom: 12px;
+}
+footer p {
+  max-width: 26em;
+}
+footer address {
+  margin-top: 10px;
+  font-style: normal;
+}
+footer dl {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  margin: 0;
+}
+footer dt {
+  font-weight: 600;
+}
+footer dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+footer ul {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+footer li a {
+  display: inline-block;
+  padding: 5px 0;
+}
+
+@media (max-width: 860px) {
+  footer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .top {
+    padding-top: 16px;
+  }
+  .top nav {
+    gap: 14px;
+    font-size: 1rem;
+  }
+  .brand {
+    font-size: 1.15rem;
+  }
+  footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Too narrow for the mark, the name and the links in one row: the mark stands alone. */
+@media (max-width: 460px) {
+  .brand span {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .top nav {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

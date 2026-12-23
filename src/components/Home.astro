@@ -1,30 +1,30 @@
 ---
-// The whole page in one language. src/pages has one file per language, each at that language's address.
-import type { Locale } from "../locales";
+// The homepage in one language. src/pages has one file per language, each at that language's address.
 import Base from "../layouts/Base.astro";
-import Contact from "./Contact.astro";
-import Header from "./Header.astro";
-import Journey from "./Journey.astro";
+import { TEXTS, type Locale } from "../locales";
+import Hero from "./Hero.astro";
 import Projects from "./Projects.astro";
-import TitleBlock from "./TitleBlock.astro";
+import Solution from "./Solution.astro";
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const { title, description, client } = TEXTS[locale];
+// A "<" inside a script element could end it early; written as its escape it reads the same to a JSON parser.
+const clientTexts = JSON.stringify(client).replace(/</g, "\\u003c");
 ---
 
-<Base locale={locale}>
-  <Header locale={locale} />
-  <main>
-    <Journey locale={locale} />
+<Base locale={locale} page="home" title={title} description={description}>
+  <main id="top">
+    <Hero locale={locale} />
     <Projects locale={locale} />
-    <Contact locale={locale} />
+    <Solution locale={locale} />
   </main>
-  <TitleBlock locale={locale} />
+  <script type="application/json" id="client-texts" is:inline set:html={clientTexts} />
 </Base>
 
 <script>
-  import "../scripts/journey";
+  import "../scripts/home";
 </script>

@@ -1,0 +1,33 @@
+---
+// The website's own privacy page, with the way to the policy of each app first: most people come for one of those.
+import "../styles/legal.css";
+import { APP_IDS, APP_NAMES, policyLink } from "../apps";
+import Base from "../layouts/Base.astro";
+import { TEXTS, type Locale } from "../locales";
+import { SITE } from "../site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { title, description, ourApps, apps } = TEXTS[locale].privacy;
+---
+
+<Base locale={locale} page="privacy" title={`${title}: ${SITE.name}`} description={description}>
+  <main class="legal" id="top">
+    <h1>{title}</h1>
+    <h2>{ourApps}</h2>
+    <ul class="policies">
+      {
+        APP_IDS.map((app) => (
+          <li>
+            <a href={policyLink(app, locale)}>{APP_NAMES[app]}</a>
+            <span>{apps[app]}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <slot />
+  </main>
+</Base>

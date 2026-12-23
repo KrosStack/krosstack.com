@@ -1,12 +1,15 @@
-// Sends the contact form to contact.php without leaving the page, together with how long
-// the form was open (contact.php refuses instant or untimed submissions as bots). Without
-// JavaScript the browser still posts the form, contact.php cannot verify it and answers with
-// a page offering the e-mail address. When the handler cannot be reached or does not answer
-// in JSON (for example on a static preview), the visitor gets the e-mail link too.
+// Sends the contact form to contact.php without leaving the page, together with how long the form was open (contact.php
+// refuses instant or untimed messages as bots). Without JavaScript the browser still posts the form, contact.php cannot
+// verify it and answers with a page offering the e-mail address. When the handler cannot be reached or does not answer in
+// JSON (for example on a static preview), the visitor gets the e-mail link too.
+import type { Required } from "../texts/client";
+import { byId, one } from "./dom";
+import { TEXT, fill } from "./texts";
 
 type Outcome = "sent" | "invalid" | "unverified" | "failed" | "busy";
-const NEEDS_DIRECT_CONTACT: ReadonlySet<Outcome> = new Set(["unverified", "failed", "busy"]);
+type Field = HTMLInputElement | HTMLTextAreaElement;
 
+const REQUIRED: readonly Required[] = ["name", "email", "message"];
 const REQUEST_TIMEOUT_MS = 15000;
 
 async function send(form: HTMLFormElement, data: FormData): Promise<Outcome> {
@@ -29,45 +32,47 @@ async function send(form: HTMLFormElement, data: FormData): Promise<Outcome> {
   }
 }
 
-export function mountContactForm(form: HTMLFormElement): void {
-  const status = form.querySelector<HTMLElement>("[data-status]");
-  const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
-  const fields = form.querySelector<HTMLFieldSetElement>("fieldset");
-  const fallback = form.querySelector<HTMLTemplateElement>("template[data-fallback]");
-  if (!status || !button || !fields || !fallback) return;
-
+export function mountContactForm(): void {
+  const form = byId<HTMLFormElement>("message-form");
+  const status = byId("message-status");
+  const button = one<HTMLButtonElement>(form, "button[type=submit]");
+  const mailLink = byId<HTMLTemplateElement>("mail-link");
   const shownAt = performance.now();
-  const idleLabel = button.textContent ?? "";
-  const messages: Record<Outcome | "sending", string> = {
-    sending: form.dataset.sending ?? "",
-    sent: form.dataset.sent ?? "",
-    invalid: form.dataset.invalid ?? "",
-    unverified: form.dataset.unverified ?? "",
-    failed: form.dataset.failed ?? "",
-    busy: form.dataset.busy ?? "",
+  const idleLabel = button.textContent;
+  // The page names what is missing itself, in one line, instead of the browser one field at a time.
+  form.noValidate = true;
+
+  const askFor = (missing: readonly Required[]) => {
+    const words = missing.map((id) => TEXT.form.fields[id]);
+    const fields = new Intl.ListFormat(document.documentElement.lang).format(words);
+    status.textContent = fill(TEXT.form.missing, { fields });
+    byId(missing[0]).focus();
   };
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    const missing = REQUIRED.filter((id) => {
+      const field = byId<Field>(id);
+      return !field.value.trim() || !field.validity.valid;
+    });
+    if (missing.length) return askFor(missing);
 
     const data = new FormData(form);
     data.set("elapsed", String(Math.round((performance.now() - shownAt) / 1000)));
-    // Locked while sending, so nothing typed now can be lost when the form resets on success.
-    fields.disabled = true;
-    button.disabled = true;
-    button.textContent = messages.sending;
-    status.dataset.state = "sending";
-    status.replaceChildren();
+    // Locked while sending, so nothing typed now can be lost when the form is emptied afterwards.
+    const locked = [...form.querySelectorAll<Field | HTMLButtonElement>("input, textarea, button")].filter((each) => !each.disabled);
+    for (const each of locked) each.disabled = true;
+    button.textContent = TEXT.form.sending;
+    status.textContent = "";
 
     const outcome = await send(form, data);
 
-    fields.disabled = false;
-    button.disabled = false;
+    for (const each of locked) each.disabled = false;
     button.textContent = idleLabel;
-    status.dataset.state = outcome;
-    status.replaceChildren(document.createTextNode(messages[outcome]));
-    if (NEEDS_DIRECT_CONTACT.has(outcome)) status.append(fallback.content.cloneNode(true));
+    // The server's limits are the page's own, so this only happens when the two do not belong together.
+    if (outcome === "invalid") return askFor(REQUIRED);
+    status.textContent = TEXT.form[outcome];
     if (outcome === "sent") form.reset();
+    else status.append(mailLink.content.cloneNode(true));
   });
 }

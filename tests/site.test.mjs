@@ -1,0 +1,110 @@
+// The built site in dist/: run `npm run build` first. Every page, link and picture is there, and everybody can reach the
+// privacy policy of each app.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { SITE } from "../src/site.ts";
+
+const DIST = fileURLToPath(new URL("../dist", import.meta.url));
+const read = (path) => readFileSync(join(DIST, path), "utf8");
+const files = readdirSync(DIST, { recursive: true }).map((file) => file.replaceAll("\\", "/"));
+const htmlFiles = files.filter((file) => file.endsWith(".html"));
+/** The address of a page in dist/, as a visitor sees it. */
+const addressOf = (file) => `/${file.replace(/index\.html$/, "")}`;
+const fileAt = (address) => (address.endsWith("/") ? `${address}index.html` : address).slice(1);
+
+const APPS = { kroscourt: "KrosCourt", kroskaart: "KrosKaart", kroswoord: "KrosWoord" };
+const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "/nl/privacy/" } };
+const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
+/** Shared as QR codes with the people who test KrosCourt, and in no list. */
+const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
+const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
+
+test("the site has exactly the pages it should have", () => {
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS];
+  assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
+});
+
+test("every link, picture and file on every page exists", () => {
+  let checked = 0;
+  for (const file of htmlFiles) {
+    const html = read(file).replaceAll("&quot;", '"');
+    const links = [...html.matchAll(/\s(?:href|src|action)="([^"]*)"/g), ...html.matchAll(/"src":"([^"]*)"/g)].map((match) => match[1]);
+    for (const link of links) {
+      const { origin, pathname, hash, protocol } = new URL(link, SITE.url + addressOf(file));
+      if (!/^https?:$/.test(protocol) || origin !== SITE.url) continue;
+      const target = fileAt(pathname);
+      assert.ok(existsSync(join(DIST, target)), `${file} links to ${link}`);
+      if (hash) assert.match(read(target), new RegExp(`\\sid="${hash.slice(1)}"`), `${file} links to ${link}`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 100, `only ${checked} links were found`);
+});
+
+test("each page names itself and the same page in the other language", () => {
+  for (const page of Object.values(PAGES)) {
+    for (const [locale, address] of Object.entries(page)) {
+      const html = read(fileAt(address));
+      assert.match(html, new RegExp(`<html lang="${locale}"`));
+      assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}${address}"`), address);
+      for (const [other, otherAddress] of Object.entries(page)) {
+        assert.ok(html.includes(`hreflang="${other}" href="${SITE.url}${otherAddress}"`), `${address} names ${other}`);
+      }
+      const [other, otherAddress] = Object.entries(page).find(([each]) => each !== locale);
+      assert.match(html, new RegExp(`<a href="${otherAddress}" lang="${other}"[^>]*data-language="${other}"`), `the switch on ${address}`);
+    }
+  }
+});
+
+test("only the page at / follows the device's language", () => {
+  const forwarding = htmlFiles.filter((file) => read(file).includes("location.replace")).map(addressOf);
+  assert.deepEqual(forwarding, ["/"]);
+});
+
+test("the policy of every app can be opened from every page, in the page's language", () => {
+  for (const { locale, address } of everyPage) {
+    const footer = read(fileAt(address)).split("<footer")[1];
+    for (const [app, name] of Object.entries(APPS)) {
+      assert.match(footer, new RegExp(`<a href="/${app}/privacy/#${locale}"[^>]*>\\s*${name}`), `${name} on ${address}`);
+    }
+    assert.ok(footer.includes(`href="${PAGES.privacy[locale]}"`), `the site's own privacy page on ${address}`);
+  }
+  for (const [locale, address] of Object.entries(PAGES.home)) {
+    const card = read(fileAt(address)).match(/<article[^>]*id="kroscourt".*?<\/article>/s)[0];
+    assert.ok(card.includes(`href="/kroscourt/privacy/#${locale}"`), `the KrosCourt card on ${address}`);
+  }
+});
+
+test("every page says who is behind the site", () => {
+  for (const { address } of everyPage) {
+    const footer = read(fileAt(address)).split("<footer")[1];
+    for (const detail of ["owner", "street", "postalCode", "city", "email", "vat"]) {
+      assert.ok(footer.includes(SITE[detail]), `${detail} on ${address}`);
+    }
+  }
+});
+
+test("search engines get every public page, and not the testers' pages", () => {
+  const listed = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES].map((address) => SITE.url + address);
+  assert.deepEqual(listed.sort(), expected.sort());
+  for (const address of FOR_TESTERS) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
+});
+
+test("AdMob finds the seller line it looks for", () => {
+  assert.match(read("app-ads.txt"), /^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0\s*$/m);
+});
+
+test("the build keeps the timing of every animation", () => {
+  // It turns `animation: 1s both`, without a name, into `none`; the K at the top of the page then just disappears.
+  const css = files
+    .filter((file) => file.endsWith(".css"))
+    .map(read)
+    .join("\n");
+  assert.match(css, /animation-name:stem-out/);
+  const dropped = [...css.matchAll(/([^{}]*)\{[^{}]*animation:none(?!!)[^{}]*\}/g)].map((match) => match[1]);
+  assert.deepEqual(dropped, []);
+});

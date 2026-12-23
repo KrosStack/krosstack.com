@@ -1,0 +1,53 @@
+---
+// Who is behind this website, on every page. Belgian law asks for the name, the legal form, the address, the e-mail
+// address and the numbers (Code of Economic Law, XII.6 and III.74).
+import { APP_IDS, APP_NAMES, policyLink } from "../apps";
+import { TEXTS, pathOf, type Locale } from "../locales";
+import { SITE, mailHref } from "../site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { footer } = TEXTS[locale];
+const [beforeOwner, afterOwner] = footer.business.split("{owner}");
+const enterpriseNumber = SITE.vat.replace(/^BE\s*/, "");
+---
+
+<footer>
+  <div>
+    <h2>{SITE.name}</h2>
+    <p>{beforeOwner}<b>{SITE.owner}</b>{afterOwner}</p>
+    <address>
+      {SITE.street}<br />
+      {SITE.postalCode} {SITE.city}<br />
+      {footer.country}
+    </address>
+  </div>
+  <dl>
+    <div><dt>{footer.email}</dt><dd><a href={mailHref}>{SITE.email}</a></dd></div>
+    <div><dt>{footer.enterpriseNumber}</dt><dd>{enterpriseNumber}</dd></div>
+    <div><dt>{footer.vatNumber}</dt><dd>{SITE.vat}</dd></div>
+  </dl>
+  <nav aria-labelledby="footer-privacy">
+    <h3 id="footer-privacy">{footer.privacy}</h3>
+    <ul>
+      <li><a href={pathOf("privacy", locale)}>{footer.thisWebsite}</a></li>
+      {
+        APP_IDS.map((app) => (
+          <li>
+            <a href={policyLink(app, locale)}>{APP_NAMES[app]}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <nav aria-labelledby="footer-elsewhere">
+    <h3 id="footer-elsewhere">{footer.elsewhere}</h3>
+    <ul>
+      <li><a href={SITE.instagram}>Instagram</a></li>
+      <li><a href={SITE.github}>GitHub</a></li>
+    </ul>
+  </nav>
+</footer>

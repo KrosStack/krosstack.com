@@ -1,0 +1,401 @@
+/* Build your solution: blocks on the left, and the form they shape on the right */
+.solution {
+  padding-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(36px, 4vw, 60px) clamp(36px, 6vw, 100px);
+  align-items: start;
+  padding-block: var(--band);
+}
+.questions {
+  display: grid;
+  gap: clamp(28px, 3vw, 44px);
+}
+.questions h2 {
+  margin-bottom: 8px;
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choice legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 12px;
+  font-size: 1.15rem;
+}
+.choice label {
+  position: relative;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice span {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 22px;
+  border-radius: 12px;
+  background: var(--white);
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.choice label:hover span {
+  background: #fff3c4;
+}
+.choice input:checked + span {
+  background: var(--ink);
+  color: var(--white);
+}
+.choice input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* The form is measured like the logo: 123 units wide, 127 high. A device is its face with its edge lying on top.
+   While the edge moves it can be wider than the face was laid out, so colours go on past the face (border-image). */
+.form-box {
+  position: relative;
+  container-type: inline-size;
+  scroll-margin-top: 24px;
+}
+.form {
+  --u: calc(100cqw / 123);
+  --line: calc(2.4 * var(--u));
+  position: relative;
+  display: grid;
+  gap: calc(3 * var(--u));
+  justify-content: center;
+  align-content: start;
+  align-items: start;
+  min-height: calc(127 * var(--u));
+}
+/* On whole pixels the edge and the face meet exactly. */
+@supports (width: round(down, 1px, 1px)) {
+  .form {
+    --line: round(down, 2.4 * var(--u), 1px);
+  }
+}
+.form.copy {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: 0;
+  min-height: 0;
+}
+.device {
+  --stand: 0px;
+  position: relative;
+  z-index: 1;
+  display: none;
+  padding: var(--line);
+}
+/* A screen that comes or goes does so under the ones before it. */
+.device:has([data-part="who"]) {
+  z-index: 2;
+}
+.device:has([data-part="ask"]) {
+  z-index: 3;
+}
+.edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--round);
+  pointer-events: none;
+}
+.face {
+  --paper: var(--white);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(calc(var(--line) / -2) round calc(var(--round) - var(--line) / 2));
+}
+.inside {
+  flex: 1;
+  display: grid;
+}
+[data-screen="phone"] {
+  --round: calc(12 * var(--u));
+}
+[data-screen="browser"],
+[data-screen="monitor"] {
+  --round: calc(6.5 * var(--u));
+}
+[data-screen="monitor"] {
+  --stand: calc(13 * var(--u));
+}
+.device .bar {
+  display: none;
+  align-items: center;
+  gap: calc(2.2 * var(--u));
+  padding: calc(2.4 * var(--u)) calc(3.2 * var(--u)) calc(2.4 * var(--u) + var(--line));
+  border-image: linear-gradient(var(--yellow) calc(100% - var(--line)), var(--ink) 0) fill 0 / 1 / 0 100vw 0 2px;
+}
+.device .bar b {
+  width: calc(2.4 * var(--u));
+  height: calc(2.4 * var(--u));
+  border-radius: 50%;
+  background: var(--ink);
+}
+[data-screen="browser"] .bar {
+  display: flex;
+}
+.form[data-shape="all"] .device,
+.form[data-shape="pair"] :is([data-screen="phone"], [data-screen="browser"]),
+.form[data-shape="browser"] [data-screen="browser"],
+.form[data-shape="monitor"] [data-screen="monitor"],
+.form[data-shape^="phone"] [data-screen="phone"] {
+  display: flex;
+}
+/* The stand hangs on the edge, so it goes where the edge goes, and slides in and out of it. */
+.edge::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + var(--line));
+  left: 50%;
+  width: calc(31 * var(--u));
+  height: var(--stand);
+  margin-left: calc(-15.5 * var(--u));
+  border-radius: 0 0 calc(1.5 * var(--u)) calc(1.5 * var(--u));
+  background:
+    linear-gradient(var(--ink) 0 0) 0 100% / 100% calc(2.6 * var(--u)) no-repeat,
+    linear-gradient(var(--ink) 0 0) calc(9 * var(--u)) 0 / calc(2.6 * var(--u)) 100% no-repeat,
+    linear-gradient(var(--ink) 0 0) calc(19.4 * var(--u)) 0 / calc(2.6 * var(--u)) 100% no-repeat;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+}
+.plan {
+  margin: -22px -22px 4px;
+  padding: 30px 22px 24px;
+  border-image: linear-gradient(var(--blue) 0 0) fill 0 / 1 / 0 100vw 0 2px;
+  color: var(--white);
+}
+.plan h3 {
+  font-size: clamp(2rem, 6.4cqw, 3.4rem);
+  line-height: 0.98;
+  text-wrap: wrap;
+}
+.plan p {
+  margin-top: 10px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-weight: 600;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 1rem;
+}
+.field textarea {
+  min-height: 130px;
+  resize: none;
+}
+.grow {
+  flex: 1;
+  grid-template-rows: auto 1fr;
+}
+.small {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.small a {
+  white-space: nowrap;
+}
+.small:empty {
+  display: none;
+}
+#message-status {
+  font-weight: 600;
+}
+.part button {
+  min-height: 60px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 1.25rem;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.part button:hover {
+  background: var(--blue);
+}
+.part button:focus-visible {
+  outline-offset: -8px;
+  outline-color: var(--yellow);
+}
+
+/* All three: the K. The monitor is one big button. */
+.form[data-shape="all"] {
+  grid-template: auto 1fr / 55fr 65fr;
+  align-items: stretch;
+}
+.form[data-shape="all"] [data-screen="phone"] {
+  grid-area: 1 / 1 / span 2;
+}
+.form[data-shape="all"] [data-screen="browser"] {
+  grid-area: 1 / 2;
+}
+.form[data-shape="all"] [data-screen="monitor"] {
+  grid-area: 2 / 2;
+  margin-bottom: calc(13 * var(--u));
+}
+.form[data-shape="all"] [data-part="send"] {
+  padding: 0;
+}
+.form[data-shape="all"] [data-part="send"] button {
+  --fill: var(--blue);
+  flex: 1;
+  border-radius: 0;
+  background: none;
+  border-image: linear-gradient(var(--fill) 0 0) fill 0 / 1 / 2px 100vw 100vw 2px;
+  font-size: clamp(2rem, 7cqw, 3.6rem);
+  font-stretch: 75%;
+}
+.form[data-shape="all"] [data-part="send"] button:hover {
+  --fill: var(--ink);
+}
+.form.copy[data-shape="all"] [data-screen="monitor"] .face {
+  --paper: var(--blue);
+}
+.form[data-shape="pair"] {
+  grid-template-columns: 52fr 68fr;
+  align-items: end;
+  align-content: start;
+}
+.form[data-shape="pair"] [data-screen="phone"] {
+  min-height: calc(112 * var(--u));
+}
+.form:is([data-shape="browser"], [data-shape="monitor"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 520.1px) {
+  .form:is([data-shape="browser"], [data-shape="monitor"]) .inside {
+    grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .form:is([data-shape="browser"], [data-shape="monitor"]) [data-part="ask"] {
+    display: contents;
+  }
+  .form:is([data-shape="browser"], [data-shape="monitor"]) .plan {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .form:is([data-shape="browser"], [data-shape="monitor"]) .old {
+    grid-area: 2 / 1;
+    margin: 22px 0 0 22px;
+  }
+  .form:is([data-shape="browser"], [data-shape="monitor"]) .grow {
+    grid-area: 3 / 1 / span 2;
+    margin: 16px 0 22px 22px;
+  }
+  .form:is([data-shape="browser"], [data-shape="monitor"]) .old[hidden] + .grow {
+    grid-area: 2 / 1 / span 3;
+    margin-top: 22px;
+  }
+  .form:is([data-shape="browser"], [data-shape="monitor"]) [data-part="who"] {
+    grid-area: 2 / 2 / span 2;
+  }
+  .form:is([data-shape="browser"], [data-shape="monitor"]) [data-part="send"] {
+    grid-area: 4 / 2;
+    padding-top: 0;
+  }
+}
+.form[data-shape^="phone"] {
+  grid-template-columns: calc(66 * var(--u));
+}
+.form[data-shape^="phone"] [data-screen="phone"] {
+  min-height: calc(127 * var(--u));
+}
+.form[data-shape^="phone"] .inside {
+  grid-template-rows: 1fr auto auto;
+}
+.form[data-shape^="phone"] .part + .part {
+  padding-top: 0;
+}
+.form[data-shape="pair"] .part + .part {
+  padding-top: 0;
+}
+/* A website on a phone has an address bar. */
+.form[data-shape="phone-web"] .bar {
+  display: flex;
+  justify-content: center;
+  padding-block: calc(3.4 * var(--u)) calc(2.4 * var(--u));
+  border-image-source: linear-gradient(var(--yellow) 0 0);
+}
+.form[data-shape="phone-web"] .bar b {
+  width: 62%;
+  height: calc(4 * var(--u));
+  border-radius: 99px;
+  background: var(--white);
+}
+.form[data-shape="monitor"] [data-screen="monitor"] {
+  margin-bottom: calc(13 * var(--u));
+}
+
+@media (max-width: 1068px) {
+  .solution {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form-box {
+    max-width: 720px;
+  }
+}
+@media (max-width: 640px) {
+  .choice {
+    gap: 6px;
+  }
+  .choice span {
+    min-height: 54px;
+    padding: 8px 10px;
+    font-size: 1rem;
+  }
+}
+/* No room for screens side by side: they stack, one part of the form each. */
+@container (max-width: 520px) {
+  .form {
+    --u: calc(100cqw / 80);
+    min-height: 0;
+  }
+  .form[data-shape] {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .form[data-shape="all"] .device {
+    grid-area: auto;
+  }
+  .form[data-shape="all"] [data-part="send"] button {
+    min-height: 120px;
+  }
+  .form .part + .part {
+    padding-top: 0;
+  }
+}
