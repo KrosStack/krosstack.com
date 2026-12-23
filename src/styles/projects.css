@@ -22,6 +22,7 @@
 }
 .projects {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(28px, 3vw, 48px);
   padding-bottom: var(--band);
   background: var(--white);
@@ -38,11 +39,30 @@
   border-radius: 28px;
   scroll-margin-top: 24px;
 }
+.projects > :not(.half) {
+  grid-column: 1 / -1;
+}
+.half {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 40px);
+}
+.half h3 {
+  font-size: clamp(2.2rem, 3.3vw, 3.4rem);
+}
 .gold {
   background: #d9b36c;
 }
 .lime {
   background: #d7f04b;
+}
+.felt {
+  --focus: var(--yellow);
+  --dot: var(--white);
+  background: #17624b;
+  color: var(--white);
+}
+.amber {
+  background: #f4b942;
 }
 .blue {
   --focus: var(--yellow);
@@ -152,6 +172,11 @@
   margin-inline: auto;
   width: 100%;
 }
+.alone {
+  max-width: 270px;
+  margin-inline: auto;
+  width: 100%;
+}
 .dots {
   display: flex;
   justify-content: center;
@@ -167,15 +192,15 @@
   content: "";
   width: 12px;
   height: 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--dot, var(--ink));
   border-radius: 50%;
   transition: background-color 0.2s;
 }
 .dots label:has(:checked)::before {
-  background: var(--ink);
+  background: var(--dot, var(--ink));
 }
 .dots label:has(:focus-visible) {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--focus);
   outline-offset: -4px;
   border-radius: 50%;
 }
@@ -250,12 +275,21 @@
 
 @media (max-width: 860px) {
   .services,
-  .project {
+  .projects,
+  .project:not(.half) {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .alone {
+    max-width: 210px;
   }
 }
 @media (max-width: 640px) {
   .project {
     margin-inline: calc(var(--gutter) * -0.5);
+  }
+}
+@media (max-width: 380px) {
+  .half h3 {
+    font-size: 1.9rem;
   }
 }

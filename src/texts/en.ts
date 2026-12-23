@@ -2,7 +2,7 @@
 // too long for a list like this: it is in PrivacyEn.astro and PrivacyNl.astro, beside this file.
 // The logo's generator, outside this repository, reads the headline from this file.
 import type { AppId } from "../apps";
-import type { Device, Moment, ProjectId } from "../projects";
+import type { Device, Moment, ProjectId, ShowcaseId } from "../projects";
 import type { ClientTexts } from "./client";
 
 export interface Texts {
@@ -24,7 +24,7 @@ export interface Texts {
     policy: string;
     /** What the dots under the pictures choose, for screen readers. */
     moments: Record<Moment, string>;
-    momentsLabel: { dsdent: string; kroscourt: string };
+    momentsLabel: Record<ShowcaseId, string>;
     /** Follows a project's name in the description of its pictures. */
     devices: Record<Device, string>;
     map: { label: string; hint: string };
@@ -79,6 +79,8 @@ export const EN: Texts = {
     entries: {
       dsdent: { line: "A website for a dent repair business, in three languages.", link: "Open the website" },
       kroscourt: { line: "Padel and tennis scores, on phone and watch.", link: "Open on Google Play" },
+      kroskaart: { line: "Flemish card games against the computer, also offline.", link: "Open on Google Play" },
+      kroswoord: { line: "A daily word puzzle in Dutch.", link: "Open on Google Play" },
       krosscope: { line: "Shows developers what a change will touch.", link: "Open on GitHub" },
     },
     policy: "Privacy policy",
@@ -91,8 +93,20 @@ export const EN: Texts = {
       match: "Match",
       "match-point": "Match point",
       result: "Result",
+      menu: "Menu",
+      bid: "Bidding",
+      play: "A trick",
+      score: "Score",
+      puzzle: "Puzzle",
+      solved: "Solved",
+      stats: "Statistics",
     },
-    momentsLabel: { dsdent: "Part of the website", kroscourt: "Moment of the match" },
+    momentsLabel: {
+      dsdent: "Part of the website",
+      kroscourt: "Moment of the match",
+      kroskaart: "Moment of the game",
+      kroswoord: "Moment of the puzzle",
+    },
     devices: { desktop: "on a desktop", phone: "on a phone", watch: "on a watch" },
     map: { label: "Files of a sample project", hint: "Click a square with a dot." },
   },
@@ -129,8 +143,8 @@ export const EN: Texts = {
     ourApps: "Our apps",
     apps: {
       kroscourt: "Padel and tennis scores. No ads.",
-      kroskaart: "Card games. Shows ads from Google.",
-      kroswoord: "A daily word puzzle. Shows ads from Google.",
+      kroskaart: "Card games. Ads from Google; one purchase removes them.",
+      kroswoord: "A daily word puzzle in Dutch. Ads from Google; one purchase removes them.",
     },
   },
   sharePictureAlt: "The KrosStack logo: a K drawn across a phone, a browser window and a monitor.",

@@ -25,9 +25,9 @@ const { nav, services, projects } = TEXTS[locale];
   <h2 id="projects-title">{nav.projects}</h2>
   {
     PROJECT_IDS.map((id) => {
-      const { name, link, colour, app } = PROJECTS[id];
+      const { name, link, colour, half, app } = PROJECTS[id];
       return (
-        <article class:list={["project", colour]} id={id} aria-labelledby={`${id}-name`}>
+        <article class:list={["project", colour, { half }]} id={id} aria-labelledby={`${id}-name`}>
           <div class="about">
             <h3 id={`${id}-name`}>{name}</h3>
             <p>{projects.entries[id].line}</p>

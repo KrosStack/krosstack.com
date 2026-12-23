@@ -12,9 +12,9 @@ npm test          # checks the score counter and the built site; needs PHP for c
 
 - `src/site.ts`: business details, the accounts the page links to and the draft switch.
 - `src/texts/en.ts` and `src/texts/nl.ts`: every text of the site, once per language. `en.ts` also holds the shape; a text missing in Dutch fails `npm run check`.
-- `src/projects.ts`: the projects section and its pictures (`src/assets/projects/`, one per moment, language and device). A new project needs its name in `PROJECT_IDS`, its entry there and its texts in every language.
-- `src/apps.ts`: the apps with a privacy policy. The footer, the privacy page, the KrosCourt card and the sitemap take their links from it.
-- The look (owner's pick, 23/12/2026) comes from the logo: yellow, and one thing shown on a phone, a browser window and a monitor. `src/components/Hero.astro` is the logo's drawing with a padel match on its three screens, `src/components/Solution.astro` the contact form on the same screens. The page stays under 250 words, on purpose.
+- `src/projects.ts`: the projects section and its pictures (`src/assets/projects/`, one per moment, language and device; KrosKaart's and KrosWoord's come from the screenshot tests in their own repositories). A new project needs its name in `PROJECT_IDS`, its entry there and its texts in every language.
+- `src/apps.ts`: the apps with a privacy policy. The footer, the privacy page, the cards of the apps and the sitemap take their links from it.
+- The look (owner's pick, 23/12/2026) comes from the logo: yellow, and one thing shown on a phone, a browser window and a monitor. `src/components/Hero.astro` is the logo's drawing with a padel match on its three screens, `src/components/Solution.astro` the contact form on the same screens. The page stays short on purpose: one line per project, no paragraphs.
 - The logo (owner's pick, 9/12/2026): `src/components/Header.astro` draws its compact mark beside the name, and `public/favicon.svg` is its icon. Both are copies; the logo's own files are kept outside this repository.
 - `src/scripts/home.ts` starts every script of the homepage:
   - `hero.ts` runs the match at the top; `match.ts`, `padel.ts` (the score) and `screens.ts` (what each device shows) belong to it. This repository is public and KrosCourt's is not, so the score is counted by code written for this page, not by the app's own.

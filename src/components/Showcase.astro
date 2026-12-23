@@ -1,5 +1,5 @@
 ---
-// Real pictures of a project on two devices. The dots, a tap and a swipe go through the moments (src/scripts/showcase.ts).
+// Real pictures of a project on one or two devices. The dots, a tap and a swipe go through the moments (src/scripts/showcase.ts).
 import { TEXTS, type Locale } from "../locales";
 import { PROJECTS, SHOWCASES, pictureOf, type Device, type Moment, type ShowcaseId } from "../projects";
 
@@ -11,14 +11,14 @@ interface Props {
 const { locale, project } = Astro.props;
 const { devices, moments, first } = SHOWCASES[project];
 const texts = TEXTS[locale].projects;
-const isSite = project === "dsdent";
+const arrangement = devices.length === 1 ? "alone" : project === "dsdent" ? "site" : "app-pair";
 const describe = (moment: Moment, device: Device) => `${PROJECTS[project].name} ${texts.devices[device]}: ${texts.moments[moment]}`;
 const picturesOf = (moment: Moment) =>
   devices.map((device) => ({ src: pictureOf(project, moment, locale, device).src, alt: describe(moment, device) }));
 ---
 
 <form class="show" data-showcase>
-  <div class:list={["frames", isSite ? "site" : "app-pair"]}>
+  <div class:list={["frames", arrangement]}>
     {
       devices.map((device) => {
         const { src, width, height } = pictureOf(project, first, locale, device);
