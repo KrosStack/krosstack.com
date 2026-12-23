@@ -16,6 +16,11 @@ const addressOf = (file) => `/${file.replace(/index\.html$/, "")}`;
 const fileAt = (address) => (address.endsWith("/") ? `${address}index.html` : address).slice(1);
 
 const APPS = { kroscourt: "KrosCourt", kroskaart: "KrosKaart", kroswoord: "KrosWoord" };
+const PACKAGES = {
+  kroscourt: "com.krosstack.kroscourt",
+  kroskaart: "be.krosstack.kroskaart",
+  kroswoord: "be.krosstack.kroswoord",
+};
 const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "/nl/privacy/" } };
 const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
@@ -76,7 +81,8 @@ test("the policy of every app can be opened from every page, in the page's langu
     for (const [app, name] of Object.entries(APPS)) {
       const card = read(fileAt(address)).match(new RegExp(`<article[^>]*id="${app}".*?</article>`, "s"))?.[0] ?? "";
       assert.ok(card.includes(`href="/${app}/privacy/#${locale}"`), `the ${name} card on ${address}`);
-      assert.match(card, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=[\w.]+"/, `${name} on ${address}`);
+      const store = `href="https://play.google.com/store/apps/details?id=${PACKAGES[app]}"`;
+      assert.ok(card.includes(store), `the ${name} card on ${address} opens its own page on Google Play`);
     }
   }
 });
