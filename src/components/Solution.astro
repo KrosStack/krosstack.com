@@ -69,7 +69,8 @@ const QUESTIONS = [
               </div>
               <div class="field">
                 <label for="email">{form.email}</label>
-                <input id="email" name="email" type="email" autocomplete="email" required maxlength={LIMITS.email} />
+                <!-- A browser takes "name@provider" for an address. The server does not. -->
+                <input id="email" name="email" type="email" pattern=".+@.+[.].+" autocomplete="email" required maxlength={LIMITS.email} />
               </div>
               <p class="small">{form.privacy} <a href={pathOf("privacy", locale)}>{privacy.title}</a></p>
               <p class="small" id="message-status" role="status"></p>

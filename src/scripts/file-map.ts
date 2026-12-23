@@ -34,7 +34,7 @@ export function mountFileMap(): void {
   // One stop for the Tab key; the arrow keys walk over the buttons.
   map.addEventListener("keydown", (event) => {
     const step = STEPS[event.key];
-    if (!step) return;
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return; // Alt and an arrow is the browser's Back.
     event.preventDefault();
     const at = buttons.findIndex((button) => button === document.activeElement);
     const next = buttons[(at + step + buttons.length) % buttons.length];

@@ -172,7 +172,8 @@ legend {
 footer {
   --focus: var(--yellow);
   display: grid;
-  grid-template-columns: 5fr 4fr 3fr 2fr;
+  /* The second column holds the e-mail address, which must stay in one piece. */
+  grid-template-columns: 5fr max-content 3fr 2fr;
   gap: 30px clamp(30px, 5vw, 80px);
   padding: clamp(40px, 5vw, 70px) var(--gutter);
   background: var(--ink);
@@ -252,6 +253,12 @@ footer li a {
 @media (max-width: 370px) {
   .top nav {
     gap: 10px;
+  }
+}
+@media (max-width: 330px) {
+  .top nav {
+    gap: 8px;
+    font-size: 0.85rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,7 @@ import { TEXT, fill } from "./texts";
 
 type Outcome = "sent" | "invalid" | "unverified" | "failed" | "busy";
 type Field = HTMLInputElement | HTMLTextAreaElement;
+type Control = Field | HTMLButtonElement;
 
 const REQUIRED: readonly Required[] = ["name", "email", "message"];
 const REQUEST_TIMEOUT_MS = 15000;
@@ -59,8 +60,10 @@ export function mountContactForm(): void {
 
     const data = new FormData(form);
     data.set("elapsed", String(Math.round((performance.now() - shownAt) / 1000)));
-    // Locked while sending, so nothing typed now can be lost when the form is emptied afterwards.
-    const locked = [...form.querySelectorAll<Field | HTMLButtonElement>("input, textarea, button")].filter((each) => !each.disabled);
+    // Locked while sending, so nothing typed now can be lost when the form is emptied afterwards. The blocks too: they
+    // decide which fields the form has.
+    const controls = [byId("questions"), form].flatMap((each) => [...each.querySelectorAll<Control>("input, textarea, button")]);
+    const locked = controls.filter((each) => !each.disabled);
     for (const each of locked) each.disabled = true;
     button.textContent = TEXT.form.sending;
     status.textContent = "";
@@ -69,10 +72,13 @@ export function mountContactForm(): void {
 
     for (const each of locked) each.disabled = false;
     button.textContent = idleLabel;
-    // The server's limits are the page's own, so this only happens when the two do not belong together.
-    if (outcome === "invalid") return askFor(REQUIRED);
-    status.textContent = TEXT.form[outcome];
-    if (outcome === "sent") form.reset();
-    else status.append(mailLink.content.cloneNode(true));
+    if (outcome === "sent") {
+      status.textContent = TEXT.form.sent;
+      return form.reset();
+    }
+    // The page checks everything else as the server does; only about an e-mail address the server is stricter.
+    if (outcome === "invalid") askFor(["email"]);
+    else status.textContent = TEXT.form[outcome];
+    status.append(mailLink.content.cloneNode(true));
   });
 }

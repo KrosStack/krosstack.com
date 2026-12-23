@@ -97,15 +97,25 @@ test("the picked blocks and the software of today come along", options, async ()
   assert.ok(mail.includes("\nPicked: Een webapplicatie. Waar wordt het gebruikt? Aan een bureau.\nSoftware now: Excel é\n\nHello"), mail);
 });
 
+/** An address of this length that is right in every other way. */
+const addressOf = (length) => {
+  const domain = `${`${"b".repeat(60)}.`.repeat(4)}be`;
+  return `visitor@${domain.slice(domain.length - (length - "visitor@".length))}`;
+};
+
 test("missing, wrong and too long fields are refused", options, async () => {
-  const wrong = [{ name: " " }, { email: "" }, { message: "" }, { email: "not an address" }];
-  const tooLong = Object.entries(LIMITS).map(([field, limit]) => ({ [field]: "é".repeat(limit + 1) }));
+  const wrong = [{ name: " " }, { email: "" }, { message: "" }, { email: "not an address" }, { email: "visitor@example" }];
+  const tooLong = Object.entries(LIMITS).map(([field, limit]) => ({
+    [field]: field === "email" ? addressOf(limit + 1) : "é".repeat(limit + 1),
+  }));
   assert.equal(tooLong.length, 5);
   for (const changes of [...wrong, ...tooLong]) {
     assert.deepEqual(await post(changes), { status: 400, ok: false, code: "invalid" }, Object.keys(changes)[0]);
   }
   nothingSent();
+  assert.equal(addressOf(LIMITS.email).length, LIMITS.email);
   const atTheLimit = {
+    email: addressOf(LIMITS.email),
     name: "é".repeat(LIMITS.name),
     message: "é".repeat(LIMITS.message),
     plan: "é".repeat(LIMITS.plan),
