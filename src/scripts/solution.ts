@@ -58,10 +58,13 @@ export function mountSolution(): void {
     if (calm.matches) show();
     else reshape(show);
   });
-  // A browser can bring the visitor's earlier picks back. Chrome does so after the page has loaded, just before "pageshow".
-  window.addEventListener("pageshow", () => {
-    if (questions.querySelector("input:checked")) show();
-  });
+  // A browser can bring the visitor's earlier picks back: before this script runs, or, as Chrome does, after the page has
+  // loaded, just before "pageshow". While a message is being sent the picks are locked, and the form stays as it is.
+  const bringBack = () => {
+    if (questions.querySelector("input:checked:enabled")) show();
+  };
+  bringBack();
+  window.addEventListener("pageshow", bringBack);
 }
 
 /** Every answered question, in the words on the page. */
