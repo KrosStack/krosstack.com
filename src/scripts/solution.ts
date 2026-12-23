@@ -58,8 +58,10 @@ export function mountSolution(): void {
     if (calm.matches) show();
     else reshape(show);
   });
-  // A browser can bring the visitor's earlier picks back.
-  if (new FormData(questions).has("place") || new FormData(questions).has("have")) show();
+  // A browser can bring the visitor's earlier picks back. Chrome does so after the page has loaded, just before "pageshow".
+  window.addEventListener("pageshow", () => {
+    if (questions.querySelector("input:checked")) show();
+  });
 }
 
 /** Every answered question, in the words on the page. */

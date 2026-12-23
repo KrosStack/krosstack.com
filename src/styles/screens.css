@@ -383,8 +383,8 @@
   font-weight: 700;
 }
 
-/* On a small phone there is no room for the names. */
-@container (max-width: 470px) {
+/* Where the three screens together are 470px wide or less, there is no room for the names: see .hero for the widths. */
+@media (max-width: 522px), (min-width: 860.1px) and (max-width: 921px), (min-width: 860.1px) and (max-height: 666px) {
   .full {
     display: none;
   }

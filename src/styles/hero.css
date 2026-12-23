@@ -37,8 +37,10 @@
 .devices {
   container-type: inline-size;
 }
+/* Safari before 16 cannot measure a container: --box is then the width of .devices, worked out from the .hero grid. */
 .stage {
-  --u: calc(100cqw / 123);
+  --box: min(51vw, 96svh - 170px);
+  --u: calc(var(--box) / 123);
   position: relative;
   height: calc(127 * var(--u));
   user-select: none;
@@ -313,8 +315,16 @@
   .devices {
     max-width: 620px;
   }
+  .stage {
+    --box: min(100vw - 2 * var(--gutter), 620px);
+  }
   .callout {
     margin: 8px 0 0;
+  }
+}
+@supports (width: 1cqw) {
+  .stage {
+    --box: 100cqw;
   }
 }
 /* Without motion the screens show the match at once. Without scripts there is no match, and the K stays. */

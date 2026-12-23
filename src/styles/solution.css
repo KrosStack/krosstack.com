@@ -68,8 +68,10 @@
   container-type: inline-size;
   scroll-margin-top: 24px;
 }
+/* Safari before 16 cannot measure a container: --box is then the width of .form-box, worked out from the .solution grid. */
 .form {
-  --u: calc(100cqw / 123);
+  --box: calc((100vw - 2 * var(--gutter) - clamp(36px, 6vw, 100px)) * 7 / 12);
+  --u: calc(var(--box) / 123);
   --line: calc(2.4 * var(--u));
   position: relative;
   display: grid;
@@ -192,7 +194,7 @@
   color: var(--white);
 }
 .plan h3 {
-  font-size: clamp(2rem, 6.4cqw, 3.4rem);
+  font-size: clamp(2rem, 0.064 * var(--box), 3.4rem);
   line-height: 0.98;
   text-wrap: wrap;
 }
@@ -279,7 +281,7 @@
   border-radius: 0;
   background: none;
   border-image: linear-gradient(var(--fill) 0 0) fill 0 / 1 / 2px 100vw 100vw 2px;
-  font-size: clamp(2rem, 7cqw, 3.6rem);
+  font-size: clamp(2rem, 0.07 * var(--box), 3.6rem);
   font-stretch: 75%;
 }
 .form[data-shape="all"] [data-part="send"] button:hover {
@@ -299,7 +301,7 @@
 .form:is([data-shape="browser"], [data-shape="monitor"]) {
   grid-template-columns: minmax(0, 1fr);
 }
-@container (min-width: 520.1px) {
+@media (min-width: 577.1px) {
   .form:is([data-shape="browser"], [data-shape="monitor"]) .inside {
     grid-template: auto auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -369,6 +371,9 @@
   .form-box {
     max-width: 720px;
   }
+  .form {
+    --box: min(100vw - 2 * var(--gutter), 720px);
+  }
 }
 @media (max-width: 640px) {
   .choice {
@@ -380,10 +385,15 @@
     font-size: 1rem;
   }
 }
-/* No room for screens side by side: they stack, one part of the form each. */
-@container (max-width: 520px) {
+@supports (width: 1cqw) {
   .form {
-    --u: calc(100cqw / 80);
+    --box: 100cqw;
+  }
+}
+/* No room for screens side by side: they stack, one part of the form each. The form is then 520px wide or less. */
+@media (max-width: 577px) {
+  .form {
+    --u: calc(var(--box) / 80);
     min-height: 0;
   }
   .form[data-shape] {
