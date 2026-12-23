@@ -1,0 +1,18 @@
+// The apps with a privacy policy of their own. The policies are plain pages in public/. Google Play, AdMob and the apps
+// themselves send people there, so the addresses must stay. Each page has its languages one below the other, and every
+// page has an "en" and an "nl" part.
+import type { Locale } from "./locales";
+
+export const APP_IDS = ["kroscourt", "kroskaart", "kroswoord"] as const;
+export type AppId = (typeof APP_IDS)[number];
+
+export const APP_NAMES: Record<AppId, string> = { kroscourt: "KrosCourt", kroskaart: "KrosKaart", kroswoord: "KrosWoord" };
+
+export function policyPath(app: AppId): string {
+  return `/${app}/privacy/`;
+}
+
+/** The part of the policy that is written in this language. */
+export function policyLink(app: AppId, locale: Locale): string {
+  return `${policyPath(app)}#${locale}`;
+}

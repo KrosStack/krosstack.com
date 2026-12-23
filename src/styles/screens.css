@@ -1,0 +1,432 @@
+/* KrosCourt's own typeface, for its screen. */
+@font-face {
+  font-family: "Roboto";
+  src: url("@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+/* What every screen shares */
+.zone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--white);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.zone:focus-visible,
+.strip button:focus-visible {
+  outline: 3px solid #d7f04b;
+  outline-offset: -5px;
+}
+.digits {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+.digits > span {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+.short {
+  display: none;
+  text-transform: uppercase;
+}
+.team {
+  white-space: nowrap;
+}
+
+/* KrosCourt, in the app's own measures: --dp is one Android dp. */
+.app {
+  --dp: 1px;
+  display: grid;
+  height: 100%;
+  background: #06101c;
+  font-family: Roboto, sans-serif;
+  line-height: 1.172;
+}
+.app .zone {
+  flex-direction: column;
+}
+.app .them {
+  background: linear-gradient(#0c0d0f, #23262b);
+}
+.app .us {
+  background: linear-gradient(#123a63, #0a2038);
+}
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--dp));
+}
+.name-row .team {
+  font-weight: 600;
+  font-size: calc(16 * var(--dp));
+  letter-spacing: calc(2 * var(--dp));
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.75);
+}
+.serve {
+  width: calc(12 * var(--dp));
+  height: calc(12 * var(--dp));
+  border-radius: 50%;
+  background: #d7f04b;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.serve.on {
+  opacity: 1;
+}
+.sets {
+  display: flex;
+  gap: calc(5 * var(--dp));
+}
+.sets i {
+  width: calc(9 * var(--dp));
+  height: calc(9 * var(--dp));
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.22);
+}
+.sets i.on {
+  background: var(--white);
+}
+.app .digits {
+  font-weight: 700;
+  font-size: calc(112 * var(--dp));
+}
+.app .pill {
+  padding: calc(4 * var(--dp)) calc(22 * var(--dp));
+  border-radius: calc(14 * var(--dp));
+  background: rgb(255 255 255 / 0.1);
+  font-weight: 600;
+  font-size: calc(30 * var(--dp));
+  color: rgb(255 255 255 / 0.9);
+  font-variant-numeric: tabular-nums;
+}
+.strip {
+  display: grid;
+  grid-template-columns: calc(84 * var(--dp)) 1fr calc(84 * var(--dp));
+  align-items: stretch;
+  border-block: 1px solid rgb(255 255 255 / 0.2);
+  color: rgb(255 255 255 / 0.9);
+}
+.strip button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.strip button:disabled {
+  opacity: 0.3;
+}
+.strip svg {
+  width: calc(27 * var(--dp));
+}
+.strip span {
+  align-self: center;
+  text-align: center;
+  white-space: pre;
+  font-weight: 600;
+  font-size: calc(22 * var(--dp));
+  font-variant-numeric: tabular-nums;
+}
+.strip .banner {
+  font-weight: 700;
+  font-size: calc(18 * var(--dp));
+  letter-spacing: calc(2 * var(--dp));
+  text-transform: uppercase;
+  color: #d7f04b;
+}
+.result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--dp));
+  padding: calc(28 * var(--dp));
+  background: #06101c;
+  color: var(--white);
+  animation: reveal 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* How the app brings in the end of a match (MatchScreen.kt) */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+.result strong {
+  font-weight: 700;
+  font-size: calc(34 * var(--dp));
+  letter-spacing: calc(3 * var(--dp));
+  text-transform: uppercase;
+  color: #d7f04b;
+}
+.result-sets {
+  font-weight: 600;
+  font-size: calc(40 * var(--dp));
+  white-space: pre;
+}
+.result dl {
+  display: grid;
+  gap: calc(10 * var(--dp));
+  width: 100%;
+  margin: calc(8 * var(--dp)) 0 calc(20 * var(--dp));
+}
+.result dl div {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  text-align: center;
+}
+.result dt {
+  font-weight: 600;
+  font-size: calc(13 * var(--dp));
+  letter-spacing: calc(1.5 * var(--dp));
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.6);
+}
+.result dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: calc(24 * var(--dp));
+}
+.result .better {
+  color: #d7f04b;
+}
+.result button {
+  width: 100%;
+  height: calc(60 * var(--dp));
+  border: 0;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: calc(18 * var(--dp));
+}
+.done {
+  background: #d7f04b;
+  color: #121700;
+}
+.again {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  color: rgb(255 255 255 / 0.75);
+}
+
+.phone-app {
+  grid-template-rows: 1fr calc(68 * var(--dp)) 1fr;
+}
+.phone .app {
+  --dp: calc(49 * var(--u) / 360);
+}
+.phone::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(3.5 * var(--u));
+  width: calc(13 * var(--u));
+  height: calc(2.4 * var(--u));
+  margin-left: calc(-6.5 * var(--u));
+  border-radius: 9px;
+  background: #000;
+}
+
+/* The web page in the browser window */
+.page {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  height: 100%;
+  padding: calc(1.5 * var(--u)) 0 calc(2 * var(--u));
+  background: var(--white);
+  color: var(--ink);
+  font-size: calc(2.9 * var(--u));
+  line-height: 1.2;
+}
+.page .zone {
+  justify-content: start;
+  gap: calc(1.6 * var(--u));
+  height: calc(7.6 * var(--u));
+  padding: 0 calc(3 * var(--u));
+  color: var(--ink);
+  font-weight: 600;
+}
+.page .zone:hover {
+  background: #fff3c4;
+}
+.page .serve {
+  width: calc(1.7 * var(--u));
+  height: calc(1.7 * var(--u));
+  background: var(--blue);
+}
+.page .team {
+  flex: 1;
+  text-align: left;
+}
+.page .cells {
+  display: flex;
+}
+.page .cells b {
+  width: calc(4.4 * var(--u));
+  text-align: center;
+  font-weight: 500;
+}
+.page .digits {
+  width: calc(9 * var(--u));
+  padding: calc(0.9 * var(--u)) 0;
+  border-radius: calc(1.4 * var(--u));
+  background: var(--yellow);
+  font-weight: 700;
+}
+.page .lost {
+  background: none;
+  font-weight: 500;
+}
+.page .run {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin-top: calc(1 * var(--u));
+  overflow: visible;
+}
+.page .run path {
+  vector-effect: non-scaling-stroke;
+}
+.page .zero {
+  stroke: var(--ink);
+  stroke-opacity: 0.25;
+  stroke-dasharray: 3 4;
+}
+.page .fill {
+  fill: var(--yellow);
+  fill-opacity: 0.55;
+}
+.page .lead {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  font-size: inherit;
+}
+
+/* The monitor beside the court */
+.board {
+  display: grid;
+  grid-template-rows: 1fr calc(6.6 * var(--u)) 1fr;
+  height: 100%;
+  background: #06101c;
+  font-stretch: 75%;
+  line-height: 1;
+}
+.board .zone {
+  justify-content: start;
+  gap: calc(2 * var(--u));
+  padding: 0 calc(3.4 * var(--u));
+}
+.board .them {
+  background: linear-gradient(#0c0d0f, #23262b);
+}
+.board .us {
+  background: linear-gradient(#123a63, #0a2038);
+}
+.board .team {
+  flex: 1;
+  text-align: left;
+  font-weight: 600;
+  font-size: calc(4.6 * var(--u));
+}
+.board .pill {
+  font-weight: 600;
+  font-size: calc(8 * var(--u));
+  color: rgb(255 255 255 / 0.6);
+}
+.board .digits {
+  width: calc(20 * var(--u));
+  font-weight: 700;
+  font-size: calc(17 * var(--u));
+  letter-spacing: -0.03em;
+}
+.board .digits > span {
+  text-align: right;
+}
+.board .won,
+.board .lost {
+  font-size: calc(9 * var(--u));
+  letter-spacing: -0.01em;
+}
+.board .won {
+  color: #d7f04b;
+}
+.board .lost {
+  color: rgb(255 255 255 / 0.5);
+}
+.ticker {
+  display: grid;
+  place-items: center;
+  white-space: pre;
+  font-weight: 600;
+  font-size: calc(3.7 * var(--u));
+  color: var(--white);
+}
+.ticker.banner {
+  background: #d7f04b;
+  color: #121700;
+  font-weight: 700;
+}
+
+/* On a small phone there is no room for the names. */
+@container (max-width: 470px) {
+  .full {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+  .phone .app {
+    --dp: calc(49 * var(--u) / 270);
+  }
+  .phone .strip {
+    grid-template-columns: calc(60 * var(--dp)) 1fr calc(60 * var(--dp));
+  }
+  .phone .strip .banner {
+    font-size: calc(15 * var(--dp));
+    letter-spacing: 0;
+  }
+  .phone .result {
+    padding: calc(14 * var(--dp));
+  }
+  .phone .result strong {
+    font-size: calc(27 * var(--dp));
+  }
+  .phone .result-sets {
+    font-size: calc(31 * var(--dp));
+  }
+  .page {
+    font-size: calc(4.4 * var(--u));
+    grid-template-rows: auto auto 1fr;
+  }
+  .page .zone {
+    height: calc(10 * var(--u));
+  }
+  .page .cells b {
+    width: calc(5.4 * var(--u));
+  }
+  .page .digits {
+    width: calc(12 * var(--u));
+  }
+  .board .team {
+    font-size: calc(5 * var(--u));
+  }
+  .ticker {
+    font-size: calc(4.6 * var(--u));
+  }
+}

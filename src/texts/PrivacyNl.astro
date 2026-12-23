@@ -1,0 +1,93 @@
+---
+// The website's privacy text in Dutch, the same as PrivacyEn.astro: change the two together, and both dates.
+import { SITE, mailHref } from "../site";
+---
+
+<h2>Deze website</h2>
+<p class="lead">
+  U kunt deze website lezen zonder ons iets te vertellen. Stuurt u een bericht, dan gebruikt KrosStack het om u te
+  antwoorden, en voor niets anders.
+</p>
+
+<section>
+  <h3>Wie is verantwoordelijk</h3>
+  <p>
+    <b>{SITE.owner}</b>, eenmanszaak onder de naam {SITE.name}, {SITE.street}, {SITE.postalCode}{" "}
+    {SITE.city}, België. Ondernemingsnummer {SITE.vat.replace(/^BE\s*/, "")}. Voor alles over uw gegevens schrijft u naar <a
+      href={mailHref}>{SITE.email}</a
+    >.
+  </p>
+</section>
+
+<section>
+  <h3>Als u een bericht stuurt</h3>
+  <dl>
+    <div>
+      <dt>Wat wij krijgen</dt>
+      <dd>
+        Uw naam, uw e-mailadres, uw bericht, de blokken die u koos onder "Stel uw oplossing samen" en, als u ze noemt, de
+        software die u nu hebt. Tot u verstuurt, blijft dat allemaal in uw browser.
+      </dd>
+    </div>
+    <div><dt>Waarom</dt><dd>Om u te antwoorden, en om een offerte te maken als u daarom vraagt.</dd></div>
+    <div>
+      <dt>Rechtsgrond</dt>
+      <dd>
+        Stappen die u ons vraagt voor er een overeenkomst is (AVG, artikel 6.1.b). Voor andere berichten: ons gerechtvaardigd
+        belang om te antwoorden aan wie ons schrijft (artikel 6.1.f).
+      </dd>
+    </div>
+    <div>
+      <dt>Wie het nog verwerkt</dt>
+      <dd>
+        OVHcloud, dat deze website host, en Google, dat onze e-mail verwerkt. Zij werken voor ons en mogen uw bericht niet
+        voor zichzelf gebruiken. Google kan e-mail ook buiten de Europese Economische Ruimte verwerken; dan gelden de
+        standaardcontractbepalingen van de Europese Commissie of een adequaatheidsbesluit. Schrijf ons voor een kopie.
+      </dd>
+    </div>
+    <div>
+      <dt>Hoe lang</dt>
+      <dd>
+        Tot uw vraag is afgehandeld. Wordt het een opdracht, dan zo lang als de wet ons verplicht de stukken van de zaak te
+        bewaren.
+      </dd>
+    </div>
+    <div><dt>Moet het?</dt><dd>Nee. Maar zonder e-mailadres kunnen wij u niet antwoorden.</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h3>Om het formulier en de server te beschermen</h3>
+  <p>
+    Het contactformulier beperkt hoeveel berichten één bezoeker kan sturen. Daarvoor bewaart de server het tijdstip van uw
+    bericht en een code die uit uw IP-adres is berekend. Na één dag gebruikt hij die niet meer, en hij wist ze zodra het
+    volgende bericht wordt verstuurd. Het hostingbedrijf houdt ook gewone serverlogs bij, met IP-adressen, om de server te
+    laten draaien en misbruik te vinden. De grond voor beide is ons gerechtvaardigd belang bij een website die werkt en niet
+    wordt misbruikt (artikel 6.1.f).
+  </p>
+</section>
+
+<section>
+  <h3>Cookies</h3>
+  <p>
+    Deze website plaatst geen cookies. Wisselt u bovenaan van taal, dan onthoudt uw browser welke taal u koos (onder de naam
+    "language"), tot u de gegevens van deze website wist. Verder bewaart hij niets, en wij krijgen het niet te zien. Deze
+    website heeft geen reclame, volgt geen bezoekers en toont niets van andere bedrijven. Daarom ziet u geen cookiemelding.
+  </p>
+</section>
+
+<section>
+  <h3>Uw rechten</h3>
+  <p>
+    U kunt vragen om uw gegevens in te zien, te verbeteren of te wissen, om het gebruik ervan te beperken, of om ze te krijgen
+    in een vorm die u elders kunt gebruiken. U kunt ook bezwaar maken tegen het gebruik. Schrijf ons, en u krijgt binnen een
+    maand antwoord. Wij nemen geen geautomatiseerde beslissingen over u.
+  </p>
+  <p>
+    Niet tevreden? U kunt een klacht indienen bij de Gegevensbeschermingsautoriteit, Drukpersstraat 35, 1000 Brussel, <a
+      href="mailto:contact@apd-gba.be">contact@apd-gba.be</a
+    >, <a href="https://www.gegevensbeschermingsautoriteit.be/">gegevensbeschermingsautoriteit.be</a>.
+  </p>
+</section>
+
+<p class="small">Laatst gewijzigd op 23 december 2026.</p>

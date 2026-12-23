@@ -1,22 +1,30 @@
 ---
-import "@fontsource-variable/instrument-sans/wdth.css";
+import instrumentSans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2?url";
 import "../styles/global.css";
-import { CHOICE_KEY, DEFAULT_LOCALE, LOCALES, SHARE_LOCALES, TEXTS, homePath, type Locale } from "../locales";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { CHOICE_KEY, DEFAULT_LOCALE, LOCALES, PAGE_IDS, SHARE_LOCALES, TEXTS, pathOf, type Locale, type Page } from "../locales";
 import { ICON, LOGO_PATH, SHARE_PICTURE, TOUCH_ICON_PATH } from "../pictures";
 import { IS_DRAFT, SITE } from "../site";
 
 interface Props {
   locale: Locale;
+  page: Page;
+  title: string;
+  description: string;
 }
 
-const { locale } = Astro.props;
-const texts = TEXTS[locale];
-const addressOf = (other: Locale) => new URL(homePath(other), SITE.url).href;
+const { locale, page, title, description } = Astro.props;
+const addressOf = (other: Locale) => new URL(pathOf(page, other), SITE.url).href;
 const canonical = addressOf(locale);
 const otherLocales = LOCALES.filter((other) => other !== locale);
 // Only the page at "/" passes a visitor on, and only to a language with a page of its own: a page somebody asked
 // for by its address stays, and so does every page for a search engine, which reads them without a device language.
-const forwardFrom = locale === DEFAULT_LOCALE ? Object.fromEntries(otherLocales.map((other) => [other, homePath(other)])) : null;
+const isFrontDoor = page === "home" && locale === DEFAULT_LOCALE;
+const forwardTo = Object.fromEntries(otherLocales.map((other) => [other, pathOf("home", other)]));
+const pagesOf = (locales: readonly Locale[]) => locales.flatMap((each) => PAGE_IDS.map((id) => pathOf(id, each)));
+const sitePages = pagesOf(LOCALES);
+const otherLanguagePages = pagesOf(otherLocales);
 const sharePicture = new URL(SHARE_PICTURE.path, SITE.url).href;
 // What search engines read about the business itself: who it is, where it is and which accounts are its own.
 const business = {
@@ -24,7 +32,7 @@ const business = {
   "@type": "ProfessionalService",
   name: SITE.name,
   url: SITE.url,
-  description: texts.description,
+  description,
   logo: new URL(LOGO_PATH, SITE.url).href,
   image: sharePicture,
   email: SITE.email,
@@ -49,33 +57,35 @@ const businessJson = JSON.stringify(business).replace(/</g, "\\u003c");
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {
-      forwardFrom && (
-        <script is:inline define:vars={{ CHOICE_KEY, DEFAULT_LOCALE, forwardFrom }}>
+      isFrontDoor && (
+        <script is:inline define:vars={{ CHOICE_KEY, DEFAULT_LOCALE, forwardTo, sitePages, otherLanguagePages }}>
           // Shows the site in the device's language: the first language the device asks for that the site is written
           // in decides, unless the visitor picked a language before. It runs before the page is drawn and replaces
           // this address, so Back does not return here.
-          // A visitor who comes here from a page of the site itself picked this language: by the header's switch,
-          // also when it opened in a new tab or the browser keeps nothing, where the switch's own note is missing.
-          const pickedHere = document.referrer.startsWith(location.origin + "/");
-          let wanted = pickedHere ? DEFAULT_LOCALE : null;
+          // A visitor who comes here from one of the site's own pages stays: that page's links lead to its own
+          // language, and its switch to the other one. Coming from the other language means the switch was used, also
+          // when it opened in a new tab or the browser keeps nothing, where the switch's own note is missing. The
+          // privacy pages of the apps are in more languages than the site, so coming from there says nothing.
+          const cameFrom = document.referrer.startsWith(location.origin + "/") ? new URL(document.referrer).pathname : null;
+          let wanted = sitePages.includes(cameFrom) ? DEFAULT_LOCALE : null;
           try {
-            if (pickedHere) localStorage.setItem(CHOICE_KEY, DEFAULT_LOCALE);
-            else wanted = localStorage.getItem(CHOICE_KEY);
+            if (otherLanguagePages.includes(cameFrom)) localStorage.setItem(CHOICE_KEY, DEFAULT_LOCALE);
+            wanted ??= localStorage.getItem(CHOICE_KEY);
           } catch {
             // A browser that keeps nothing has no choice to read or to keep; this visit goes by what is known now.
           }
           if (wanted === null) {
-            const written = [DEFAULT_LOCALE, ...Object.keys(forwardFrom)];
+            const written = [DEFAULT_LOCALE, ...Object.keys(forwardTo)];
             const asked = navigator.languages.map((language) => language.toLowerCase().split("-")[0]);
             wanted = asked.find((language) => written.includes(language)) ?? DEFAULT_LOCALE;
           }
-          if (Object.hasOwn(forwardFrom, wanted)) location.replace(forwardFrom[wanted] + location.search + location.hash);
+          if (Object.hasOwn(forwardTo, wanted)) location.replace(forwardTo[wanted] + location.search + location.hash);
         </script>
       )
     }
-    <title>{texts.title}</title>
-    <meta name="description" content={texts.description} />
-    <meta name="theme-color" content="#183b62" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffd84d" />
     {IS_DRAFT && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     {LOCALES.map((each) => <link rel="alternate" hreflang={each} href={addressOf(each)} />)}
@@ -84,24 +94,23 @@ const businessJson = JSON.stringify(business).replace(/</g, "\\u003c");
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SHARE_LOCALES[locale]} />
     {otherLocales.map((other) => <meta property="og:locale:alternate" content={SHARE_LOCALES[other]} />)}
-    <meta property="og:title" content={texts.title} />
-    <meta property="og:description" content={texts.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={sharePicture} />
     <meta property="og:image:width" content={String(SHARE_PICTURE.width)} />
     <meta property="og:image:height" content={String(SHARE_PICTURE.height)} />
-    <meta property="og:image:alt" content={texts.sharePictureAlt} />
+    <meta property="og:image:alt" content={TEXTS[locale].sharePictureAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json" set:html={businessJson} />
+    {page === "home" && <script is:inline type="application/ld+json" set:html={businessJson} />}
+    <link rel="preload" href={instrumentSans} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes={ICON.sizes} href={ICON.path} />
     <link rel="apple-touch-icon" href={TOUCH_ICON_PATH} />
-    <script is:inline>
-      // Without motion (or without JavaScript) the same content reads as a normal page.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
-    </script>
   </head>
   <body>
+    <Header locale={locale} page={page} />
     <slot />
+    <Footer locale={locale} />
   </body>
 </html>

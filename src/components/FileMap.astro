@@ -1,0 +1,51 @@
+---
+// One square per file of KrosScope's sample project, grouped as the project is. src/scripts/file-map.ts takes over from
+// the file that is picked here.
+import { FIRST_FILE, SAMPLE_MODULES } from "../krosscope-sample";
+import { TEXTS, type Locale } from "../locales";
+import { fill } from "../texts/client";
+
+interface Props {
+  locale: Locale;
+}
+
+const { projects, client } = TEXTS[Astro.props.locale];
+const first = SAMPLE_MODULES.flatMap(({ files }) => files).find(({ name }) => name === FIRST_FILE);
+if (!first) throw new Error(`The sample has no file ${FIRST_FILE}`);
+const reached = first.affects;
+const look = (name: string) => ({
+  class: name === FIRST_FILE ? "changed" : name in reached ? "hit" : undefined,
+  style: name in reached ? `--step: ${reached[name]}` : undefined,
+});
+---
+
+<div class="show">
+  <div class="map" id="map" role="group" aria-label={projects.map.label}>
+    {
+      SAMPLE_MODULES.map((module) => (
+        <div>
+          {module.files.map(({ name, affects }) =>
+            Object.keys(affects).length ? (
+              <button
+                type="button"
+                {...look(name)}
+                data-file={name}
+                data-affects={JSON.stringify(affects)}
+                tabindex={name === FIRST_FILE ? 0 : -1}
+                title={name}
+                aria-label={`${name}, ${module.name}`}
+                aria-pressed={name === FIRST_FILE ? "true" : "false"}
+              />
+            ) : (
+              <i {...look(name)} data-file={name} title={name} />
+            ),
+          )}
+        </div>
+      ))
+    }
+  </div>
+  <p class="reach">
+    <b id="map-reach" role="status">{fill(client.map.more, { file: FIRST_FILE, count: Object.keys(reached).length })}</b>{" "}
+    {projects.map.hint}
+  </p>
+</div>

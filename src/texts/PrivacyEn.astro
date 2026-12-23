@@ -1,0 +1,95 @@
+---
+// The website's privacy text in English. PrivacyNl.astro says the same in Dutch: change the two together, and both dates.
+// It describes what the site really does: src/pages/contact.php.ts (what is sent and kept), src/components/Header.astro
+// and src/layouts/Base.astro (the language that the browser remembers).
+import { SITE, mailHref } from "../site";
+---
+
+<h2>This website</h2>
+<p class="lead">
+  You can read this website without telling us anything. When you send a message, KrosStack uses it to answer you, and for
+  nothing else.
+</p>
+
+<section>
+  <h3>Who is responsible</h3>
+  <p>
+    <b>{SITE.owner}</b>, sole trader under the name {SITE.name}, {SITE.street}, {SITE.postalCode}{" "}
+    {SITE.city}, Belgium. Enterprise number {SITE.vat.replace(/^BE\s*/, "")}. For anything about your data, write to <a
+      href={mailHref}>{SITE.email}</a
+    >.
+  </p>
+</section>
+
+<section>
+  <h3>When you send a message</h3>
+  <dl>
+    <div>
+      <dt>What we receive</dt>
+      <dd>
+        Your name, your e-mail address, your message, the blocks you picked under "Build your solution" and, if you name it,
+        the software you have now. Until you send it, all of that stays in your browser.
+      </dd>
+    </div>
+    <div><dt>Why</dt><dd>To answer you, and to prepare an offer when you ask for one.</dd></div>
+    <div>
+      <dt>Legal ground</dt>
+      <dd>
+        Steps you ask us to take before a contract (GDPR, article 6.1.b). For other messages, our legitimate interest in
+        answering who writes to us (article 6.1.f).
+      </dd>
+    </div>
+    <div>
+      <dt>Who else handles it</dt>
+      <dd>
+        OVHcloud, which hosts this website, and Google, which handles our e-mail. They work for us and may not use your
+        message for themselves. Google can also process e-mail outside the European Economic Area; the European Commission's
+        standard contractual clauses or an adequacy decision then apply. Write to us for a copy.
+      </dd>
+    </div>
+    <div>
+      <dt>How long</dt>
+      <dd>
+        Until your question is dealt with. If it becomes an order, as long as the law makes us keep business records.
+      </dd>
+    </div>
+    <div><dt>Must you?</dt><dd>No. But without an e-mail address we cannot answer you.</dd></div>
+  </dl>
+</section>
+
+<section>
+  <h3>To keep the form and the server safe</h3>
+  <p>
+    The contact form limits how many messages one visitor can send. For that, the server keeps the time of your message and a
+    code calculated from your IP address. It stops using them after one day and removes them when the next message is sent.
+    The hosting company also keeps ordinary server logs, with IP addresses, to run the server and find misuse. The ground for
+    both is our legitimate interest in a website that works and is not abused (article 6.1.f).
+  </p>
+</section>
+
+<section>
+  <h3>Cookies</h3>
+  <p>
+    This website sets no cookies. If you change the language at the top of the page, your browser remembers which one you
+    picked (under the name "language"), until you clear the data of this website. It keeps nothing else, and we do not
+    receive it. This website has no advertising, no visitor tracking and no content from other companies. That is why you see
+    no cookie banner.
+  </p>
+</section>
+
+<section>
+  <h3>Your rights</h3>
+  <p>
+    You can ask to see, correct or delete your data, to limit its use, or to receive it in a form you can take elsewhere. You
+    can also object to its use. Write to us, and you get an answer within one month. We make no automated decisions about
+    you.
+  </p>
+  <p>
+    Not satisfied? You can file a complaint with the Belgian Data Protection Authority (Gegevensbeschermingsautoriteit),
+    Drukpersstraat 35, 1000 Brussels, <a href="mailto:contact@apd-gba.be">contact@apd-gba.be</a>, <a
+      href="https://www.dataprotectionauthority.be/">dataprotectionauthority.be</a
+    >.
+  </p>
+</section>
+
+<p class="small">Last changed on 23 December 2026.</p>

@@ -1,0 +1,100 @@
+---
+// "Build your solution": the blocks on the left shape the contact form on the right (src/scripts/solution.ts).
+import "../styles/solution.css";
+import { LIMITS } from "../form-limits";
+import { TEXTS, pathOf, type Locale } from "../locales";
+import { SITE, mailHref } from "../site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { solution, form, privacy, client } = TEXTS[locale];
+const { place, offline, have } = solution;
+const QUESTIONS = [
+  { name: "place", question: place.question, options: { desk: place.desk, move: place.move, both: place.both } },
+  { name: "offline", question: offline.question, options: { yes: offline.yes, no: offline.no } },
+  { name: "have", question: have.question, options: { nothing: have.nothing, sheets: have.sheets, software: have.software } },
+];
+---
+
+<section class="solution" id="solution" aria-labelledby="solution-title">
+  <form class="questions" id="questions">
+    <h2 id="solution-title">{solution.heading}</h2>
+    {
+      QUESTIONS.map(({ name, question, options }) => (
+        <fieldset class="choice">
+          <legend>{question}</legend>
+          {Object.entries(options).map(([value, label]) => (
+            <label>
+              <input type="radio" name={name} id={`${name}-${value}`} value={value} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))
+    }
+  </form>
+
+  <div class="form-box" id="contact">
+    <form class="form" id="message-form" data-shape="all" action="/contact.php" method="post">
+      <div class="device" data-screen="phone">
+        <i class="edge" aria-hidden="true"></i>
+        <div class="face">
+          <i class="bar" aria-hidden="true"><b></b></i>
+          <div class="inside">
+            <div class="part" id="part-ask" data-part="ask">
+              <div class="plan"><h3 id="plan-name">{solution.first.name}</h3><p id="plan-line">{solution.first.line}</p></div>
+              <div class="field old" id="part-old" hidden>
+                <label for="old">{solution.old}</label><input id="old" name="old" maxlength={LIMITS.old} disabled />
+              </div>
+              <div class="field grow">
+                <label for="message" id="ask">{client.ask.nothing}</label>
+                <textarea id="message" name="message" rows="4" required maxlength={LIMITS.message}></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="device" data-screen="browser">
+        <i class="edge" aria-hidden="true"></i>
+        <div class="face">
+          <i class="bar" aria-hidden="true"><b></b><b></b><b></b></i>
+          <div class="inside">
+            <div class="part" id="part-who" data-part="who">
+              <div class="field">
+                <label for="name">{form.name}</label>
+                <input id="name" name="name" autocomplete="name" required maxlength={LIMITS.name} />
+              </div>
+              <div class="field">
+                <label for="email">{form.email}</label>
+                <!-- A browser takes "name@provider" for an address. The server does not. -->
+                <input id="email" name="email" type="email" pattern=".+@.+[.].+" autocomplete="email" required maxlength={LIMITS.email} />
+              </div>
+              <p class="small">{form.privacy} <a href={pathOf("privacy", locale)}>{privacy.title}</a></p>
+              <p class="small" id="message-status" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="device" data-screen="monitor">
+        <i class="edge" aria-hidden="true"></i>
+        <div class="face">
+          <div class="inside">
+            <div class="part" id="part-send" data-part="send"><button type="submit">{form.send}</button></div>
+          </div>
+        </div>
+      </div>
+      <input type="hidden" name="plan" id="plan" />
+      <input type="hidden" name="elapsed" />
+      <!-- Without JavaScript contact.php answers with a page of its own, in the language of this one. -->
+      <input type="hidden" name="lang" value={locale} />
+      <!-- Left empty by people; bots that fill it are ignored by contact.php. -->
+      <div class="unseen" aria-hidden="true">
+        <label>{form.trap} <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+    </form>
+    <template id="mail-link">&#32;<a href={mailHref}>{SITE.email}</a></template>
+  </div>
+</section>
