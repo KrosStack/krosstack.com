@@ -208,7 +208,10 @@ test("the page adds to a reason only what is true for the hand", () => {
   const keepHigh = "Hou je hoge kaarten voor een andere slag.";
   assert.equal(lineFor("leave_to_partner", "Kc 7c", "7c", "d", wiezen), keepHigh);
   assert.equal(lineFor("leave_to_partner", "Tc 7c", "7c", "d", wiezen), "", "a ten is not high in wiezen");
+  assert.equal(lineFor("leave_to_partner", "Jc 7c", "7c", "d", wiezen), keepHigh, "a jack is high in wiezen");
   assert.equal(lineFor("leave_to_partner", "Tc 7c", "7c", "d"), keepHigh, "a ten is the highest in manillen");
+  assert.equal(lineFor("leave_to_partner", "Kc 7c", "7c", "d"), keepHigh, "a king is high in manillen");
+  assert.equal(lineFor("leave_to_partner", "Qc Jc 7c", "7c", "d"), "", "a queen is not high in manillen");
   assert.equal(lineFor("leave_to_partner", "Jc Qc", "Qc", "d", wiezen), "", "what stays is lower");
   for (const reason of ["lead_low", "give_little"]) {
     assert.equal(lineFor(reason, "9c 7h", "7h", "d"), "Je beste kaarten hou je voor later.");
@@ -219,6 +222,7 @@ test("the page adds to a reason only what is true for the hand", () => {
   assert.equal(lineFor("lead_high", "Kc 7h", "Kc", "d", wiezen), "", "nothing left of that suit");
   assert.equal(lineFor("lead_trump", "Qd Ah", "Qd", "d", wiezen), "Daarna kunnen ze je hoge kaarten niet meer aftroeven.");
   assert.equal(lineFor("lead_trump", "Qd Ad 7h", "Qd", "d", wiezen), "", "nothing high left to protect");
+  assert.equal(lineFor("lead_trump", "Qd Qh", "Qd", "d"), "", "nothing high left in manillen");
   assert.equal(lineFor("shed_high", "Kc 7c", "Kc", undefined, wiezen), "Later zit die misschien in de weg.");
   assert.equal(lineFor("shed_high", "Kc", "Kc", undefined, wiezen), "", "there is no later");
 });

@@ -202,12 +202,13 @@ export const SEATS: Seat[] = [0, 1, 2, 3];
 /** What stands on the corner of a card, and what a card is called, for the four above the ten. */
 const COURTS = ["jack", "queen", "king", "ace"] as const;
 const TEN = 8;
+const QUEEN = 10;
 
 type Game = Pick<Hand, "contract" | "trump">;
 /** In manillen the ten goes over the ace. */
 const strength = (card: Card, { contract }: Game) => (!contract && rankOf(card) === TEN ? TEN + 5 : rankOf(card));
-/** A jack or higher, and in manillen the ten. */
-const isHigh = (card: Card, game: Game) => strength(card, game) > TEN;
+/** A jack or higher in wiezen, as the app has it. In manillen the king, the ace and the ten. */
+const isHigh = (card: Card, game: Game) => strength(card, game) > (game.contract ? TEN : QUEEN);
 
 /** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
 const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
