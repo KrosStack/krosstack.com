@@ -11,8 +11,14 @@
 # A folder without a page of its own answers "forbidden" instead of listing its files.
 Options -Indexes
 
-# The apps' folders hold their privacy policy and have no page of their own yet, so the bare address of an app opens
-# its card on the homepage. Remove an app from the list when it gets a page.
+# The folders of these apps hold their privacy policy and have no page of their own yet, so the bare address of an app
+# opens its card on the homepage. Remove an app from the list when it gets a page.
 <IfModule mod_rewrite.c>
-  RewriteRule ^(kroscourt|kroskaart|kroswoord)/?$ https://krosstack.com/#$1 [R=302,NE,L]
+  RewriteRule ^(kroscourt|kroskaart)/?$ https://krosstack.com/#$1 [R=302,NE,L]
+</IfModule>
+
+# KrosWoord keeps sending links after the last puzzle in src/kroswoord/days.json. A day without a page opens /kroswoord/.
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^kroswoord/\d{4}-\d\d-\d\d(/.*)?$ https://krosstack.com/kroswoord/ [R=302,L]
 </IfModule>
