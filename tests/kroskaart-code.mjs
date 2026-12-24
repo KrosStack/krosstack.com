@@ -24,7 +24,7 @@ export function codeOf({ trump, table = "", hand, allowed = hand, tip, reason, p
   putCards(hand);
   for (const each of held) put(cards(allowed).includes(each) ? 1 : 0, 1);
   put(held.indexOf(card(tip)), 4);
-  put(REASONS.indexOf(reason), 4);
+  put(REASONS.indexOf(reason), 5);
   if (contract) {
     put(CONTRACTS.indexOf(contract.type), 3);
     for (const seat of [0, 1, 2, 3]) put(contract.declarers.includes(seat) ? 1 : 0, 1);

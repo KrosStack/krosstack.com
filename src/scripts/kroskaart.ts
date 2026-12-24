@@ -142,7 +142,7 @@ function play(button: HTMLElement, card: Card, hand: Hand): void {
   one(table, "[data-app]").hidden = false;
   const answer = one(table, "[data-answer]");
   one(answer, "[data-tip]").textContent = card === hand.tip ? texts.sameTip : texts.otherTip(cardName(hand.tip));
-  [one(answer, "[data-why]").textContent, one(answer, "[data-more]").textContent] = why(hand.reason);
+  [one(answer, "[data-why]").textContent, one(answer, "[data-more]").textContent] = why(hand);
   const message = texts.answer(cardName(card));
   one(answer, "[data-message]").textContent = message;
   prepareShare(one(answer, "[data-share]"), one(answer, "[data-by-hand]"), message, texts.copied);

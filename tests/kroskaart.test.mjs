@@ -90,7 +90,7 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
     "trump in a miserie": changed("a miserie of the sender", { trump: "h" }),
     "no tricks to take without a miserie": changed(wiezen, { contract: { ...contract, target: 0 } }),
     "tricks to take in a miserie": changed("a miserie of the sender", { contract: { ...EXAMPLES["a miserie of the sender"].contract, target: 8 } }),
-    "an open hand that is too short": changed("an open miserie of Jef", { open: { 1: "As Qs 8s Ah Jh 4h Qc 8c 5c Qd Jd" } }),
+    "an open hand that is too short": changed("an open miserie of Jef", { open: { 1: "Ks 7s Jh 6h 4h Ac Tc 9c Ad Kd Td" } }),
   };
   assert.deepEqual(Object.entries(impossible).filter(([, hand]) => hand !== null).map(([name]) => name), []);
 });
@@ -115,14 +115,14 @@ test("a number that stands for nothing gives no hand", () => {
   // Where the numbers stand: behind the game, trump, the count and the cards on the table come 52 bits for the hand, one
   // for each of its cards, and the tip.
   const reason = 6 + 2 * 6 + 52 + 6 + 4;
-  const target = 6 + 3 * 6 + 52 + 11 + 4 + 4 + 3 + 4;
+  const target = 6 + 3 * 6 + 52 + 11 + 4 + 5 + 3 + 4;
   assert.deepEqual(overwritten(manillen, 1, 3, 3), read(manillen), "trump");
   assert.deepEqual(overwritten(manillen, 6, 6, card("Th")), read(manillen), "a card on the table");
-  assert.deepEqual(overwritten(manillen, reason, 4, REASONS.indexOf("feed_partner")), read(manillen), "the reason");
+  assert.deepEqual(overwritten(manillen, reason, 5, REASONS.indexOf("risk_points")), read(manillen), "the reason");
   assert.deepEqual(overwritten(wiezen, target, 4, 8), read(wiezen), "the tricks they need");
   for (const trump of [5, 6, 7]) assert.equal(overwritten(manillen, 1, 3, trump), null, `trump ${trump}`);
   for (const other of [52, 63]) assert.equal(overwritten(manillen, 6, 6, other), null, `card ${other}`);
-  for (let other = REASONS.length; other < 16; other++) assert.equal(overwritten(manillen, reason, 4, other), null, `reason ${other}`);
+  for (let other = REASONS.length; other < 32; other++) assert.equal(overwritten(manillen, reason, 5, other), null, `reason ${other}`);
   for (const tricks of [14, 15]) assert.equal(overwritten(wiezen, target, 4, tricks), null, `${tricks} tricks`);
 });
 
@@ -166,23 +166,25 @@ test("the page says why some cards are not allowed, in the words of the app", ()
     "wiezen, thirteen cards and you lead alone": "",
     "wiezen, with a partner": "Volg klaveren.",
     "a miserie of the sender": "Volg harten.",
-    "an open miserie of Jef": "Volg schoppen.",
+    "an open miserie of Jef": "Volg klaveren.",
     "an open miserie of all four": "",
     "a troel": "Volg klaveren.",
     "a troel, you have to lead one card": "Kom uit met klaverenaas.",
   });
   const lead = read("a troel, you have to lead one card");
   assert.equal(wordsIn("en").demand(lead), "Lead with the ace of clubs.");
-  assert.equal(wordsIn("fr").demand(lead), "Entamez avec l’as de trèfle.");
+  assert.equal(wordsIn("fr").demand(lead), "Entamez\u00a0: l’as de trèfle.");
 });
 
 test("every contract and every reason has its sentence, with every gap filled in", () => {
+  // With the 8 of hearts as the tip, a lower heart, higher cards and high cards of other suits stay in this hand.
+  const hand = { ...read("manillen, you lead"), tip: card("8h") };
   for (const language of Object.keys(PAGES)) {
     const { whoPlays, why, openHand } = wordsIn(language);
     for (const reason of REASONS) {
-      const [short, more] = why(reason);
+      const [short, more] = why({ ...hand, reason });
       assert.match(short, /^[^%]+\.$/, `${language} ${reason}`);
-      assert.equal(typeof more, "string", `${language} ${reason}`);
+      assert.match(more, ["spare", "cannot_duck"].includes(reason) ? /^$/ : /^[^%]+\.$/, `${language} ${reason}`);
     }
     assert.match(openHand(1), /Jef/);
     let sentences = 0;
@@ -198,6 +200,27 @@ test("every contract and every reason has its sentence, with every gap filled in
     }
     assert.equal(sentences, 20, language);
   }
+});
+
+test("the page adds to a reason only what is true for the hand", () => {
+  const lineFor = (reason, hand, tip, trump, contract) => wordsIn("nl").why({ reason, cards: cards(hand), tip: card(tip), trump: trump === undefined ? null : "shcd".indexOf(trump), contract })[1];
+  const wiezen = { type: "alone", declarers: [0], target: 5, tricks: [0, 0, 0, 0] };
+  const keepHigh = "Hou je hoge kaarten voor een andere slag.";
+  assert.equal(lineFor("leave_to_partner", "Kc 7c", "7c", "d", wiezen), keepHigh);
+  assert.equal(lineFor("leave_to_partner", "Tc 7c", "7c", "d", wiezen), "", "a ten is not high in wiezen");
+  assert.equal(lineFor("leave_to_partner", "Tc 7c", "7c", "d"), keepHigh, "a ten is the highest in manillen");
+  assert.equal(lineFor("leave_to_partner", "Jc Qc", "Qc", "d", wiezen), "", "what stays is lower");
+  for (const reason of ["lead_low", "give_little"]) {
+    assert.equal(lineFor(reason, "9c 7h", "7h", "d"), "Je beste kaarten hou je voor later.");
+    assert.equal(lineFor(reason, "9c 7h", "9c", "d"), "");
+    assert.equal(lineFor(reason, "9c", "9c", "d"), "", "the last card");
+  }
+  assert.equal(lineFor("lead_high", "Kc 7c", "Kc", "d", wiezen), "Wat je dan nog hebt, is meer waard.");
+  assert.equal(lineFor("lead_high", "Kc 7h", "Kc", "d", wiezen), "", "nothing left of that suit");
+  assert.equal(lineFor("lead_trump", "Qd Ah", "Qd", "d", wiezen), "Daarna kunnen ze je hoge kaarten niet meer aftroeven.");
+  assert.equal(lineFor("lead_trump", "Qd Ad 7h", "Qd", "d", wiezen), "", "nothing high left to protect");
+  assert.equal(lineFor("shed_high", "Kc 7c", "Kc", undefined, wiezen), "Later zit die misschien in de weg.");
+  assert.equal(lineFor("shed_high", "Kc", "Kc", undefined, wiezen), "", "there is no later");
 });
 
 test("a card has its name as people say it", () => {

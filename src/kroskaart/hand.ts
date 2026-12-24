@@ -11,7 +11,8 @@ export const rankOf = (card: Card) => card % 13;
 /** The numbers of these are in the links that people have sent, so they never change. New ones go at the end. */
 export const REASONS = [
   "lead_master", "lead_trump", "lead_low", "lead_high", "win_trick", "go_over", "feed_partner", "leave_to_partner",
-  "give_little", "duck", "cannot_duck", "let_them_take", "shed_high",
+  "give_little", "duck", "cannot_duck", "let_them_take", "shed_high", "risk_points", "cheapest", "spare", "no_choice",
+  "save_high", "lead_safe",
 ] as const;
 export const CONTRACTS = ["together", "alone", "abondance", "miserie", "open_miserie", "solo", "solo_slim", "troel"] as const;
 export type Reason = (typeof REASONS)[number];
@@ -91,7 +92,7 @@ export function handIn(hash: string): Hand | null {
   const cards = cardsIn();
   const allowed = cards.filter(() => number(1) === 1);
   const tip = cards[number(4)];
-  const reason = REASONS[number(4)];
+  const reason = REASONS[number(5)];
   const hand: Hand = {
     trump: trump === SUITS.length ? null : trump,
     // The sender is next, so whoever played last sits right before them.

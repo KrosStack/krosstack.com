@@ -31,7 +31,7 @@ interface PageTexts {
   partOfTrick: string;
   sameTip: string;
   otherTip: (card: string) => string;
-  /** What follows from the app's own reason, for somebody who does not see it at once. */
+  /** What follows from the app's own reason, for somebody who does not see it at once. `STAYS` tells when it is true. */
   more: Record<Reason, string>;
   answer: (card: string) => string;
   send: string;
@@ -77,6 +77,12 @@ export const TEXTS: Record<Language, PageTexts> = {
       cannot_duck: "",
       let_them_take: "Eén slag, en hun miserie is verloren.",
       shed_high: "Later zit die misschien in de weg.",
+      risk_points: "Wint je maat de slag, dan tellen die voor jullie samen.",
+      cheapest: "De andere kaarten die mogen, zijn minstens evenveel punten waard.",
+      spare: "",
+      no_choice: "Dit is de enige kaart die mag.",
+      save_high: "Daar win je later misschien een slag mee.",
+      lead_safe: "Dan neemt iemand anders waarschijnlijk de slag.",
     },
     answer: (card) => `Ik zou ${card} spelen.`,
     send: "Stuur je antwoord terug",
@@ -120,6 +126,12 @@ export const TEXTS: Record<Language, PageTexts> = {
       cannot_duck: "",
       let_them_take: "One trick, and their misère is lost.",
       shed_high: "It may be in your way later.",
+      risk_points: "If your partner wins the trick, they count for both of you.",
+      cheapest: "The other cards you may play are worth at least as many points.",
+      spare: "",
+      no_choice: "It is the only card you may play.",
+      save_high: "They may win you a trick later.",
+      lead_safe: "Someone else will then probably take the trick.",
     },
     answer: (card) => `I would play ${card}.`,
     send: "Send your answer back",
@@ -163,6 +175,12 @@ export const TEXTS: Record<Language, PageTexts> = {
       cannot_duck: "",
       let_them_take: "Un seul pli, et leur misère est perdue.",
       shed_high: "Plus tard, elle pourrait vous gêner.",
+      risk_points: "Si votre partenaire gagne le pli, ils comptent pour vous deux.",
+      cheapest: "Les autres cartes permises valent au moins autant de points.",
+      spare: "",
+      no_choice: "C’est la seule carte permise.",
+      save_high: "Elles vous feront peut-être gagner un pli plus tard.",
+      lead_safe: "Quelqu’un d’autre prendra alors sans doute le pli.",
     },
     answer: (card) => `Je jouerais ${card}.`,
     send: "Renvoyer votre réponse",
@@ -184,6 +202,22 @@ export const SEATS: Seat[] = [0, 1, 2, 3];
 /** What stands on the corner of a card, and what a card is called, for the four above the ten. */
 const COURTS = ["jack", "queen", "king", "ace"] as const;
 const TEN = 8;
+
+type Game = Pick<Hand, "contract" | "trump">;
+/** In manillen the ten goes over the ace. */
+const strength = (card: Card, { contract }: Game) => (!contract && rankOf(card) === TEN ? TEN + 5 : rankOf(card));
+/** A jack or higher, and in manillen the ten. */
+const isHigh = (card: Card, game: Game) => strength(card, game) > TEN;
+
+/** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
+const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
+  lead_trump: (card, hand) => suitOf(card) !== hand.trump && isHigh(card, hand),
+  lead_low: (card, hand) => strength(card, hand) > strength(hand.tip, hand),
+  lead_high: (card, hand) => suitOf(card) === suitOf(hand.tip),
+  leave_to_partner: (card, hand) => isHigh(card, hand) && strength(card, hand) > strength(hand.tip, hand),
+  give_little: (card, hand) => strength(card, hand) > strength(hand.tip, hand),
+  shed_high: () => true,
+};
 
 /** Everything about a hand that takes the app's words in one language. */
 export function wordsIn(language: Language) {
@@ -254,7 +288,12 @@ export function wordsIn(language: Language) {
     return `${allowed.length < held(trump) ? words.ask_trump_higher : words.ask_trump}.`;
   }
 
-  const why = (reason: Reason) => [words[`why_${reason}`], texts.more[reason]] as const;
+  /** The app's reason for the tip, and what the page adds to it when that is true for this hand. */
+  function why(hand: Hand): readonly [string, string] {
+    const stays = STAYS[hand.reason];
+    const isTrue = !stays || hand.cards.some((card) => card !== hand.tip && stays(card, hand));
+    return [words[`why_${hand.reason}`], isTrue ? texts.more[hand.reason] : ""];
+  }
 
   return { words, texts, nameOf, indexOf, cardName, whoPlays, situation, trumpIs, demand, why, openHand: (seat: Seat) => fill(words.open_hand, nameOf(seat)) };
 }
@@ -268,8 +307,7 @@ export function isOurs(seat: Seat, contract?: Contract): boolean {
 }
 
 /** The cards from left to right as the app holds them: trump first in wiezen, and the ten on top in manillen. */
-export function inHandOrder(cards: readonly Card[], { contract, trump }: Pick<Hand, "contract" | "trump">): Card[] {
-  const place = (card: Card) => (contract && suitOf(card) === trump ? -1 : suitOf(card));
-  const strength = (card: Card) => (!contract && rankOf(card) === TEN ? 13 : rankOf(card));
-  return [...cards].sort((a, b) => place(a) - place(b) || strength(b) - strength(a));
+export function inHandOrder(cards: readonly Card[], game: Game): Card[] {
+  const place = (card: Card) => (game.contract && suitOf(card) === game.trump ? -1 : suitOf(card));
+  return [...cards].sort((a, b) => place(a) - place(b) || strength(b, game) - strength(a, game));
 }
