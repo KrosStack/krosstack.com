@@ -1,24 +1,35 @@
 ---
 // Who is behind a page that an app's shared link opens. Belgian law asks for the same details as on the rest of the
 // site (see Footer.astro), but here they stand in one quiet line, because the page belongs to the app.
-import { APP_NAMES, policyLink, type AppId } from "../apps";
-import { pathOf } from "../locales";
+import { pathOf, type Locale } from "../locales";
 import { SITE, mailHref } from "../site";
 
+const TEXTS = {
+  nl: { madeBy: "is gemaakt door", soleTrader: "eenmanszaak van", country: "België", nothingKept: "Hier staan geen cookies en geen reclame.", privacy: "Privacy van deze website", policy: "privacy van de app" },
+  en: { madeBy: "is made by", soleTrader: "sole trader", country: "Belgium", nothingKept: "There are no cookies and no ads here.", privacy: "Privacy of this website", policy: "privacy of the app" },
+  fr: { madeBy: "est créé par", soleTrader: "entreprise individuelle de", country: "Belgique", nothingKept: "Ici, ni cookies ni publicité.", privacy: "Vie privée sur ce site", policy: "vie privée dans l’application" },
+};
+
 interface Props {
-  app: AppId;
+  /** The app's name. */
+  name: string;
+  /** The address of the app's own privacy policy. */
+  policy: string;
+  language?: keyof typeof TEXTS;
 }
 
-const { app } = Astro.props;
+const { name, policy, language = "nl" } = Astro.props;
+const texts = TEXTS[language];
+/** The website itself has no French. */
+const site: Locale = language === "fr" ? "en" : language;
 ---
 
 <footer>
   <p>
-    {APP_NAMES[app]} is gemaakt door <a href={pathOf("home", "nl")}>{SITE.name}</a>, eenmanszaak van {SITE.owner},{" "}
-    {SITE.street}, {SITE.postalCode} {SITE.city}, België. <a href={mailHref}>{SITE.email}</a>, {SITE.vat}.
+    {name} {texts.madeBy} <a href={pathOf("home", site)}>{SITE.name}</a>, {texts.soleTrader} {SITE.owner},{" "}
+    {SITE.street}, {SITE.postalCode} {SITE.city}, {texts.country}. <a href={mailHref}>{SITE.email}</a>, {SITE.vat}.
   </p>
   <p>
-    Hier staan geen cookies en geen reclame. <a href={pathOf("privacy", "nl")}>Privacy van deze website</a>,{" "}
-    <a href={policyLink(app, "nl")}>privacy van de app</a>.
+    {texts.nothingKept} <a href={pathOf("privacy", site)}>{texts.privacy}</a>, <a href={policy}>{texts.policy}</a>.
   </p>
 </footer>

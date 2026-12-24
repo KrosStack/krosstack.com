@@ -23,13 +23,15 @@ const PACKAGES = {
 };
 const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "/nl/privacy/" } };
 const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
+/** The apps with a page of their own. */
+const APP_PAGES = ["/kroskaart/", "/kroskaart/en/", "/kroskaart/fr/", "/kroswoord/"];
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
 const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
 const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8")).map(({ date }) => `/kroswoord/${date}/`);
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, "/kroswoord/", ...PUZZLES];
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, ...APP_PAGES, ...PUZZLES];
   assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
 });
 
@@ -102,7 +104,7 @@ test("every page says who is behind the site", () => {
 
 test("search engines get every public page, and not the pages behind a shared link", () => {
   const listed = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, "/kroswoord/"].map((address) => SITE.url + address);
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...APP_PAGES].map((address) => SITE.url + address);
   assert.deepEqual(listed.sort(), expected.sort());
   for (const address of [...FOR_TESTERS, ...PUZZLES]) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
 });

@@ -3,8 +3,10 @@
 import { emptyWindows, hasBegun, place, replyText, takeBack, timeText, wordHash, wordIn, type Windows } from "../kroswoord/game";
 import type { Step } from "../kroswoord/days";
 import { groundAt, viewAt } from "../kroswoord/house";
+import { showForDevice } from "./device";
 import { one } from "./dom";
 import { Glide, calm } from "./motion";
+import { prepareShare } from "./share";
 
 interface Puzzle {
   date: string;
@@ -19,7 +21,6 @@ interface Puzzle {
 const FLIGHT_MS = 240;
 const BETWEEN_LETTERS_MS = 35;
 const BETWEEN_LIGHTS_MS = 220;
-const COPIED_FOR_MS = 2500;
 /** A glide counts in pixels; the drawing counts in windows. */
 const PIXELS = 100;
 
@@ -46,10 +47,7 @@ const shuffle = one<HTMLButtonElement>(main, "[data-tool=shuffle]");
 const play = one(main, ".play");
 const end = one(main, ".end");
 
-// The app is only for Android. An iPad says it is a Mac, but a Mac has no touch screen.
-const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-one(end, "[data-android]").hidden = isApple;
-one(end, "[data-apple]").hidden = !isApple;
+showForDevice(end);
 
 let solved = 0;
 /** For each word, whether its first letter was given. */
@@ -333,43 +331,5 @@ async function finish(): Promise<void> {
   end.hidden = false;
   const share = one<HTMLButtonElement>(end, "[data-share]");
   share.focus({ preventScroll: true });
-  prepareShare(share, replyText({ ...puzzle, day: puzzle.short, helped, seconds }));
-}
-
-type Outcome = "sent" | "copied" | "refused";
-
-/** Offers the text to the visitor's apps, or copies it. Some browsers inside an app allow neither. */
-async function send(text: string): Promise<Outcome> {
-  try {
-    if (navigator.share) {
-      await navigator.share({ text });
-      return "sent";
-    }
-  } catch (problem) {
-    if (problem instanceof DOMException && problem.name === "AbortError") return "sent"; // Closed by the visitor.
-    console.warn("Sharing did not work, so the text is copied", problem);
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    return "copied";
-  } catch (problem) {
-    console.warn("Copying did not work, so the text is shown", problem);
-    return "refused";
-  }
-}
-
-function prepareShare(share: HTMLButtonElement, text: string): void {
-  const label = one(share, "[data-share-label]");
-  const wording = label.textContent;
-  const byHand = one(end, "[data-by-hand]");
-  share.addEventListener("click", async () => {
-    const outcome = await send(text);
-    if (outcome === "copied") {
-      label.textContent = "Gekopieerd, plak het in je chat";
-      setTimeout(() => (label.textContent = wording), COPIED_FOR_MS);
-    } else if (outcome === "refused") {
-      one(byHand, "pre").textContent = text;
-      byHand.hidden = false;
-    }
-  });
+  prepareShare(share, one(end, "[data-by-hand]"), replyText({ ...puzzle, day: puzzle.short, helped, seconds }));
 }

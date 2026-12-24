@@ -1,0 +1,109 @@
+---
+// /kroskaart/ is behind the link that KrosKaart sends with "Wat speel jij?". The hand stands behind the # of that link, so
+// only the script can lay it on the table. Without a hand the page is the poster of the app.
+import "../styles/kroskaart.css";
+import jostBlack from "@fontsource/jost/files/jost-latin-900-normal.woff2?url";
+import AppPageFooter from "./AppPageFooter.astro";
+import AppPageHead from "./AppPageHead.astro";
+import { STORE_PAGES, policyPath } from "../apps";
+import king from "../kroskaart/figure_king.webp?url";
+import queen from "../kroskaart/figure_queen.webp?url";
+import { LANGUAGES, homeOf, wordsIn, type Language } from "../kroskaart/texts";
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const { words, texts } = wordsIn(language);
+/** The poster of this page, 1200 by 630. See the README for how it was made. */
+const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 630, alt: texts.picture } as const;
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <AppPageHead
+      name="KrosKaart"
+      path={homeOf(language)}
+      title={texts.title}
+      description={texts.description}
+      chat={{ title: `${words.share_question} KrosKaart`, description: texts.chatDescription }}
+      locale={texts.locale}
+      picture={preview}
+      isListed
+    />
+    {LANGUAGES.map((other) => <link rel="alternate" hreflang={other} href={new URL(homeOf(other), Astro.site).href} />)}
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2ac1c" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15120f" />
+    <link rel="preload" href={jostBlack} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Whoever follows a link with a hand should not see the poster first.
+      if (location.hash.length > 1) document.documentElement.classList.add("asked");
+    </script>
+  </head>
+  <body>
+    <main class="hand" data-hand hidden>
+      <header>
+        <h1>{words.share_question}</h1>
+        <p data-who></p>
+        <p data-situation></p>
+      </header>
+      <div class="table" role="group" aria-label={texts.partOfTrick}>
+        <p class="trump" data-trump role="img">{words.trump_word}</p>
+        {[2, 1, 3, 0].map((seat) => <div class="seat" data-seat={seat}><b></b><div class="spot"></div></div>)}
+      </div>
+      <div class="open" data-open></div>
+      <div class="cards" data-cards></div>
+      <div class="band">
+        <div class="ask" data-ask>
+          <p class="say" data-say role="status">{texts.tap}</p>
+          <p data-demand></p>
+        </div>
+        <div data-answer hidden>
+          <h2 data-tip tabindex="-1"></h2>
+          <p data-why></p>
+          <p data-more></p>
+          <button type="button" data-share><span data-share-label>{texts.send}</span> <small><span>“<span data-message></span>”</span> <span>{texts.sendTo}</span></small></button>
+          <div class="by-hand" data-by-hand hidden>
+            {texts.byHand}
+            <pre></pre>
+          </div>
+        </div>
+        <p class="app" data-app hidden>
+          <span><b>KrosKaart</b> {words.share_play}</span>
+          <a data-android href={STORE_PAGES.kroskaart}>{texts.play}</a>
+          <span data-apple hidden>{texts.onlyAndroid}</span>
+        </p>
+      </div>
+    </main>
+    <main data-poster>
+      <div class="poster">
+        <section class="manillen">
+          <img src={queen} alt="" width="960" height="990" />
+          <h2>{words.manillen}</h2>
+          <p>{words.manillen_pitch}</p>
+        </section>
+        <section class="wiezen">
+          <img src={king} alt="" width="960" height="990" />
+          <h2>{words.wiezen}</h2>
+          <p>{words.wiezen_pitch}</p>
+        </section>
+      </div>
+      <div class="band">
+        <div>
+          <h1>KrosKaart</h1>
+          <p data-no-cards hidden>{texts.noCards}</p>
+          <noscript><p>{texts.noScript}</p></noscript>
+          <p data-android>{texts.poster}</p>
+          <p data-apple hidden>{texts.posterApple}</p>
+        </div>
+        <a data-android href={STORE_PAGES.kroskaart}>{texts.play}</a>
+      </div>
+    </main>
+    <AppPageFooter name="KrosKaart" policy={`${policyPath("kroskaart")}#${language}`} language={language} />
+    <script>
+      import "../scripts/kroskaart";
+    </script>
+  </body>
+</html>

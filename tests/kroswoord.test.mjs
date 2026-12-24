@@ -3,11 +3,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { DIST, assertKeepsNothing, partsOf } from "./app-page.mjs";
 import { emptyWindows, hasBegun, place, replyText, takeBack, timeText, wordHash, wordIn } from "../src/kroswoord/game.ts";
 
-const DIST = fileURLToPath(new URL("../dist", import.meta.url));
 const DAYS = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8"));
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A puzzle that everybody could play already, as the app shows it. */
@@ -106,25 +105,6 @@ test("a puzzle opens as soon as its day has begun somewhere on earth, and not be
   assert.equal(hasBegun("2026-12-24", begins + 30 * DAY_MS), true);
 });
 
-/**
- * The page at this address and every script and style it loads, also through another one: the page comes first. It has to
- * load a file of each of these kinds, so that nothing is left out unseen.
- */
-function partsOf(address, kinds) {
-  const parts = [readFileSync(join(DIST, address, "index.html"), "utf8")];
-  const seen = new Set();
-  for (const part of parts) {
-    for (const [, file] of part.matchAll(/([\w.-]+\.(?:js|css))\b/g)) {
-      const path = join(DIST, "_astro", file);
-      if (seen.has(file) || !existsSync(path)) continue;
-      seen.add(file);
-      parts.push(readFileSync(path, "utf8"));
-    }
-  }
-  for (const kind of kinds) assert.ok([...seen].some((file) => file.endsWith(kind)), `${kind} of ${address} among ${[...seen]}`);
-  return parts;
-}
-
 test("every part that the page marks for its script is used by it", () => {
   const [html, ...loaded] = partsOf(addressOf(PLAYED.date), [".js", ".css"]);
   const code = loaded.join("\n");
@@ -136,14 +116,6 @@ test("every part that the page marks for its script is used by it", () => {
   }
 });
 
-for (const [address, kinds] of [["/kroswoord/", [".css"]], [addressOf(PLAYED.date), [".js", ".css"]]]) test(`${address} keeps nothing on the device and asks no other server for anything`, () => {
-  const source = partsOf(address, kinds).join("\n");
-  for (const way of ["localStorage", "sessionStorage", "indexedDB", "cookie=", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket"]) {
-    assert.ok(!source.includes(way), way);
-  }
-  // Both are only links that somebody has to tap.
-  const hosts = new Set([...source.matchAll(/(?:https?:|["'(=])\/\/([\w.-]+)/g)].map((match) => match[1]));
-  assert.deepEqual([...hosts].sort(), ["krosstack.com", "play.google.com"]);
-  const loaded = [...source.matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)="((?:https?:)?\/\/[^"]*)"/g), ...source.matchAll(/(?:url\(|@import\s*)["']?((?:https?:)?\/\/[^"')]*)/g)];
-  assert.deepEqual(loaded.map((match) => match[1]), [`https://krosstack.com${address}`], "only the page's own address");
-});
+for (const [address, kinds] of [["/kroswoord/", [".css"]], [addressOf(PLAYED.date), [".js", ".css"]]]) {
+  test(`${address} keeps nothing on the device and asks no other server for anything`, () => assertKeepsNothing(address, kinds));
+}
