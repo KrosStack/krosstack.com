@@ -13,8 +13,8 @@ import { LIMITS } from "../src/form-limits.ts";
 import { SITE } from "../src/site.ts";
 
 const hasPhp = spawnSync("php", ["-v"]).status === 0;
-// On a computer without PHP these are skipped; the check on GitHub has it and must run them.
 const onWindows = process.platform === "win32";
+// On a computer without PHP these are skipped; the check on GitHub has it and must run them.
 const options = { skip: !hasPhp && !process.env.CI && "PHP is not installed" };
 
 const folder = mkdtempSync(join(tmpdir(), "krosstack-contact-"));
