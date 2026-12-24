@@ -9,21 +9,25 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
+import { APP_IDS, policyPath } from "../src/apps.ts";
+import { freePort } from "./free-port.mjs";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
-const PORT = 8099;
 const MODULES = "/usr/lib/apache2/modules";
 const START_ATTEMPTS = 50;
 const START_PAUSE_MS = 100;
+const ANSWER_WITHIN_MS = 5000;
 
 const hasApache = spawnSync("apache2", ["-v"]).status === 0;
 const skip = hasApache || process.env.CI ? false : "Apache is not installed";
 const folder = mkdtempSync(join(tmpdir(), "krosstack-apache-"));
 let apache;
+let port;
 
-const configuration = `
-ServerName krosstack.com
-Listen 127.0.0.1:${PORT}
+// The name says https and its port, as on the hosting: on port 80 every answer would be the redirect to https.
+const configuration = () => `
+ServerName https://krosstack.com:443
+Listen 127.0.0.1:${port}
 PidFile ${folder}/apache.pid
 ErrorLog ${folder}/error.log
 LoadModule mpm_event_module ${MODULES}/mod_mpm_event.so
@@ -45,7 +49,8 @@ DocumentRoot ${DIST}
 /** The answer to a request, without following a redirect. */
 function get(path, host = "krosstack.com") {
   return new Promise((resolve, reject) => {
-    request({ host: "127.0.0.1", port: PORT, path, headers: { host } }, (response) => {
+    const timely = AbortSignal.timeout(ANSWER_WITHIN_MS);
+    request({ host: "127.0.0.1", port, path, headers: { host }, signal: timely }, (response) => {
       response.resume();
       response.on("end", () => resolve({ status: response.statusCode, location: response.headers.location }));
     })
@@ -57,7 +62,8 @@ function get(path, host = "krosstack.com") {
 before(async () => {
   if (skip) return;
   assert.ok(existsSync(join(DIST, ".htaccess")), "dist/.htaccess is missing");
-  writeFileSync(join(folder, "apache.conf"), configuration);
+  port = await freePort();
+  writeFileSync(join(folder, "apache.conf"), configuration());
   apache = spawn("apache2", ["-X", "-f", join(folder, "apache.conf")], { stdio: "inherit" });
   for (let attempt = 0; attempt < START_ATTEMPTS; attempt++) {
     try {
@@ -76,7 +82,7 @@ after(() => {
 });
 
 test("pages, policies and the AdMob file answer", { skip }, async () => {
-  for (const path of ["/", "/nl/", "/privacy/", "/kroscourt/privacy/", "/kroskaart/privacy/", "/kroswoord/privacy/", "/app-ads.txt"]) {
+  for (const path of ["/", "/nl/", "/privacy/", ...APP_IDS.map(policyPath), "/app-ads.txt"]) {
     assert.equal((await get(path)).status, 200, path);
   }
 });
@@ -86,7 +92,7 @@ test("no folder lists its files", { skip }, async () => {
 });
 
 test("the bare address of an app opens its card on the homepage", { skip }, async () => {
-  for (const app of ["kroscourt", "kroskaart", "kroswoord"]) {
+  for (const app of APP_IDS) {
     for (const path of [`/${app}`, `/${app}/`]) {
       assert.deepEqual(await get(path), { status: 302, location: `https://krosstack.com/#${app}` }, path);
     }
