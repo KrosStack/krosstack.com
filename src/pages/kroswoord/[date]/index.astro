@@ -7,6 +7,7 @@ import Paving from "../../../components/Paving.astro";
 import KrosWoord from "../../../layouts/KrosWoord.astro";
 import { STORE_PAGES } from "../../../apps";
 import { dayPaths, weekdayOf, written, type Day } from "../../../kroswoord/days";
+import { hintText } from "../../../kroswoord/game";
 import { WIDE_TOWN, WINDOW, capital, groundAt, house, town, viewAt } from "../../../kroswoord/house";
 import { VARIABLES } from "../../../kroswoord/palette";
 import { SITE } from "../../../site";
@@ -58,7 +59,9 @@ const puzzle = { date: day.date, short, weekday, words, steps: day.steps, addres
       <section class="play">
         <div>
           <p class="prompt" role="status">Maak een woord met alle letters</p>
-          <p class="stuck" role="status" hidden><button type="button">Vast? Toon de eerste letter</button></p>
+          <p class="stuck" role="status" hidden><button type="button">
+              <span class="offer">Vast? Toon een letter</span><span class="price">In je bericht staat dan: <span data-hints>{hintText(1)}</span></span>
+            </button></p>
           <noscript><p class="stuck">Zet JavaScript aan om hier te spelen.</p></noscript>
         </div>
         <ul class="tray" style={`--columns:${words[0]};--tile:${WINDOW.width}/${WINDOW.height}`}>

@@ -18,6 +18,30 @@ export function wordIn(windows: Windows, letters: string): string | null {
   return windows.includes(null) ? null : windows.map((letter) => letters[letter as number]).join("");
 }
 
+/** Every word that the windows can still become. Two equal letters make it once. */
+function fillings(windows: Windows, letters: string): string[] {
+  const word = wordIn(windows, letters);
+  if (word !== null) return [word];
+  const loose = [...letters].flatMap((_, letter) => (windows.includes(letter) ? [] : [letter]));
+  const different = loose.filter((letter, i) => loose.findIndex((other) => letters[other] === letters[letter]) === i);
+  return different.flatMap((letter) => fillings(place(windows, letter), letters));
+}
+
+/**
+ * Help for who is stuck: the letters that can stay, and the one that comes in the first empty window then. Whatever is
+ * wrong goes from the back, so somebody who was nearly there is not sent back to the start. Without a letter that can
+ * stay, there is no `next`.
+ */
+export async function helpWith(windows: Windows, letters: string, isRight: (word: string) => Promise<boolean>): Promise<{ stays: Windows; next: string | null }> {
+  if (windows.every((letter) => letter === null)) return { stays: windows, next: null };
+  const words = windows.includes(null) ? fillings(windows, letters) : [];
+  const areRight = await Promise.all(words.map(isRight));
+  const right = words.find((_, i) => areRight[i]);
+  if (right !== undefined) return { stays: windows, next: right[windows.indexOf(null)] };
+  const last = windows.findLast((letter) => letter !== null) as number;
+  return helpWith(takeBack(windows, last), letters, isRight);
+}
+
 const HASH_LENGTH = 10;
 
 /** How days.json writes a word that is right: the start of the SHA-256 of "2026-12-24:woord". */
@@ -38,34 +62,29 @@ const WALLS = ["🟫", "🟦", "🟥", "🟩", "🟧", "🟪", "🟨"];
 /** The letter that a word has more than the one above it: blue, or yellow on the blue house of Monday. */
 const newOn = (wall: string) => (wall === "🟦" ? "🟨" : "🟦");
 
-/** A letter that the page gave, as a hint in the app. */
-const GIVEN = "⬛";
-
 export interface Result {
   /** The date as "24/12". */
   day: string;
   weekday: number;
   /** The number of letters of each word. */
   words: readonly number[];
-  /** For each word, whether the page gave its first letter. */
-  helped: readonly boolean[];
+  /** How many letters the page gave. */
+  hints: number;
   seconds: number;
   address: string;
 }
 
+export const hintText = (hints: number) => (hints === 0 ? "zonder hints" : hints === 1 ? "met 1 hint" : `met ${hints} hints`);
+
 /**
  * The answer to the friend who sent the puzzle. The squares are those of the app (ShareText.kt in its repository), but
- * the app asks for the first word and this message starts with the result: the reader asked that question.
+ * the app asks for the first word and this message starts with the result: the reader asked that question. The app's black squares of a hint are left
+ * out, because nothing in the message says what they are.
  */
-export function replyText({ day, weekday, words, helped, seconds, address }: Result): string {
+export function replyText({ day, weekday, words, hints, seconds, address }: Result): string {
   const wall = WALLS[weekday];
-  const house = words.map((letters, i) => {
-    const own = helped[i] ? letters - 1 : letters;
-    return (helped[i] ? GIVEN : "") + (i === 0 ? wall.repeat(own) : wall.repeat(own - 1) + newOn(wall));
-  });
-  const hints = helped.filter(Boolean).length;
-  const help = hints === 0 ? "zonder hints" : hints === 1 ? "met 1 hint" : `met ${hints} hints`;
-  return [`Alle vijf in ${timeText(seconds)}, ${help}`, ...house, `KrosWoord ${day}`, address].join("\n");
+  const house = words.map((letters, i) => (i === 0 ? wall.repeat(letters) : wall.repeat(letters - 1) + newOn(wall)));
+  return [`Alle vijf in ${timeText(seconds)}, ${hintText(hints)}`, ...house, `KrosWoord ${day}`, address].join("\n");
 }
 
 /** No clock on earth is further ahead of UTC. */

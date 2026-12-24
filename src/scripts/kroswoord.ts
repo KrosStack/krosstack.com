@@ -1,6 +1,6 @@
 // Plays the puzzle on /kroswoord/<date>/. The letters lie in the street; a tapped letter flies into the first empty
 // window, and a word that is right lifts the house one floor out of the street. Nothing is stored or sent.
-import { emptyWindows, hasBegun, place, replyText, takeBack, timeText, wordHash, wordIn, type Windows } from "../kroswoord/game";
+import { emptyWindows, hasBegun, helpWith, hintText, place, replyText, takeBack, timeText, wordHash, wordIn, type Windows } from "../kroswoord/game";
 import type { Step } from "../kroswoord/days";
 import { groundAt, viewAt } from "../kroswoord/house";
 import { one } from "./dom";
@@ -52,8 +52,8 @@ one(end, "[data-android]").hidden = isApple;
 one(end, "[data-apple]").hidden = !isApple;
 
 let solved = 0;
-/** For each word, whether its first letter was given. */
-const helped = puzzle.words.map(() => false);
+/** How many letters the page gave. */
+let hints = 0;
 let windows: Windows = emptyWindows(puzzle.words[0]);
 let tiles = [...tray.querySelectorAll<HTMLButtonElement>(".tile")];
 /** While a word is being judged or the house rises, nothing can be tapped. */
@@ -226,10 +226,12 @@ async function dropLetters(): Promise<void> {
 /** The windows of the last word that was found. */
 let previous: Windows = [];
 
+const isRight = async (word: string) => step().accepted.includes(await wordHash(puzzle.date, word));
+
 async function judge(word: string): Promise<void> {
   isBusy = true;
-  const [hash] = await Promise.all([wordHash(puzzle.date, word), pause(FLIGHT_MS)]);
-  if (!step().accepted.includes(hash)) {
+  const [isFound] = await Promise.all([isRight(word), pause(FLIGHT_MS)]);
+  if (!isFound) {
     isWrong = true;
     draw();
     tray.classList.add("shaking");
@@ -242,6 +244,7 @@ async function judge(word: string): Promise<void> {
   solved++;
   stuck.hidden = true;
   stuck.replaceChildren(giveLetter);
+  one(giveLetter, "[data-hints]").textContent = hintText(hints + 1);
   foundAtMs = elapsedMs();
   if (solved === puzzle.words.length) return finish();
   count.textContent = `${solved + 1}/${puzzle.words.length}`;
@@ -269,13 +272,19 @@ tray.addEventListener("click", (event) => {
   change(windows.includes(letter) ? takeBack(windows, letter) : place(windows, letter));
 });
 clear.addEventListener("click", () => change(emptyWindows(windows.length)));
-giveLetter.addEventListener("click", () => {
+giveLetter.addEventListener("click", async () => {
+  if (isBusy) return;
+  isBusy = true;
   const { first, letters } = step();
-  helped[solved] = true;
-  // Other words than the app's may be right too, so this is advice.
-  stuck.textContent = `Begin eens met een ${first.toUpperCase()}`;
+  const { stays, next } = await helpWith(windows, letters, isRight);
+  isBusy = false;
+  hints++;
+  const given = next ?? first;
+  // Other words than the app's may be right too, so the first letter is advice.
+  stuck.textContent = next === null ? `Begin eens met een ${given.toUpperCase()}` : `Zo zit je goed. Nu een ${given.toUpperCase()}`;
   drawStill();
-  tiles[letters.indexOf(first)].focus({ preventScroll: true });
+  change(stays);
+  tiles[[...letters].findIndex((each, i) => each === given && !stays.includes(i))].focus({ preventScroll: true });
 });
 shuffle.addEventListener("click", () => {
   if (isBusy) return;
@@ -333,7 +342,7 @@ async function finish(): Promise<void> {
   end.hidden = false;
   const share = one<HTMLButtonElement>(end, "[data-share]");
   share.focus({ preventScroll: true });
-  prepareShare(share, replyText({ ...puzzle, day: puzzle.short, helped, seconds }));
+  prepareShare(share, replyText({ ...puzzle, day: puzzle.short, hints, seconds }));
 }
 
 type Outcome = "sent" | "copied" | "refused";
