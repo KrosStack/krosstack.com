@@ -11,6 +11,8 @@ export const SITE = {
   email: "xhuliano.tatazi@krosstack.com",
   // Sender address of form e-mails; mail is delivered best when it is on the hosted domain.
   formSender: "website@krosstack.com",
+  // Names the DNS record that holds the public key of the form's signature: <this>._domainkey.krosstack.com.
+  formSignature: "website",
   // The business's own accounts, then the owner's.
   instagram: "https://www.instagram.com/krosstack/",
   github: "https://github.com/KrosStack",
