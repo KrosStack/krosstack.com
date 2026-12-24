@@ -16,6 +16,11 @@ const TEXT = ['en' => ['sent' => 'Your message is sent.', 'invalid' => 'Fill in 
 const RATE = ['visitorWindowSeconds' => 600, 'visitorMax' => 3, 'dayMax' => 30];
 // Outside the web folder, so it is never served and a deploy does not replace it.
 const RATE_DIR = __DIR__ . '/../contact-limits';
+// The hosting sends the form's e-mails with a return address of its own, so only a signature (DKIM) shows a receiver
+// that they come from this domain. The key is made here on first use, so its secret half never leaves the server.
+const KEY_DIR = __DIR__ . '/../contact-key';
+const SIGNING_DOMAIN = 'krosstack.com';
+const SIGNATURE_NAME = 'website';
 
 function field(string $key): string
 {
@@ -29,24 +34,35 @@ function one_line(string $value): string
     return trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value));
 }
 
+// Opens a file that is kept between requests, for this request alone. False when that fails; the reason is logged.
+function open_kept(string $dir, string $name)
+{
+    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+        error_log('contact.php: cannot create ' . $dir);
+        return false;
+    }
+    $handle = fopen($dir . '/' . $name, 'c+');
+    if ($handle === false) {
+        error_log('contact.php: cannot open ' . $name);
+        return false;
+    }
+    if (!flock($handle, LOCK_EX)) {
+        error_log('contact.php: cannot lock ' . $name);
+        fclose($handle);
+        return false;
+    }
+    return $handle;
+}
+
 // Records one send for this visitor, unless the visitor or the day is over its limit. Visitors are kept only as a
 // hash of their address, for one day. When the record cannot be kept, nothing is sent: an open door is worse.
 function within_rate(): bool
 {
-    if (!is_dir(RATE_DIR) && !mkdir(RATE_DIR, 0700, true) && !is_dir(RATE_DIR)) {
-        error_log('contact.php: cannot create ' . RATE_DIR);
-        return false;
-    }
-    $handle = fopen(RATE_DIR . '/sent.json', 'c+');
+    $handle = open_kept(RATE_DIR, 'sent.json');
     if ($handle === false) {
-        error_log('contact.php: cannot open the send record');
         return false;
     }
     try {
-        if (!flock($handle, LOCK_EX)) {
-            error_log('contact.php: cannot lock the send record');
-            return false;
-        }
         $now = time();
         $visitor = hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
         $saved = json_decode((string) stream_get_contents($handle), true);
@@ -70,6 +86,78 @@ function within_rate(): bool
         flock($handle, LOCK_UN);
         fclose($handle);
     }
+}
+
+// The key that signs the e-mails, made when there is none yet. A key that cannot be read is never replaced: the DNS
+// record holds its other half. Null when there is no usable key; the reason is logged.
+function signing_key(): ?OpenSSLAsymmetricKey
+{
+    if (!extension_loaded('openssl')) {
+        error_log('contact.php: PHP has no openssl to sign with');
+        return null;
+    }
+    $handle = open_kept(KEY_DIR, 'form.pem');
+    if ($handle === false) {
+        return null;
+    }
+    try {
+        $pem = (string) stream_get_contents($handle);
+        // A failed read gives '' as well; only an empty file means that there is no key yet.
+        if ((fstat($handle)['size'] ?? null) === 0) {
+            $made = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+            if ($made === false || !openssl_pkey_export($made, $pem)) {
+                error_log('contact.php: cannot make the signing key');
+                return null;
+            }
+            if (fwrite($handle, $pem) !== strlen($pem) || !fflush($handle)) {
+                ftruncate($handle, 0);
+                error_log('contact.php: cannot keep the signing key');
+                return null;
+            }
+        }
+        $key = openssl_pkey_get_private($pem);
+        if ($key === false) {
+            error_log('contact.php: cannot read the signing key');
+            return null;
+        }
+        return $key;
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
+// The DKIM-Signature header (RFC 6376, relaxed/relaxed) over these headers and this body, whose lines end in \n and
+// which ends in one line break. Null when signing fails; the reason is logged.
+function signature(OpenSSLAsymmetricKey $key, array $headers, string $body): ?string
+{
+    $bodyHash = base64_encode(hash('sha256', str_replace("\n", "\r\n", $body), true));
+    $signature = 'v=1; a=rsa-sha256; c=relaxed/relaxed; d=' . SIGNING_DOMAIN . '; s=' . SIGNATURE_NAME
+        . '; h=' . strtolower(implode(':', array_keys($headers))) . '; bh=' . $bodyHash . '; b=';
+    $signed = '';
+    foreach ($headers as $name => $value) {
+        $signed .= strtolower($name) . ':' . trim((string) preg_replace('/[ \t]+/', ' ', $value)) . "\r\n";
+    }
+    if (!openssl_sign($signed . 'dkim-signature:' . $signature, $bytes, $key, OPENSSL_ALGO_SHA256)) {
+        error_log('contact.php: cannot sign');
+        return null;
+    }
+    return $signature . base64_encode($bytes);
+}
+
+// Shows the DNS record that receivers check the signature with. It holds the public half of the key only.
+function show_dns_record(): void
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    $key = signing_key();
+    $details = $key === null ? false : openssl_pkey_get_details($key);
+    if ($details === false) {
+        http_response_code(500);
+        exit;
+    }
+    $public = preg_replace('/-----[^-]+-----|\s/', '', $details['key']);
+    echo SIGNATURE_NAME . '._domainkey.' . SIGNING_DOMAIN . "\nv=DKIM1; k=rsa; p=" . $public . "\n";
+    exit;
 }
 
 function respond(string $code, int $status): void
@@ -99,6 +187,9 @@ function respond(string $code, int $status): void
     exit;
 }
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['dns-record'])) {
+    show_dns_record();
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     respond('method', 405);
@@ -137,18 +228,27 @@ if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 $headers = [
     'From' => '"' . SITE_NAME . ' website" <' . SENDER . '>',
     'Reply-To' => $email,
+    'Date' => date(DATE_RFC2822),
     'MIME-Version' => '1.0',
     'Content-Type' => 'text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding' => '8bit',
+    'Content-Transfer-Encoding' => 'base64',
 ];
 $subject = '=?UTF-8?B?' . base64_encode('Website message from ' . $name) . '?=';
-$body = "Name: {$name}\nE-mail: {$email}\n"
+$text = "Name: {$name}\nE-mail: {$email}\n"
     . ($plan === '' ? '' : "Picked: {$plan}\n")
     . ($old === '' ? '' : "Software now: {$old}\n")
     . "\n{$message}\n";
+// Mail servers break long lines, which would break the signature; base64 has none.
+$body = chunk_split(base64_encode($text), 76, "\n");
 
 if (!within_rate()) {
     respond('busy', 429);
+}
+// A message that cannot be signed is still sent: losing it is worse than a failed check.
+$key = signing_key();
+$signature = $key === null ? null : signature($key, ['To' => RECIPIENT, 'Subject' => $subject] + $headers, $body);
+if ($signature !== null) {
+    $headers['DKIM-Signature'] = $signature;
 }
 $sent = mail(RECIPIENT, $subject, $body, $headers, '-f' . SENDER);
 respond($sent ? 'sent' : 'failed', $sent ? 200 : 500);
