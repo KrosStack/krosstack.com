@@ -213,8 +213,11 @@ test("every contract and every reason has its sentence, with every gap filled in
 });
 
 test("the page adds to a reason only what is true for the hand", () => {
-  const lineFor = (reason, hand, tip, trump, contract) =>
-    wordsIn("nl").answerTo(card(tip), { allowed: new Map([[card(tip), { reason, result: "same" }]]), cards: cards(hand), tip: card(tip), trump: trump === undefined ? null : "shcd".indexOf(trump), contract })[2];
+  const lineFor = (reason, hand, tip, trump, contract, table = "") =>
+    wordsIn("nl").answerTo(card(tip), {
+      allowed: new Map([[card(tip), { reason, result: "same" }]]), cards: cards(hand), tip: card(tip), trump: trump === undefined ? null : "shcd".indexOf(trump),
+      table: cards(table).map((each) => ({ card: each })), contract,
+    })[2];
   const wiezen = { type: "alone", declarers: [0], target: 5, tricks: [0, 0, 0, 0] };
   const keepHigh = "Hou je hoge kaarten voor een andere slag.";
   assert.equal(lineFor("leave_to_partner", "Kc 7c", "7c", "d", wiezen), keepHigh);
@@ -236,12 +239,22 @@ test("the page adds to a reason only what is true for the hand", () => {
   assert.equal(lineFor("lead_trump", "Qd Qh", "Qd", "d"), "", "nothing high left in manillen");
   assert.equal(lineFor("shed_high", "Kc 7c", "Kc", undefined, wiezen), "Later zit die misschien in de weg.");
   assert.equal(lineFor("shed_high", "Kc", "Kc", undefined, wiezen), "", "there is no later");
+  const [nobody, higher] = ["Daar kan niemand nog over.", "Wie na jou komt, moet nog hoger."];
+  assert.equal(lineFor("go_over", "Ac 7c", "Ac", "c", wiezen), nobody, "the highest trump");
+  assert.equal(lineFor("go_over", "Kc Jc", "Kc", "c", wiezen), higher, "somebody may have the ace");
+  assert.equal(lineFor("go_over", "Ac Kc", "Kc", "c", wiezen), nobody, "the ace stays in this hand");
+  assert.equal(lineFor("go_over", "Kc Jc", "Kc", "c", wiezen, "Ac"), nobody, "the ace lies on the table");
+  assert.equal(lineFor("go_over", "Ah 7h", "Ah", "c", wiezen), higher, "somebody may trump it");
+  assert.equal(lineFor("go_over", "Ah 7h", "Ah", undefined, wiezen), nobody, "nobody can trump without trump");
+  assert.equal(lineFor("go_over", "Ac 7c", "Ac", "c"), higher, "the ten goes over the ace in manillen");
+  assert.equal(lineFor("go_over", "Tc Ac", "Tc", "c"), nobody, "the ten is the highest in manillen");
+  assert.equal(lineFor("win_trick", "Ac 7c", "Ac", "c", wiezen), "Na jou speelt niemand meer.", "another reason keeps its own line");
 });
 
 /** What the page says to somebody who plays one card while the tip is another. A play is a reason and a result. */
 function answer(language, { tip, play, chosen, as, trump, contract }) {
   const allowed = new Map([[tip, play], [chosen, as]].map(([name, each]) => [card(name), { reason: each.split(" ")[0], result: each.split(" ")[1] }]));
-  return wordsIn(language).answerTo(card(chosen), { allowed, cards: cards(`${tip} ${chosen}`), tip: card(tip), trump: trump ? "shcd".indexOf(trump) : null, contract });
+  return wordsIn(language).answerTo(card(chosen), { allowed, cards: cards(`${tip} ${chosen}`), table: [], tip: card(tip), trump: trump ? "shcd".indexOf(trump) : null, contract });
 }
 const WIEZEN = { type: "together", declarers: [0, 3], target: 8, tricks: [0, 1, 0, 3] };
 const MISERIE = { type: "miserie", declarers: [1], target: 0, tricks: [0, 0, 0, 0] };
@@ -266,7 +279,9 @@ test("a reason that both cards have comes with what really tells them apart", ()
   assert.equal(third({ ...kings, chosen: "Qh", contract: WIEZEN }), "Over hartenaas raken ze moeilijker dan over hartendame.");
   assert.equal(third({ ...kings, tip: "9h", chosen: "7h" }), "Over harten 9 raken ze moeilijker dan over harten 7.");
   assert.equal(third({ tip: "9c", play: "spare same", chosen: "7d", as: "spare worse" }), "Met klaveren 9 hou je ruiten 7 nog.", "a trump is worth holding on to");
-  assert.equal(third({ tip: "9h", play: "duck same", chosen: "5h", as: "duck worse", trump: undefined, contract: MISERIE }), "Harten 9 is hoger dan harten 5, en hoge kaarten wil je hier kwijt.");
+  const miserie = { trump: undefined, contract: MISERIE };
+  assert.equal(third({ ...miserie, tip: "9h", play: "duck same", chosen: "5h", as: "duck worse" }), "Met harten 9 hou je harten 5 nog, en die is later veiliger.");
+  assert.match(third({ ...miserie, tip: "5h", play: "lead_safe same", chosen: "9h", as: "lead_safe worse" }), /^KrosKaart speelde/, "the card that stays is not the lower one");
 });
 
 test("when the cards do not tell, the page says what the app found by playing it out", () => {

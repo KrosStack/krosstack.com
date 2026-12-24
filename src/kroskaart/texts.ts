@@ -41,11 +41,14 @@ interface PageTexts {
   noDifference: (tip: string) => string;
   /** For a card that does about as well, on two lines. */
   alsoFine: (tip: string) => string;
+  /** Instead of what follows from going over, when nobody can do that any more. */
+  unbeatable: string;
   /** What tells the tip from another card with the same reason. */
   keeps: (tip: string, card: string) => string;
   harderToBeat: (tip: string, card: string) => string;
   morePoints: (tip: string, card: string) => string;
-  higher: (tip: string, card: string) => string;
+  /** For a miserie, where everybody wants to be left with low cards. */
+  saferLater: (tip: string, card: string) => string;
   /** For when the cards themselves do not tell. */
   noClearDifference: string;
   didBetter: (tip: string, card: string) => string;
@@ -90,7 +93,8 @@ export const TEXTS: Record<Language, PageTexts> = {
     keeps: (tip, card) => `Met ${tip} hou je ${card} nog.`,
     harderToBeat: (tip, card) => `Over ${tip} raken ze moeilijker dan over ${card}.`,
     morePoints: (tip, card) => `${capital(tip)} is meer punten waard dan ${card}.`,
-    higher: (tip, card) => `${capital(tip)} is hoger dan ${card}, en hoge kaarten wil je hier kwijt.`,
+    unbeatable: "Daar kan niemand nog over.",
+    saferLater: (tip, card) => `Met ${tip} hou je ${card} nog, en die is later veiliger.`,
     noClearDifference: "KrosKaart speelde het vele keren uit en zag geen duidelijk verschil.",
     didBetter: (tip, card) => `KrosKaart speelde het vele keren uit: met ${tip} liep het beter af dan met ${card}.`,
     more: {
@@ -152,7 +156,8 @@ export const TEXTS: Record<Language, PageTexts> = {
     keeps: (tip, card) => `With ${tip} you still have ${card}.`,
     harderToBeat: (tip, card) => `${capital(tip)} is harder to beat than ${card}.`,
     morePoints: (tip, card) => `${capital(tip)} is worth more points than ${card}.`,
-    higher: (tip, card) => `${capital(tip)} is higher than ${card}, and here you want to lose your high cards.`,
+    unbeatable: "Nobody can beat that any more.",
+    saferLater: (tip, card) => `With ${tip} you still have ${card}, which is safer later on.`,
     noClearDifference: "KrosKaart played it out many times and saw no clear difference.",
     didBetter: (tip, card) => `KrosKaart played it out many times: ${tip} did better than ${card}.`,
     more: {
@@ -214,7 +219,8 @@ export const TEXTS: Record<Language, PageTexts> = {
     keeps: (tip, card) => `Avec ${tip}, vous gardez ${card}.`,
     harderToBeat: (tip, card) => `${capital(tip)} est plus difficile à battre que ${card}.`,
     morePoints: (tip, card) => `${capital(tip)} vaut plus de points que ${card}.`,
-    higher: (tip, card) => `${capital(tip)} bat ${card}, et ici on se défait des fortes cartes.`,
+    unbeatable: "Plus personne ne peut la battre.",
+    saferLater: (tip, card) => `Avec ${tip}, vous gardez ${card}, qui risque moins par la suite.`,
     noClearDifference: "KrosKaart a joué la suite de nombreuses fois, sans voir de nette différence.",
     didBetter: (tip, card) => `KrosKaart a joué la suite de nombreuses fois\u00a0: ${tip} a mieux réussi que ${card}.`,
     more: {
@@ -275,6 +281,15 @@ function isWorthMore(card: Card, other: Card, game: Game): boolean {
   if (isTrump !== (suitOf(other) === game.trump)) return isTrump;
   return game.contract ? isHigh(card, game) && strength(card, game) > strength(other, game) : pointsOf(card) > pointsOf(other);
 }
+/** Whether everybody at the table can see that nobody goes over the tip. A card that is not trump can always be trumped. */
+function isUnbeatable(hand: Hand): boolean {
+  const { tip, trump, cards, table } = hand;
+  if (trump !== null && suitOf(tip) !== trump) return false;
+  const seen = [...cards, ...table.map(({ card }) => card)];
+  const suit = Array.from({ length: 13 }, (_, rank) => suitOf(tip) * 13 + rank);
+  return suit.every((card) => strength(card, hand) <= strength(tip, hand) || seen.includes(card));
+}
+
 /** With these the points of the card are for the side of whoever plays it, or may well be. */
 const GAINS: readonly Reason[] = ["win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come"];
 /** With these the card should stay the highest. */
@@ -362,6 +377,7 @@ export function wordsIn(language: Language) {
 
   /** What the page adds to the app's reason, when that is true for this hand. */
   function moreAbout(reason: Reason, hand: Hand): string {
+    if (reason === "go_over" && isUnbeatable(hand)) return texts.unbeatable;
     const stays = STAYS[reason];
     return !stays || hand.cards.some((card) => card !== hand.tip && stays(card, hand)) ? texts.more[reason] : "";
   }
@@ -371,7 +387,7 @@ export function wordsIn(language: Language) {
     const { tip, contract } = hand;
     const names = [cardName(tip), cardName(card)] as const;
     const isHigher = suitOf(tip) === suitOf(card) && strength(tip, hand) > strength(card, hand);
-    if (contract?.target === 0) return isHigher ? texts.higher(...names) : "";
+    if (contract?.target === 0) return isHigher ? texts.saferLater(...names) : "";
     if (isWorthMore(card, tip, hand)) return texts.keeps(...names);
     const isForMore = !contract && pointsOf(tip) > pointsOf(card);
     if (isForMore) return GAINS.includes(reason) ? texts.morePoints(...names) : "";
