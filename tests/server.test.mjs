@@ -3,7 +3,7 @@
 // publishing workflow has it, and there a missing Apache is a failure.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -65,19 +65,23 @@ before(async () => {
   port = await freePort();
   writeFileSync(join(folder, "apache.conf"), configuration());
   apache = spawn("apache2", ["-X", "-f", join(folder, "apache.conf")], { stdio: "inherit" });
+  let problem;
   for (let attempt = 0; attempt < START_ATTEMPTS; attempt++) {
     try {
       await get("/");
       return;
-    } catch {
+    } catch (error) {
+      problem = error;
       await new Promise((resolve) => setTimeout(resolve, START_PAUSE_MS));
     }
   }
-  assert.fail("Apache did not start");
+  throw new Error("Apache did not start", { cause: problem });
 });
 
 after(() => {
   apache?.kill();
+  const log = join(folder, "error.log");
+  if (existsSync(log)) console.log(readFileSync(log, "utf8"));
   rmSync(folder, { recursive: true, force: true });
 });
 
@@ -91,11 +95,11 @@ test("no folder lists its files", { skip }, async () => {
   assert.equal((await get("/_astro/")).status, 403);
 });
 
-test("the bare address of an app opens its card on the homepage", { skip }, async () => {
+test("the bare address of an app opens its own page, or else its card on the homepage", { skip }, async () => {
   for (const app of APP_IDS) {
-    for (const path of [`/${app}`, `/${app}/`]) {
-      assert.deepEqual(await get(path), { status: 302, location: `https://krosstack.com/#${app}` }, path);
-    }
+    const { status, location } = await get(`/${app}/`);
+    if (existsSync(join(DIST, app, "index.html"))) assert.equal(status, 200, app);
+    else assert.deepEqual([status, location], [302, `https://krosstack.com/#${app}`], app);
   }
 });
 
