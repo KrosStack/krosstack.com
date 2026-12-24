@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, beforeEach, test } from "node:test";
 import { LIMITS } from "../src/form-limits.ts";
 import { SITE } from "../src/site.ts";
+import { freePort } from "./free-port.mjs";
 
 const hasPhp = spawnSync("php", ["-v"]).status === 0;
 const onWindows = process.platform === "win32";
@@ -22,14 +22,6 @@ const [web, mails, record] = [join(folder, "www"), join(folder, "mails"), join(f
 const keyFile = join(folder, "contact-key", "form.pem");
 let server;
 let address;
-
-const freePort = () =>
-  new Promise((resolve) => {
-    const probe = createServer().listen(0, "127.0.0.1", () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
-    });
-  });
 
 before(async () => {
   if (options.skip) return;
