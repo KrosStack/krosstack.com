@@ -1,0 +1,56 @@
+---
+// Every page of KrosWoord: what chats and browsers read about it, the colours of its weekday and who is behind it.
+import "../styles/kroswoord.css";
+import gemunuLibre from "@fontsource-variable/gemunu-libre/files/gemunu-libre-latin-wght-normal.woff2?url";
+import AppPageFooter from "../components/AppPageFooter.astro";
+import { byDay, byNight, paletteCss } from "../kroswoord/palette";
+import { PREVIEW } from "../kroswoord/preview";
+import { SITE } from "../site";
+
+interface Props {
+  path: string;
+  title: string;
+  description: string;
+  /** What is on preview.png, which stands next to the page. */
+  picture: string;
+  weekday: number;
+  isListed: boolean;
+}
+
+const { path, title, description, picture, weekday, isListed } = Astro.props;
+const address = new URL(path, SITE.url).href;
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!isListed && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={byDay(weekday).sky} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={byNight(weekday).sky} />
+    <link rel="canonical" href={address} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KrosWoord" />
+    <meta property="og:locale" content="nl_BE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={`${address}preview.png`} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(PREVIEW.width)} />
+    <meta property="og:image:height" content={String(PREVIEW.height)} />
+    <meta property="og:image:alt" content={picture} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={gemunuLibre} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style is:inline set:html={paletteCss(weekday)}></style>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+    <AppPageFooter app="kroswoord" />
+  </body>
+</html>

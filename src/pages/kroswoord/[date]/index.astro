@@ -1,0 +1,107 @@
+---
+// The page behind a link shared from KrosWoord: /kroswoord/2026-12-24/ is the puzzle of that day. The app sends these
+// addresses in messages that stay in people's chats, so they must keep working. The page remembers nothing, and tells
+// nobody who opened it or what they tried.
+import type { GetStaticPaths } from "astro";
+import Paving from "../../../components/Paving.astro";
+import KrosWoord from "../../../layouts/KrosWoord.astro";
+import { STORE_PAGES } from "../../../apps";
+import { dayPaths, question, weekdayOf, written, type Day } from "../../../kroswoord/days";
+import { WINDOW, capital, groundAt, house, town, viewAt } from "../../../kroswoord/house";
+import { VARIABLES } from "../../../kroswoord/palette";
+import { SITE } from "../../../site";
+
+export const getStaticPaths = dayPaths satisfies GetStaticPaths;
+
+interface Props {
+  day: Day;
+  number: number;
+}
+
+/** Enough of the town in the distance for a wide screen. */
+const BLOCKS_OF_TOWN = 5;
+
+const { day, number } = Astro.props;
+const words = day.steps.map((step) => step.letters.length);
+const alphabet = [...new Set(day.steps.map((step) => step.letters).join(""))].sort();
+const weekday = weekdayOf(day.date);
+const { long, short } = written(day.date);
+const path = `/kroswoord/${day.date}/`;
+const address = new URL(path, SITE.url).href;
+const puzzle = { date: day.date, short, question: question(day), weekday, words, steps: day.steps, address };
+---
+
+<KrosWoord
+  path={path}
+  title={question(day)}
+  description={`KrosWoord van ${long}. Vijf woorden, telkens één letter erbij.`}
+  picture="Een trapgevel met donkere ramen, en daarvoor de letters van de vraag"
+  weekday={weekday}
+  isListed={false}
+>
+  <svg class="letters" width="0" height="0" aria-hidden="true">
+    <defs>{alphabet.map((letter) => <g id={`letter-${letter}`} set:html={capital(letter, "var(--onPane)")} />)}</defs>
+  </svg>
+  <main data-puzzle={JSON.stringify(puzzle)}>
+    <div class="sky">
+      <header>
+        <h1><span class="leaf" aria-hidden="true">{Number(day.date.slice(-2))}</span>KrosWoord<span class="spoken"> van {long}</span></h1>
+        <p class="progress">
+          <span class="clock" role="timer" aria-label="Tijd">0:00</span>
+          <b class="count" aria-label={`Woord 1 van ${words.length}`}>1/{words.length}</b>
+        </p>
+      </header>
+      <svg class="scene" viewBox={viewAt(words, 0).join(" ")} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g class="town" transform={`translate(0 ${groundAt(words, 0)})`} set:html={town(VARIABLES, BLOCKS_OF_TOWN)} />
+        <g class="house" set:html={house(VARIABLES, words, number)} />
+      </svg>
+    </div>
+    <div class="street">
+      <Paving />
+      <section class="play">
+        <div>
+          <p class="prompt" role="status">Maak een woord met alle letters</p>
+          <p class="stuck" hidden><a href={STORE_PAGES.kroswoord}>Vast? In de app krijg je hints</a></p>
+          <noscript><p class="stuck">Zet JavaScript aan om hier te spelen.</p></noscript>
+        </div>
+        <ul class="tray" style={`--columns:${words[0]}`}>
+          {
+            [...day.steps[0].letters].map((letter) => (
+              <li>
+                <button type="button" class="tile" aria-label={`Letter ${letter.toUpperCase()}`}>
+                  <svg viewBox={`0 0 ${WINDOW.width} ${WINDOW.height}`} aria-hidden="true">
+                    <use href={`#letter-${letter}`} />
+                  </svg>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="tools">
+          <button type="button" class="tool" data-tool="clear" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.7 4 12 9.3 17.3 4 20 6.7 14.7 12 20 17.3 17.3 20 12 14.7 6.7 20 4 17.3 9.3 12 4 6.7z" /></svg>
+            Wissen
+          </button>
+          <button type="button" class="tool" data-tool="shuffle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3l7 5-7 5v-3.5H3v-3h12zM9 11l-7 5 7 5v-3.5h12v-3H9z" /></svg>
+            Schudden
+          </button>
+        </div>
+      </section>
+      <section class="end" hidden>
+        <p class="time"><b data-time></b> <span>voor alle vijf</span></p>
+        <button type="button" class="main" data-share>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2a4 4 0 1 1-3 6.6L9 11.2v1.6l5 2.6A4 4 0 1 1 13.2 17l-5-2.6a4 4 0 1 1 0-4.8l5-2.6A4 4 0 0 1 17 2z" /></svg>
+          <span data-share-label>Stuur je tijd terug</span>
+        </button>
+        <a class="tool" href={STORE_PAGES.kroswoord} data-android>Elke dag een nieuw huis: gratis op Google Play</a>
+        <p class="next" data-apple hidden>
+          Elke dag staat er een nieuw huis op <a href="/kroswoord/">krosstack.com/kroswoord</a>. De app is er alleen voor Android.
+        </p>
+      </section>
+    </div>
+  </main>
+  <script>
+    import "../../../scripts/kroswoord";
+  </script>
+</KrosWoord>

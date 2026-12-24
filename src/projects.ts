@@ -1,7 +1,7 @@
 // The projects on the page, in order. To add one: its name in PROJECT_IDS, its entry here, its card in
 // src/components/Projects.astro and its texts in every language in src/texts.
 import type { ImageMetadata } from "astro";
-import type { AppId } from "./apps";
+import { STORE_PAGES, type AppId } from "./apps";
 import type { Locale } from "./locales";
 
 export const PROJECT_IDS = ["dsdent", "kroscourt", "kroskaart", "kroswoord", "krosscope"] as const;
@@ -38,20 +38,20 @@ export const PROJECTS: Record<ProjectId, Project> = {
   dsdent: { name: "D&S Belgium Auto Dent Group", link: "https://dsdentgroup.be/", colour: "gold" },
   kroscourt: {
     name: "KrosCourt",
-    link: "https://play.google.com/store/apps/details?id=com.krosstack.kroscourt",
+    link: STORE_PAGES.kroscourt,
     colour: "lime",
     app: "kroscourt",
   },
   kroskaart: {
     name: "KrosKaart",
-    link: "https://play.google.com/store/apps/details?id=be.krosstack.kroskaart",
+    link: STORE_PAGES.kroskaart,
     colour: "felt",
     half: true,
     app: "kroskaart",
   },
   kroswoord: {
     name: "KrosWoord",
-    link: "https://play.google.com/store/apps/details?id=be.krosstack.kroswoord",
+    link: STORE_PAGES.kroswoord,
     colour: "amber",
     half: true,
     app: "kroswoord",
