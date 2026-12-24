@@ -130,7 +130,8 @@ function signing_key(): ?OpenSSLAsymmetricKey
     }
     try {
         $pem = (string) stream_get_contents($handle);
-        if ($pem === '') {
+        // A failed read gives '' as well; only an empty file means that there is no key yet.
+        if ((fstat($handle)['size'] ?? null) === 0) {
             $made = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
             if ($made === false || !openssl_pkey_export($made, $pem)) {
                 error_log('contact.php: cannot make the signing key');
