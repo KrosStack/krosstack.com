@@ -142,9 +142,9 @@ test("the page says who plays, for what and what is trump, in three languages", 
     const hand = read(name);
     return `${whoPlays(hand)} ${situation(hand)}`.trim();
   };
-  assert.equal(said("nl", "manillen, your partner holds the trick"), "Jij en Maria spelen tegen Jef en Lowie. Deze gift: wij 8, zij 17. Maria kwam uit.");
+  assert.equal(said("nl", "manillen, your partner holds the trick"), "Jij en Maria spelen tegen Jef en Lowie. Punten deze gift: wij\u00a08, zij\u00a017. Maria kwam uit.");
   assert.equal(said("nl", "manillen, you lead"), "Jij en Maria spelen tegen Jef en Lowie. Jij komt uit.");
-  assert.equal(said("nl", "manillen without trump, three on the table"), "Jij en Maria spelen tegen Jef en Lowie. Zonder troef. Deze gift: wij 0, zij 27. Jef kwam uit.");
+  assert.equal(said("nl", "manillen without trump, three on the table"), "Jij en Maria spelen tegen Jef en Lowie. Zonder troef. Punten deze gift: wij\u00a00, zij\u00a027. Jef kwam uit.");
   assert.equal(said("nl", "wiezen, against two"), "Jef en Lowie spelen samen voor 8 slagen. Al gehaald: 2. Jij en Maria spelen tegen. Jef kwam uit.");
   assert.equal(said("nl", "wiezen, thirteen cards and you lead alone"), "Jij speelt abondance 12. Jij komt uit.");
   assert.equal(said("nl", "wiezen, with a partner"), "Jij en Lowie spelen samen voor 8 slagen. Al gehaald: 4. Lowie kwam uit.");

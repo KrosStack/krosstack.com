@@ -18,6 +18,8 @@ interface PageTexts {
   picture: string;
   poster: string;
   posterApple: string;
+  /** Only for the page: two of three readers took the app's line without the word points for the score of the game. */
+  points: (ours: number, theirs: number) => string;
   /** Under a hand, next to the way to the store. */
   fromApp: string;
   askYourself: string;
@@ -67,6 +69,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     picture: "Manillen op geel met een vrouw, wiezen op blauw met een heer",
     poster: "Speel tegen de computer, ook zonder internet.",
     posterApple: "Alleen voor Android, niet voor iPhone. Kreeg je een vraag? Antwoord gewoon in de chat.",
+    points: (ours, theirs) => `Punten deze gift: wij\u00a0${ours}, zij\u00a0${theirs}.`,
     fromApp: "Deze kaarten komen uit KrosKaart.",
     askYourself: "Vanuit de app stuur je er ook zelf.",
     play: "Gratis op Google Play",
@@ -128,6 +131,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     picture: "Manille on yellow with a queen, Whist on blue with a king",
     poster: "Play against the computer, also without internet.",
     posterApple: "Only for Android, not for iPhone. Did you get a question? Just answer it in the chat.",
+    points: (ours, theirs) => `Points this deal: us\u00a0${ours}, them\u00a0${theirs}.`,
     fromApp: "These cards come from KrosKaart.",
     askYourself: "From the app you can send yours too.",
     play: "Free on Google Play",
@@ -189,6 +193,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     picture: "La manille sur fond jaune avec une dame, le whist sur fond bleu avec un roi",
     poster: "Jouez contre l’ordinateur, même sans internet.",
     posterApple: "Seulement pour Android, pas pour iPhone. On vous a posé une question\u00a0? Répondez dans la discussion.",
+    points: (ours, theirs) => `Points de la donne\u00a0: nous\u00a0${ours}, eux\u00a0${theirs}.`,
     fromApp: "Ces cartes viennent de KrosKaart.",
     askYourself: "Depuis l’appli, vous pouvez aussi envoyer les vôtres.",
     play: "Gratuit sur Google Play",
@@ -336,7 +341,7 @@ export function wordsIn(language: Language) {
     }
     // A suit that is trump stands on the table. In a miserie there is none, which goes without saying.
     if (!contract && trump === null) parts.push(`${words.no_trump}.`);
-    if (points && points[0] + points[1] > 0) parts.push(fill(words.share_deal_points, ...points));
+    if (points && points[0] + points[1] > 0) parts.push(texts.points(...points));
     parts.push(table.length ? texts.led(nameOf(table[0].seat)) : texts.lead);
     return parts.join(" ");
   }
