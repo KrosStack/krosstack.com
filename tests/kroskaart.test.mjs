@@ -75,10 +75,16 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
   const manillen = "manillen, your partner holds the trick";
   const wiezen = "wiezen, against two";
   const contract = EXAMPLES[wiezen].contract;
+  const abondance = "wiezen, thirteen cards and you lead alone";
+  const opening = "a troel, you have to lead one card";
+  const [miserie, slam, troel] = ["a miserie of the sender", abondance, opening].map((name) => EXAMPLES[name].contract);
   const { plays, tip } = EXAMPLES[manillen];
   const [other] = Object.keys(plays).filter((each) => each !== tip);
   const [notAllowed] = EXAMPLES[manillen].hand.split(" ").filter((each) => !plays[each]);
   assert.ok(read(manillen) && read(wiezen) && other && notAllowed);
+  // Maria has three aces and Jef the ace of trumps, so Jef opens and not the sender.
+  const defender = { hand: EXAMPLES[opening].hand.replace("As", "Ks"), tip: "Ks", plays: { Ks: "no_choice same" }, contract: { ...troel, declarers: [1, 2] } };
+  const caller = { hand: "Ks Js 7s 6s 4s 3s 3h 2h Ah Ac 8c 7c Ad", tip: "Ks", plays: { Ks: "no_choice same" }, contract: { ...troel, caller: 0 } };
   const impossible = {
     "a card twice": changed(manillen, { table: "Tc Qh" }),
     "a card below the seven in manillen": changed(manillen, { table: "Tc 6h" }),
@@ -89,13 +95,28 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
     "no fallen cards in the fourth trick": changed(manillen, { fallen: "" }),
     "a player who misses the suit they just played": changed(manillen, { missing: { ...EXAMPLES[manillen].missing, 2: "c" } }),
     "a player who did not follow and has that suit": changed(manillen, { missing: { 3: "s" } }),
+    "cards that nobody can have": changed("manillen, you lead", { missing: { 1: "h", 2: "h", 3: "h" } }),
+    "a player with eight cards of one suit, while the sender has some of it": changed("manillen, you lead", { missing: { 1: "shd" } }),
     "a player who misses every suit": changed("manillen, you lead", { missing: { 1: "shcd" } }),
     "a turned card in the hand of somebody else than the dealer": changed(wiezen, { turned: "6c", trump: "c" }),
     "a turned card of another suit than trump": changed(wiezen, { turned: "4d", dealer: 0 }),
+    "a turned card that the dealer does not have": changed(abondance, { dealer: 0 }),
+    "a turned card that does not lie in the open hand of the dealer": changed("an open miserie of Jef", { turned: "9d" }),
+    "a turned card of a suit that the dealer misses": changed(wiezen, { missing: { 1: "h" } }),
+    "a turned ace of somebody else than the caller of a troel": changed("a troel", { turned: "Ah" }),
+    "an ace of the caller of a troel with the other one": changed("a troel", { contract: { ...EXAMPLES["a troel"].contract, caller: 1 } }),
+    "a first trick that does not start after the dealer": changed("manillen, you lead", { dealer: 0 }),
+    "a trick that somebody without a trick starts": changed(wiezen, { contract: { ...contract, tricks: [1, 0, 1, 0] } }),
+    "an abondance that somebody else opens": changed(abondance, { contract: { ...slam, declarers: [1] } }),
+    "a troel that a defender opens": changed(opening, defender),
+    "a troel that its caller opens": changed(opening, caller),
+    "a troel called by a defender": changed(opening, { contract: { ...troel, caller: 1 } }),
     "a troel called by somebody who does not play it": changed("a troel", { contract: { ...EXAMPLES["a troel"].contract, caller: 3 } }),
     "an open card of a suit that its player misses": changed("an open miserie of Jef", { missing: { 1: "h" } }),
     "another suit while the hand can follow": changed(manillen, { plays: { ...plays, [notAllowed]: "spare worse" } }),
-    "a lead with some of the cards": changed(manillen, { table: "" }),
+    "a lead with one of the cards": changed("manillen, you lead", { plays: { Qc: "lead_trump same" } }),
+    "a troel that can open with two cards": changed(opening, { plays: { As: "lead_trump same", Js: "lead_trump close" } }),
+    "a card in wiezen that follows and is not allowed": changed(wiezen, { plays: { "2s": "leave_to_partner same" } }),
     "a tip that is not allowed": changed(manillen, { tip: notAllowed }),
     "a tip that does worse than itself": changed(manillen, { plays: { ...plays, [tip]: "risk_points close" } }),
     "a card of another suit that does the same": changed("manillen, you lead", { plays: { ...EXAMPLES["manillen, you lead"].plays, As: "lead_high same" } }),
@@ -105,11 +126,18 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
     "nobody who plays": changed(wiezen, { contract: { ...contract, declarers: [] } }),
     "no trump without a miserie": changed(wiezen, { trump: undefined }),
     "trump in a miserie": changed("a miserie of the sender", { trump: "h" }),
+    "eight tricks to take alone": changed(wiezen, { contract: { ...contract, type: "alone", declarers: [2] } }),
+    "an abondance for eight tricks": changed(abondance, { contract: { ...slam, target: 8 } }),
+    "a solo for twelve tricks": changed(abondance, { contract: { ...slam, type: "solo", target: 12 } }),
+    "a miserie that is over": changed("a miserie of the sender", { contract: { ...miserie, tricks: [1, 0, 1, 0] } }),
     "no tricks to take without a miserie": changed(wiezen, { contract: { ...contract, target: 0 } }),
-    "tricks to take in a miserie": changed("a miserie of the sender", { contract: { ...EXAMPLES["a miserie of the sender"].contract, target: 8 } }),
+    "tricks to take in a miserie": changed("a miserie of the sender", { contract: { ...miserie, target: 8 } }),
+    "an open hand that is too long": changed("an open miserie of Jef", { open: { 1: `${EXAMPLES["an open miserie of Jef"].open[1]} 9d` } }),
     "an open hand that is too short": changed("an open miserie of Jef", { open: { 1: "Qs Js Ts 4s 6h 3h Ac Tc Ad 5d" } }),
   };
   assert.deepEqual(Object.entries(impossible).filter(([, hand]) => hand !== null).map(([name]) => name), []);
+  const later = Object.fromEntries(EXAMPLES["a troel"].hand.split(" ").map((each) => [each, each === "3s" ? "lead_low same" : "lead_low close"]));
+  assert.ok(changed("a troel", { table: "", plays: later, contract: { ...EXAMPLES["a troel"].contract, tricks: [1, 1, 0, 0] } }), "only the first trick of a troel asks for one card");
 });
 
 test("a hand without cards is no hand", () => {
@@ -138,7 +166,7 @@ test("a number that stands for nothing gives no hand", () => {
   const target = 6 + 6 * count(before) + 52 + count(held) + 4 + 7 * Object.keys(others).length + 12 + 3 + 4;
   const turned = 6 + 52 + 13 + 4 + 7 * 13 + 12 + 3 + 4 + 4 + 16 + 2;
   // Eight cards, so that no fallen cards follow. Only the ace of spades is allowed on the 9.
-  const firstTrick = { ...EXAMPLES["manillen, you lead"], table: "9s", tip: "As", plays: { As: "win_trick same" } };
+  const firstTrick = { ...EXAMPLES["manillen, you lead"], table: "9s", dealer: 2, tip: "As", plays: { As: "win_trick same" } };
   const same = (sent, at, size, value, what) => assert.deepEqual(overwritten(sent, at, size, value), handIn(`#${codeOf(sent)}`) ?? "no hand", what);
   same(manillen, 1, 3, "shcd".indexOf(manillen.trump), "trump");
   same(manillen, 6, 6, card(table.split(" ")[0]), "a card on the table");
@@ -165,13 +193,19 @@ test("the page says who plays, for what and what is trump, in three languages", 
   assert.equal(said("nl", "manillen, you lead"), "Jij en Maria spelen tegen Jef en Lowie. Slag 1: jij komt uit.");
   assert.equal(said("nl", "manillen without trump, three on the table"), "Jij en Maria spelen tegen Jef en Lowie. Punten deze gift: wij\u00a013, zij\u00a017. Slag 5: Jef kwam uit.");
   assert.equal(said("nl", "wiezen, against two"), "Maria en Lowie spelen samen voor 8 slagen. Al gehaald: 1. Jij en Jef spelen tegen. Slag 3: Jef kwam uit.");
-  assert.equal(said("nl", "wiezen, thirteen cards and you lead alone"), "Jij speelt abondance 10. Slag 1: jij komt uit.");
+  assert.equal(said("nl", "wiezen, thirteen cards and you lead alone"), "Jij speelt abondance\u00a010. Slag 1: jij komt uit.");
   assert.equal(said("nl", "wiezen, with a partner"), "Jij en Jef spelen samen voor 8 slagen. Al gehaald: 2. Slag 5: Lowie kwam uit.");
   assert.equal(said("nl", "a miserie of the sender"), "Jij speelt miserie. Slag 3: Maria kwam uit.");
   assert.equal(said("nl", "an open miserie of Jef"), "Jef speelt open miserie. Jij, Maria en Lowie spelen tegen. Slag 3: Maria kwam uit.");
   assert.equal(said("nl", "an open miserie of three"), "Jij, Jef en Lowie spelen open miserie. Slag 1: jij komt uit.");
   assert.equal(said("en", "a troel"), "Trull! Jef and Maria play for 8 tricks. Taken so far: 2. You and Lowie defend. Trick 3: Maria led.");
   assert.equal(said("fr", "wiezen, against two"), "Maria et Lowie jouent ensemble pour 8 plis. Déjà faits\u00a0: 1. Vous et Jef défendez. Pli\u00a03\u00a0: Jef a entamé.");
+});
+
+test("in French the page speaks of Maria as a woman", () => {
+  const alone = (declarer) => wordsIn("fr").whoPlays(changed("wiezen, against two", { contract: { type: "alone", declarers: [declarer], target: 5, tricks: [0, 1, 1, 0] } }));
+  assert.equal(alone(2), "Maria joue seule pour 5 plis. Déjà faits\u00a0: 1.");
+  assert.equal(alone(1), "Jef joue seul pour 5 plis. Déjà faits\u00a0: 1.");
 });
 
 test("whoever defends alone reads a sentence for one", () => {
@@ -203,12 +237,20 @@ test("the table says what is trump and where that comes from", () => {
   assert.equal(said(read("manillen, your partner holds the trick"), "fr"), "Atout pique | choix de Maria");
 });
 
-test("the page says who can no longer follow", () => {
-  const said = (language) => wordsIn(language).whoMisses(read("manillen, your partner holds the trick"));
-  assert.equal(said("nl"), "Maria heeft geen harten meer. Lowie heeft geen schoppen of klaveren meer.");
-  assert.equal(said("en"), "Maria has no hearts left. Lowie has no spades or clubs left.");
-  assert.equal(said("fr"), "Maria n’a plus de cœur. Lowie n’a plus de pique ni de trèfle.");
-  assert.equal(wordsIn("nl").whoMisses(read("manillen, you lead")), "");
+test("the page says who can no longer follow, and who still has a card that everybody saw", () => {
+  const said = (name, language = "nl") => wordsIn(language).othersHave(read(name)).join(" ");
+  const missing = "manillen, your partner holds the trick";
+  assert.equal(said(missing), "Maria heeft geen harten meer. Lowie heeft geen schoppen of klaveren meer.");
+  assert.equal(said(missing, "en"), "Maria has no hearts left. Lowie has no spades or clubs left.");
+  assert.equal(said(missing, "fr"), "Maria n’a plus de cœur. Lowie n’a plus de pique ni de trèfle.");
+  assert.equal(said("manillen, you lead"), "");
+  assert.equal(said("a troel"), "Maria heeft hartenaas en ruitenaas nog. Lowie heeft klaveren 4 nog.", "the ace of spades lies on the table");
+  assert.equal(said("a troel", "en"), "Maria still has the ace of hearts and the ace of diamonds. Lowie still has the 4 of clubs.");
+  assert.equal(said("a troel", "fr"), "Maria a encore l’as de cœur et l’as de carreau. Lowie a encore le 4 de trèfle.");
+  assert.equal(said("wiezen, with a partner"), "Jef heeft geen harten meer.", "the turned card was played");
+  assert.equal(said("an open miserie of Jef"), "", "the turned card lies in the open hand");
+  const four = changed("a troel", { contract: { ...EXAMPLES["a troel"].contract, target: 9 }, trump: "h", turned: "Jd" });
+  assert.equal(wordsIn("nl").othersHave(four).join(" "), "Maria heeft hartenaas en ruitenaas nog.", "all aces were Maria's, and the turned card fell");
 });
 
 test("the page says why some cards are not allowed, in the words of the app", () => {
@@ -355,7 +397,13 @@ test("the last line names both cards and what the cards themselves tell", () => 
   assert.equal(third({ ...lead, tip: "Ah", chosen: "Qs" }), "Hoger dan hartenaas heeft niemand nog, hoger dan schoppendame wel.");
   assert.equal(third({ ...lead, tip: "Qh", chosen: "9s", fallen: "Ah Kh" }), "Hoger dan hartendame heeft niemand nog, hoger dan schoppen 9 wel.");
   assert.equal(third({ ...lead, tip: "Qh", chosen: "9s" }), "Met hartendame loopt het gemiddeld beter af dan met schoppen 9.", "somebody has the ace of hearts");
-  assert.equal(third({ ...lead, tip: "7d", chosen: "9s" }), "Op ruiten 7 moeten ze troef bijspelen, op schoppen 9 niet.");
+  assert.equal(third({ ...lead, tip: "7d", chosen: "9s" }), "Met ruiten 7 vraag je troef, met schoppen 9 niet.");
+  assert.equal(third({ ...lead, tip: "7d", chosen: "9s" }, "en"), "With the 7 of diamonds you lead trumps, with the 9 of spades you don’t.");
+  assert.equal(third({ ...lead, tip: "7d", chosen: "9s" }, "fr"), "Avec le 7 de carreau, vous jouez atout, avec le 9 de pique non.");
+  const follow = { ...lead, tip: "Qh", chosen: "9h", play: "go_over same" };
+  assert.equal(third({ ...follow, table: "7h" }), "Over hartendame raken ze moeilijker dan over harten 9.");
+  assert.match(third({ ...follow, table: "7h 8h 2h" }), /gemiddeld/, "nobody plays after this");
+  assert.match(third({ ...follow, table: "Kh" }), /gemiddeld/, "neither goes over the king");
   const diamonds = [..."23456789TJQKA"].map((rank) => `${rank}d`).filter((each) => each !== "7d").join(" ");
   assert.equal(third({ ...lead, tip: "7d", chosen: "9s", fallen: diamonds }), "Hoger dan ruiten 7 heeft niemand nog, hoger dan schoppen 9 wel.", "nobody has a trump left");
   assert.match(third({ ...lead, tip: "9d", chosen: "7d", fallen: "8d" }), /gemiddeld/, "both are trumps");
@@ -374,6 +422,9 @@ test("in a miserie the last line is about staying under the others", () => {
   assert.equal(third({ tip: "5h", play: "lead_safe same", chosen: "9c" }), "Met harten 5 haal je de slag minder gauw dan met klaveren 9.");
   assert.match(third({ tip: "5h", play: "lead_safe same", chosen: "9c", fallen: "6h 7h 8h 9h Th Jh Qh Kh" }), /gemiddeld/, "fewer cards go over the 5 of hearts");
   assert.equal(third({ tip: "Ah", play: "shed_high same", chosen: "8c", table: "9s" }), "Hartenaas is hoger dan klaveren 8, dus die ben je liever kwijt.");
+  assert.equal(third({ tip: "5h", play: "duck same", chosen: "9h", table: "2h 3h" }), "Met harten 5 haal je de slag minder gauw dan met harten 9.");
+  assert.match(third({ tip: "5h", play: "duck same", chosen: "9h", table: "2h 3h 4h" }), /gemiddeld/, "both take the trick");
+  assert.match(third({ tip: "3h", play: "duck same", chosen: "5h", table: "6h 7h" }), /gemiddeld/, "neither can take the trick");
   assert.match(third({ tip: "9c", play: "lead_safe same", chosen: "5h" }), /gemiddeld/, "a lead is not to be rid of a card");
   assert.match(third({ tip: "8c", play: "spare same", chosen: "Ah", table: "9s" }), /gemiddeld/, "the lower one is not the one to be rid of");
 });

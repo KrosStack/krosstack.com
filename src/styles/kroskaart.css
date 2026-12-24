@@ -224,7 +224,8 @@ h2 {
 }
 
 [data-situation] span,
-[data-demand] span {
+[data-demand] span,
+[data-others] span {
   display: inline-block;
 }
 
@@ -559,6 +560,10 @@ h2 {
 .fallen ul {
   padding: 0;
   list-style: none;
+}
+
+[data-others] {
+  margin-top: 8px;
 }
 
 .fallen li {

@@ -9,6 +9,7 @@ export const suitOf = (card: Card) => Math.floor(card / 13);
 export const rankOf = (card: Card) => card % 13;
 
 export const TEN = 8;
+const ACE = 12;
 /** What a card counts for in manillen: the ten 5, and from the ace down 4, 3, 2 and 1. */
 export const pointsOf = (card: Card) => (rankOf(card) === TEN ? 5 : Math.max(0, rankOf(card) - TEN));
 
@@ -147,51 +148,106 @@ const shownIn = ({ table, cards, open }: Hand) => [...table.map(({ card }) => ca
 /** How many tricks were played before this one. The sender has not played yet. */
 export const tricksBefore = ({ contract, cards }: Pick<Hand, "contract" | "cards">) => (contract ? ALL_TRICKS : MANILLEN_HAND) - cards.length;
 
-/** How many play a contract. Everybody can say miserie, each for themselves. */
-const PLAYERS: Record<ContractType, readonly number[]> = {
-  together: [2], alone: [1], abondance: [1], miserie: [1, 2, 3, 4], open_miserie: [1, 2, 3, 4], solo: [1], solo_slim: [1], troel: [2],
+/** The cards that a player may still have, as far as everybody at the table can know. */
+export function mayHave(seat: Seat, hand: Hand): Card[] {
+  const lies = hand.open.find((each) => each.seat === seat);
+  return lies ? lies.cards : unseenIn(hand).filter((card) => !misses(hand, seat, card));
+}
+const unseenIn = (hand: Hand) => deckOf(hand.contract).filter((card) => !shownIn(hand).includes(card) && !hand.fallen.includes(card));
+/** Whether a player showed that they have no card of this suit any more. */
+const misses = ({ missing }: Hand, seat: Seat, card: Card) => missing.some((each) => each.seat === seat && each.suits.includes(suitOf(card)));
+
+/** Who got which card, as far as everybody saw: the dealer the turned one, and the two of a troel their aces. */
+function dealtTo({ trump, dealer, turned, contract }: Hand): { card: Card; seat: Seat }[] {
+  if (!contract) return [];
+  const { caller, declarers, target } = contract;
+  const partner = declarers.find((seat) => seat !== caller)!;
+  const aces = SUITS.map((_, suit) => ({ card: suit * 13 + ACE, seat: suit === trump && target === 8 ? partner : caller! }));
+  return [{ card: turned!, seat: dealer }, ...(caller === undefined ? [] : aces)];
+}
+/** The cards that everybody knows another player still has. An open hand speaks for itself. */
+export function stillWith(seat: Seat, hand: Hand): Card[] {
+  const unseen = unseenIn(hand);
+  return [...new Set(dealtTo(hand).filter((each) => each.seat === seat && unseen.includes(each.card)).map(({ card }) => card))];
+}
+
+/** How many play a contract and how many tricks they need. Everybody can say miserie, each for themselves. */
+const RULES: Record<ContractType, { players: readonly number[]; targets: readonly number[] }> = {
+  together: { players: [2], targets: [8] },
+  alone: { players: [1], targets: [5] },
+  abondance: { players: [1], targets: [9, 10, 11, 12] },
+  miserie: { players: [1, 2, 3, 4], targets: [0] },
+  open_miserie: { players: [1, 2, 3, 4], targets: [0] },
+  solo: { players: [1], targets: [ALL_TRICKS] },
+  solo_slim: { players: [1], targets: [ALL_TRICKS] },
+  // With four aces in one hand they need a trick more.
+  troel: { players: [2], targets: [8, 9] },
 };
 
-/** Whether the game can come to this hand. */
+/**
+ * Whether what stands in the code agrees with itself and with the rules, so that the page says nothing untrue. The app decides
+ * which cards manillen allows, and nobody can tell from a code who won which trick.
+ */
 function isPossible(hand: Hand): boolean {
   const { table, cards, allowed, tip, fallen, points, contract } = hand;
   const shown = shownIn(hand);
   if (new Set(shown).size !== shown.length || shown.some((card) => !(card < DECK))) return false;
-  if (fallen.length !== 4 * tricksBefore(hand) || !canBeMissing(hand)) return false;
+  if (fallen.length !== 4 * tricksBefore(hand) || !canBeMissing(hand) || !canLead(hand)) return false;
   const plays = [...allowed].map(([card, play]) => ({ card, ...play }));
   if (plays.some(({ reason, result }) => !reason || !result)) return false;
   // Only a card of the same suit can do the same as the tip.
   if (allowed.get(tip)?.result !== "same" || plays.some(({ card, result }) => result === "same" && suitOf(card) !== suitOf(tip))) return false;
   // Whoever has the suit that was led has to follow it, in both games.
-  const follows = (card: Card) => table.length > 0 && suitOf(card) === suitOf(table[0].card);
-  if (cards.some(follows) && !plays.every(({ card }) => follows(card))) return false;
-  // Whoever leads may choose any card, unless the contract asks for one of them.
-  if (!table.length && allowed.size !== cards.length && allowed.size !== 1) return false;
+  const following = cards.filter((card) => table.length > 0 && suitOf(card) === suitOf(table[0].card));
+  if (following.length && !plays.every(({ card }) => following.includes(card))) return false;
+  // Whoever leads may choose any card, but the partner in a troel opens with the ace or the heart that made them partner.
+  // Wiezen asks for nothing more than to follow.
+  const opensTroel = contract?.type === "troel" && !table.length && !tricksBefore(hand);
+  if ((contract || !table.length) && allowed.size !== (opensTroel ? 1 : following.length || cards.length)) return false;
   if (contract) return isPossibleInWiezen(hand, contract);
   return shown.every((card) => rankOf(card) >= LOWEST_IN_MANILLEN) && points?.[0]! + points?.[1]! === fallen.reduce((sum, card) => sum + pointsOf(card), 0);
 }
 
+/** How many cards a player still has. The sender has not played in this trick. */
+const countOf = (seat: Seat, { cards, table }: Hand) => cards.length - (table.some((each) => each.seat === seat) ? 1 : 0);
+
 /** Whether nobody shows a card of a suit that they are said to miss, and whoever did not follow in this trick misses that suit. */
-function canBeMissing({ table, open, missing }: Hand): boolean {
-  const misses = (seat: Seat, card: Card) => missing.some((each) => each.seat === seat && each.suits.includes(suitOf(card)));
+function canBeMissing(hand: Hand): boolean {
+  const { table, open } = hand;
   return (
-    missing.every(({ suits }) => suits.length < SUITS.length) &&
-    !open.some(({ seat, cards }) => cards.some((card) => misses(seat, card))) &&
-    table.every(({ seat, card }) => !misses(seat, card) && (suitOf(card) === suitOf(table[0].card) || misses(seat, table[0].card)))
+    !open.some(({ seat, cards }) => cards.some((card) => misses(hand, seat, card))) &&
+    table.every(({ seat, card }) => !misses(hand, seat, card) && (suitOf(card) === suitOf(table[0].card) || misses(hand, seat, table[0].card))) &&
+    // Somebody has each of the other cards, and everybody has enough of them.
+    unseenIn(hand).every((card) => SEATS.slice(1).some((seat) => mayHave(seat, hand).includes(card))) &&
+    SEATS.slice(1).every((seat) => mayHave(seat, hand).length >= countOf(seat, hand))
   );
 }
 
-function isPossibleInWiezen({ trump, table, cards, open, dealer, turned }: Hand, { type, declarers, target, tricks, caller }: Contract): boolean {
+/** Whether this trick can start where it did. After the first one somebody leads who has won a trick, which only wiezen tells. */
+function canLead(hand: Hand): boolean {
+  const { table, dealer, contract } = hand;
+  const leader = ((SEATS.length - table.length) % SEATS.length) as Seat;
+  if (tricksBefore(hand)) return !contract || contract.tricks[leader] > 0;
+  if (contract?.type === "troel") return contract.declarers.includes(leader) && leader !== contract.caller;
+  if (contract && ["abondance", "solo", "solo_slim"].includes(contract.type)) return leader === contract.declarers[0];
+  return leader === (dealer + 1) % SEATS.length;
+}
+
+function isPossibleInWiezen(hand: Hand, { type, declarers, target, tricks, caller }: Contract): boolean {
+  const { trump, table, cards, open, fallen, dealer, turned } = hand;
   const isMiserie = type === "miserie" || type === "open_miserie";
-  const hasPlayed = (seat: Seat) => table.some((each) => each.seat === seat);
+  const dealt = dealtTo(hand);
   const holders = [{ seat: 0, cards }, ...open, ...table.map(({ seat, card }) => ({ seat, cards: [card] }))];
+  const holderOf = (card: Card) => holders.find((each) => each.cards.includes(card))?.seat;
   return (
-    PLAYERS[type].includes(declarers.length) && (caller === undefined || declarers.includes(caller)) &&
-    isMiserie === (trump === null) && isMiserie === (target === 0) && target <= ALL_TRICKS &&
+    RULES[type].players.includes(declarers.length) && RULES[type].targets.includes(target) && isMiserie === (trump === null) &&
+    (caller === undefined || declarers.includes(caller)) &&
+    // A miserie stops when everybody who plays it has a trick.
+    (!isMiserie || declarers.some((seat) => !tricks[seat])) &&
     tricks.reduce((sum, each) => sum + each, 0) + cards.length === ALL_TRICKS &&
-    open.every((each) => each.cards.length === cards.length - (hasPlayed(each.seat) ? 1 : 0)) &&
-    // The dealer got the turned card.
-    turned! < DECK && holders.every((each) => each.seat === dealer || !each.cards.includes(turned!)) &&
+    open.every((each) => each.cards.length === countOf(each.seat, hand)) &&
+    dealt.every(({ card, seat }) => fallen.includes(card) || (holderOf(card) === undefined ? seat !== 0 && mayHave(seat, hand).includes(card) : holderOf(card) === seat)) &&
+    dealt.every(({ card, seat }) => card !== turned || seat === dealer) &&
     // Trump is the turned suit in the two lowest contracts. A solo slim of an old version of the app could name another.
     (!["together", "alone"].includes(type) || suitOf(turned!) === trump)
   );

@@ -1,6 +1,6 @@
 // What the page of KrosKaart says. The sentences about the game are the app's own (words.json, see the README), and those
 // below only exist on the page. Dutch, English and French, as in the app.
-import { SEATS, SUITS, TEN, deckOf, pointsOf, rankOf, suitOf, tricksBefore, type Card, type Contract, type Hand, type Reason, type Seat } from "./hand.ts";
+import { SEATS, SUITS, TEN, mayHave, pointsOf, rankOf, stillWith, suitOf, tricksBefore, type Card, type Contract, type Hand, type Reason, type Seat } from "./hand.ts";
 import WORDS from "./words.json" with { type: "json" };
 
 export const LANGUAGES = ["nl", "en", "fr"] as const;
@@ -38,6 +38,7 @@ interface PageTexts {
   /** What fell in the tricks before this one, and who can no longer follow. */
   fallen: string;
   missing: (name: string, suits: string[]) => string;
+  still: (name: string, cards: string) => string;
   taken: (tricks: number) => string;
   /** The sender is always one of them, and the only one when the other three play. */
   against: (names: string, isAlone: boolean) => string;
@@ -104,6 +105,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     fourAces: (name) => `4 azen bij ${name}`,
     fallen: "Zie wat al gevallen is",
     missing: (name, suits) => `${name} heeft geen ${suits.join(" of ")} meer.`,
+    still: (name, cards) => `${name} heeft ${cards} nog.`,
     taken: (tricks) => `Al gehaald: ${tricks}.`,
     against: (names, isAlone) => `${names} ${isAlone ? "speelt" : "spelen"} tegen.`,
     partOfTrick: "Op tafel",
@@ -122,7 +124,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     equals: (cards, isOne) => `${capital(cards)} ${isOne ? "is" : "zijn"} even goed.`,
     wins: (tip, card) => `Met ${tip} is de slag van jou, met ${card} niet.`,
     highest: (card, other, whose) => `Met ${card} ligt jouw kaart het hoogst, met ${other} die van ${whose}.`,
-    drawsTrumps: (tip, card) => `Op ${tip} moeten ze troef bijspelen, op ${card} niet.`,
+    drawsTrumps: (tip, card) => `Met ${tip} vraag je troef, met ${card} niet.`,
     master: (tip, card) => `Hoger dan ${tip} heeft niemand nog, hoger dan ${card} wel.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} telt ${tipPoints}\u00a0${tipPoints === 1 ? "punt" : "punten"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is hoger dan ${card}, dus die ben je liever kwijt.`,
@@ -180,6 +182,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     fourAces: (name) => `4 aces with ${name}`,
     fallen: "See what has been played",
     missing: (name, suits) => `${name} has no ${suits.join(" or ")} left.`,
+    still: (name, cards) => `${name} still has ${cards}.`,
     taken: (tricks) => `Taken so far: ${tricks}.`,
     against: (names) => `${names} defend.`,
     partOfTrick: "On the table",
@@ -198,7 +201,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     equals: (cards, isOne) => `${capital(cards)} ${isOne ? "is" : "are"} just as good.`,
     wins: (tip, card) => `With ${tip} the trick is yours, with ${card} it is not.`,
     highest: (card, other, whose) => `With ${card} your card is the highest, with ${other} it is ${whose}’s.`,
-    drawsTrumps: (tip, card) => `On ${tip} they have to play trumps, on ${card} they do not.`,
+    drawsTrumps: (tip, card) => `With ${tip} you lead trumps, with ${card} you don’t.`,
     master: (tip, card) => `Nobody has a higher card than ${tip} left, but somebody does have one above ${card}.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} counts ${tipPoints}\u00a0${tipPoints === 1 ? "point" : "points"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is higher than ${card}, so you would rather be rid of it.`,
@@ -256,6 +259,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     fourAces: (name) => `4 as chez ${name}`,
     fallen: "Voir les cartes déjà jouées",
     missing: (name, suits) => `${name} n’a plus de ${suits.join(" ni de ")}.`,
+    still: (name, cards) => `${name} a encore ${cards}.`,
     taken: (tricks) => `Déjà faits\u00a0: ${tricks}.`,
     against: (names) => `${names} défendez.`,
     partOfTrick: "Sur la table",
@@ -274,7 +278,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     equals: (cards, isOne) => `${capital(cards)} ${isOne ? "convient" : "conviennent"} tout aussi bien.`,
     wins: (tip, card) => `Avec ${tip}, le pli est à vous, avec ${card} non.`,
     highest: (card, other, whose) => `Avec ${card}, votre carte est la plus haute, avec ${other}, c’est celle de ${whose}.`,
-    drawsTrumps: (tip, card) => `Sur ${tip}, ils doivent jouer atout, sur ${card} non.`,
+    drawsTrumps: (tip, card) => `Avec ${tip}, vous jouez atout, avec ${card} non.`,
     master: (tip, card) => `Personne n’a plus haut que ${tip}, mais bien plus haut que ${card}.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} compte ${tipPoints}\u00a0${tipPoints > 1 ? "points" : "point"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `Entre ${tip} et ${card}, mieux vaut garder la plus petite carte.`,
@@ -316,6 +320,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The names around the table, the same in every language. */
 const PLAYERS = ["", "Jef", "Maria", "Lowie"];
+const MARIA = 2;
 /** What stands on the corner of a card, and what a card is called, for the four above the ten. */
 const COURTS = ["jack", "queen", "king", "ace"] as const;
 const QUEEN = 10;
@@ -338,17 +343,9 @@ const beats = (card: Card, other: Card, game: Game) =>
   suitOf(card) === suitOf(other) ? strength(card, game) > strength(other, game) : suitOf(card) === game.trump;
 /** The highest card on the table, and who played it. */
 const highestOf = (hand: Hand) => hand.table.reduce((best, each) => (beats(each.card, best.card, hand) ? each : best));
-/** The cards that a player may still have, as far as everybody at the table can know. */
-function mayHave(seat: Seat, { contract, cards, table, fallen, open, missing }: Hand): Card[] {
-  const shown = open.find((each) => each.seat === seat);
-  if (shown) return shown.cards;
-  const seen = [...cards, ...fallen, ...table.map(({ card }) => card), ...open.flatMap((each) => each.cards)];
-  const gone = missing.find((each) => each.seat === seat)?.suits ?? [];
-  return deckOf(contract).filter((card) => !seen.includes(card) && !gone.includes(suitOf(card)));
-}
-/** Whether somebody who still has to play may go over a card that the sender plays now. */
-const canBeBeaten = (card: Card, hand: Hand) =>
-  SEATS.slice(1, SEATS.length - hand.table.length).some((seat) => mayHave(seat, hand).some((other) => beats(other, card, hand)));
+/** What may still come after the sender in this trick. */
+const toCome = (hand: Hand) => SEATS.slice(1, SEATS.length - hand.table.length).flatMap((seat) => mayHave(seat, hand));
+const canBeBeaten = (card: Card, hand: Hand) => toCome(hand).some((other) => beats(other, card, hand));
 
 /** In these contracts the last card that was dealt makes trump. In the others the player chooses it. */
 const IS_TURNED: readonly Contract["type"][] = ["together", "alone", "solo_slim"];
@@ -357,9 +354,8 @@ const IS_TURNED: readonly Contract["type"][] = ["together", "alone", "solo_slim"
 const GAINS: readonly Reason[] = ["win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come"];
 /** With these they are for the other side. */
 const GIVES: readonly Reason[] = ["give_little", "cheapest"];
-/** In a miserie: a high card goes away, or a low one has to stay under the others. */
+/** With these a miserie is helped when a high card goes. */
 const SHEDS: readonly Reason[] = ["shed_high", "spare", "duck"];
-const LOW: readonly Reason[] = ["let_them_take", "lead_safe"];
 
 /** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
 const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
@@ -408,6 +404,7 @@ export function wordsIn(language: Language) {
   }
 
   function contractWords({ type, declarers }: Contract, me: boolean): string {
+    if (type === "alone" && declarers[0] === MARIA) return words.contract_alone_she;
     if (type !== "miserie" && type !== "open_miserie") return words[me ? `contract_${type}_you` as const : `contract_${type}` as const];
     const many = declarers.length > 1;
     return words[`contract_${type}_${me ? (many ? "many_you" : "you") : many ? "many" : "one"}`];
@@ -448,8 +445,12 @@ export function wordsIn(language: Language) {
     return `${language === "nl" ? "de" : "the"}\u00a0${rank}`;
   }
 
-  /** Who can no longer follow, for everybody who shows that. */
-  const whoMisses = ({ missing }: Hand) => missing.map(({ seat, suits }) => texts.missing(nameOf(seat), suits.map(suit))).join(" ");
+  /** What everybody knows about the cards of the others: who can no longer follow, and who still has a card that they showed. */
+  function othersHave(hand: Hand): string[] {
+    const missing = hand.missing.map(({ seat, suits }) => texts.missing(nameOf(seat), suits.map(suit)));
+    const still = SEATS.slice(1).map((seat) => ({ seat, cards: stillWith(seat, hand) })).filter(({ cards }) => cards.length);
+    return [...missing, ...still.map(({ seat, cards }) => texts.still(nameOf(seat), joined(cards.map(cardName))))];
+  }
 
   /** Why some cards are not allowed, in the words that the app has above the hand. Nothing when all of them are. */
   function demand({ cards, allowed: plays, table, trump }: Hand): string {
@@ -475,25 +476,26 @@ export function wordsIn(language: Language) {
     const { tip, trump, contract, table } = hand;
     const names = [cardName(tip), cardName(card)] as const;
     const isMiserie = contract?.target === 0;
-    if (table.length) {
-      const best = highestOf(hand);
-      const [takes, wouldTake] = [tip, card].map((each) => beats(each, best.card, hand));
+    // Whoever leads has the trick until somebody goes over it.
+    const best = table.length ? highestOf(hand) : undefined;
+    const [takes, wouldTake] = [tip, card].map((each) => !best || beats(each, best.card, hand));
+    if (best) {
       if (takes && !wouldTake) return table.length === 3 ? texts.wins(...names) : texts.highest(...names, nameOf(best.seat));
       if (isMiserie && wouldTake && !takes) return texts.highest(names[1], names[0], nameOf(best.seat));
     }
-    const others = SEATS.slice(1).flatMap((seat) => mayHave(seat, hand));
+    const others = toCome(hand);
     const [above, aboveCard] = [tip, card].map((each) => new Set(others.filter((other) => suitOf(other) === suitOf(each) && beats(other, each, hand))).size);
     const isSameSuit = suitOf(tip) === suitOf(card);
     const isHigher = strength(tip, hand) > strength(card, hand);
     if (isMiserie) {
       if (isHigher) return isSameSuit ? texts.saferLater(...names) : SHEDS.includes(reason) ? texts.betterGone(...names) : "";
-      return isSameSuit || (LOW.includes(reason) && above > aboveCard) ? texts.winsLess(...names) : "";
+      return takes && above > aboveCard ? texts.winsLess(...names) : "";
     }
     const [mine, other] = contract ? [0, 0] : [pointsOf(tip), pointsOf(card)];
     const points = texts.points(names[0], mine, names[1], other);
     if ((GAINS.includes(reason) && mine > other) || (GIVES.includes(reason) && mine < other)) return points;
     if (isWorthMore(card, tip, hand)) return texts.keeps(...names);
-    if (isSameSuit && above < aboveCard) return texts.harderToBeat(...names);
+    if (takes && isSameSuit && above < aboveCard) return texts.harderToBeat(...names);
     if (table.length) return "";
     if (!isSameSuit && suitOf(tip) === trump && others.some((each) => suitOf(each) === trump)) return texts.drawsTrumps(...names);
     if (!above && aboveCard) return texts.master(...names);
@@ -519,7 +521,7 @@ export function wordsIn(language: Language) {
     return equals.length ? texts.equals(joined(equals), equals.length === 1) : "";
   }
 
-  return { words, texts, nameOf, indexOf, cardName, suitName: suit, whoPlays, situation, trumpIs, trumpFrom, whoMisses, demand, answerTo, openHand: (seat: Seat) => fill(words.open_hand, nameOf(seat)) };
+  return { words, texts, nameOf, indexOf, cardName, suitName: suit, whoPlays, situation, trumpIs, trumpFrom, othersHave, demand, answerTo, openHand: (seat: Seat) => fill(words.open_hand, nameOf(seat)) };
 }
 
 /** Whether a seat is on the side of whoever sent the hand. */

@@ -16,6 +16,7 @@ const KEYS = [
   "card_jack", "card_queen", "card_king", "card_ace", "rank_jack", "rank_queen", "rank_king", "rank_ace",
   ...REASONS.map((reason) => `why_${reason}`),
   ...CONTRACTS.filter((type) => !SEVERAL_PLAY.includes(type)).flatMap((type) => [`contract_${type}`, `contract_${type}_you`]),
+  "contract_alone_she",
   ...SEVERAL_PLAY.flatMap((type) => ["one", "many", "you", "many_you"].map((who) => `contract_${type}_${who}`)),
 ];
 

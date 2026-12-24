@@ -13,7 +13,7 @@ const FIGURES = import.meta.glob<string>("../kroskaart/courts/*.webp", { eager: 
 const IN_A_ROW = 6;
 const FLIGHT_MS = 260;
 
-const { words, texts, nameOf, indexOf, cardName, suitName, whoPlays, situation, trumpIs, trumpFrom, whoMisses, demand, openHand, answerTo } = wordsIn(document.documentElement.lang as Language);
+const { words, texts, nameOf, indexOf, cardName, suitName, whoPlays, situation, trumpIs, trumpFrom, othersHave, demand, openHand, answerTo } = wordsIn(document.documentElement.lang as Language);
 const table = one(document, "[data-hand]");
 const poster = one(document, "[data-poster]");
 
@@ -93,7 +93,7 @@ function layFallen(hand: Hand): void {
     line.append(drawSuit(suit), cards.map(indexOf).join(" "));
     one(fallen, "ul").append(line);
   }
-  one(fallen, "[data-missing]").textContent = whoMisses(hand);
+  write("[data-others]", othersHave(hand));
   fallen.hidden = false;
 }
 
