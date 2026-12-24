@@ -103,6 +103,11 @@ test("the bare address of an app opens its own page, or else its card on the hom
   }
 });
 
+test("a shared puzzle opens, and a day without one opens KrosWoord's own page", { skip }, async () => {
+  for (const path of ["/kroswoord/2026-12-24/", "/kroswoord/2026-12-24/preview.png"]) assert.equal((await get(path)).status, 200, path);
+  assert.deepEqual(await get("/kroswoord/2099-01-01/"), { status: 302, location: "https://krosstack.com/kroswoord/" });
+});
+
 test("www. goes to the same page without it", { skip }, async () => {
   assert.deepEqual(await get("/nl/", "www.krosstack.com"), { status: 301, location: "https://krosstack.com/nl/" });
 });

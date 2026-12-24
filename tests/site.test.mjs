@@ -25,10 +25,11 @@ const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "
 const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
 const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
+const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8")).map(({ date }) => `/kroswoord/${date}/`);
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS];
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, "/kroswoord/", ...PUZZLES];
   assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
 });
 
@@ -64,9 +65,12 @@ test("each page names itself and the same page in the other language", () => {
   }
 });
 
-test("only the page at / follows the device's language", () => {
-  const forwarding = htmlFiles.filter((file) => read(file).includes("location.replace")).map(addressOf);
-  assert.deepEqual(forwarding, ["/"]);
+test("only / (the device's language), /kroswoord/ (today's puzzle) and a puzzle of a day to come send visitors on", () => {
+  const sendsOn = (file) => /\blocation(?:\.href)?=[^=]|\blocation\.(?:replace|assign)\(/.test(read(file));
+  assert.deepEqual(htmlFiles.filter(sendsOn).map(addressOf).sort(), ["/", "/kroswoord/"]);
+  const scripts = files.filter((file) => file.endsWith(".js") && sendsOn(file)).map((file) => file.split("/").at(-1));
+  const loading = htmlFiles.filter((file) => scripts.some((script) => read(file).includes(script)));
+  assert.deepEqual(loading.map(addressOf).sort(), PUZZLES.toSorted());
 });
 
 test("the policy of every app can be opened from every page, in the page's language", () => {
@@ -96,11 +100,11 @@ test("every page says who is behind the site", () => {
   }
 });
 
-test("search engines get every public page, and not the testers' pages", () => {
+test("search engines get every public page, and not the pages behind a shared link", () => {
   const listed = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES].map((address) => SITE.url + address);
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, "/kroswoord/"].map((address) => SITE.url + address);
   assert.deepEqual(listed.sort(), expected.sort());
-  for (const address of FOR_TESTERS) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
+  for (const address of [...FOR_TESTERS, ...PUZZLES]) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
 });
 
 test("AdMob finds the seller line it looks for", () => {

@@ -1,0 +1,24 @@
+---
+// Who is behind a page that an app's shared link opens. Belgian law asks for the same details as on the rest of the
+// site (see Footer.astro), but here they stand in one quiet line, because the page belongs to the app.
+import { APP_NAMES, policyLink, type AppId } from "../apps";
+import { pathOf } from "../locales";
+import { SITE, mailHref } from "../site";
+
+interface Props {
+  app: AppId;
+}
+
+const { app } = Astro.props;
+---
+
+<footer>
+  <p>
+    {APP_NAMES[app]} is gemaakt door <a href={pathOf("home", "nl")}>{SITE.name}</a>, eenmanszaak van {SITE.owner},{" "}
+    {SITE.street}, {SITE.postalCode} {SITE.city}, België. <a href={mailHref}>{SITE.email}</a>, {SITE.vat}.
+  </p>
+  <p>
+    Hier staan geen cookies en geen reclame. <a href={pathOf("privacy", "nl")}>Privacy van deze website</a>,{" "}
+    <a href={policyLink(app, "nl")}>privacy van de app</a>.
+  </p>
+</footer>
