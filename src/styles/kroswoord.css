@@ -332,6 +332,14 @@ a.main {
 .next {
   font-size: 20px;
 }
+.next pre {
+  margin-top: 8px;
+  font: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-user-select: all;
+  user-select: all;
+}
 a {
   color: inherit;
   font-weight: 700;

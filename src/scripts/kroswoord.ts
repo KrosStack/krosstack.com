@@ -30,7 +30,8 @@ const FURTHEST_AHEAD_MS = 14 * 60 * 60 * 1000;
 
 const main = one(document, "main");
 const puzzle: Puzzle = JSON.parse(main.dataset.puzzle ?? "");
-// A puzzle opens on its own day, as in the app. An address of a later day leads to today's.
+// The address of a day that has not come yet leads to today's puzzle. The day counts as soon as it has begun somewhere,
+// not on the visitor's own clock: a friend further east may have sent it just after their midnight.
 if (puzzle.date > new Date(Date.now() + FURTHEST_AHEAD_MS).toISOString().slice(0, 10)) location.replace("/kroswoord/");
 
 const scene = one<SVGSVGElement>(main, ".scene");
@@ -274,7 +275,7 @@ shuffle.addEventListener("click", () => {
     [spots[i], spots[other]] = [spots[other], spots[i]];
   }
   tray.replaceChildren(...spots);
-  draw();
+  drawStill();
   tiles.forEach((tile, i) => {
     const after = tile.getBoundingClientRect();
     if (windows.includes(i) || calm.matches) return;
@@ -321,20 +322,40 @@ async function finish(): Promise<void> {
   prepareShare(share, shareText({ ...puzzle, day: puzzle.short, seconds }));
 }
 
+type Outcome = "sent" | "copied" | "refused";
+
+/** Offers the text to the visitor's apps, or copies it. Some browsers inside an app allow neither. */
+async function send(text: string): Promise<Outcome> {
+  try {
+    if (navigator.share) {
+      await navigator.share({ text });
+      return "sent";
+    }
+  } catch (problem) {
+    if (problem instanceof DOMException && problem.name === "AbortError") return "sent"; // Closed by the visitor.
+    console.warn("Sharing did not work, so the text is copied", problem);
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return "copied";
+  } catch (problem) {
+    console.warn("Copying did not work, so the text is shown", problem);
+    return "refused";
+  }
+}
+
 function prepareShare(share: HTMLButtonElement, text: string): void {
   const label = one(share, "[data-share-label]");
   const wording = label.textContent;
+  const byHand = one(end, "[data-by-hand]");
   share.addEventListener("click", async () => {
-    if (navigator.share) {
-      // Closing the share sheet without a choice is not a failure.
-      await navigator.share({ text }).catch(() => {});
-      return;
+    const outcome = await send(text);
+    if (outcome === "copied") {
+      label.textContent = "Gekopieerd, plak het in je chat";
+      setTimeout(() => (label.textContent = wording), COPIED_FOR_MS);
+    } else if (outcome === "refused") {
+      one(byHand, "pre").textContent = text;
+      byHand.hidden = false;
     }
-    await navigator.clipboard.writeText(text);
-    label.textContent = "Gekopieerd, plak het in je chat";
-    setTimeout(() => (label.textContent = wording), COPIED_FOR_MS);
   });
 }
-
-one(end, "[data-android]").hidden = isApple;
-one(end, "[data-apple]").hidden = !isApple;

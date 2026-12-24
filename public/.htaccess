@@ -20,5 +20,6 @@ Options -Indexes
 # KrosWoord keeps sending links after the last puzzle in src/kroswoord/days.json. A day without a page opens /kroswoord/.
 <IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^kroswoord/\d{4}-\d\d-\d\d(/.*)?$ https://krosstack.com/kroswoord/ [R=302,L]
 </IfModule>

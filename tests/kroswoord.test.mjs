@@ -1,7 +1,7 @@
 // KrosWoord on the website: the rules of a word, the data that comes from the app, and the built pages in dist/ (run
 // `npm run build` first). A shared link must show the same letters as the app, and never the answer.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -91,13 +91,30 @@ test("a chat gets the question and a picture, and nobody gets the answer", () =>
   for (const word of PLAYED.words) assert.ok(!html.includes(word), word);
 });
 
+/** The page of a puzzle and every script and style it loads, also through another one. */
+function everythingOf(date) {
+  const parts = [page(date)];
+  const seen = new Set();
+  for (const part of parts) {
+    for (const [, file] of part.matchAll(/([\w.-]+\.(?:js|css))\b/g)) {
+      const path = join(DIST, "_astro", file);
+      if (seen.has(file) || !existsSync(path)) continue;
+      seen.add(file);
+      parts.push(readFileSync(path, "utf8"));
+    }
+  }
+  assert.ok([...seen].some((file) => file.endsWith(".js")) && [...seen].some((file) => file.endsWith(".css")), [...seen].join());
+  return parts.join("\n");
+}
+
 test("the pages keep nothing on the device and ask no other server for anything", () => {
-  const scripts = readdirSync(join(DIST, "_astro")).filter((file) => file.endsWith(".js") && page(PLAYED.date).includes(file));
-  assert.ok(scripts.length > 0);
-  const source = page(PLAYED.date) + scripts.map((file) => readFileSync(join(DIST, "_astro", file), "utf8")).join("\n");
-  for (const way of ["localStorage", "sessionStorage", "indexedDB", "cookie", "fetch(", "XMLHttpRequest", "sendBeacon"]) {
+  const source = everythingOf(PLAYED.date);
+  for (const way of ["localStorage", "sessionStorage", "indexedDB", "cookie=", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket"]) {
     assert.ok(!source.includes(way), way);
   }
-  const loaded = [...page(PLAYED.date).matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)="(https?:[^"]*)"/g)].map((match) => match[1]);
-  assert.deepEqual(loaded, [`https://krosstack.com/kroswoord/${PLAYED.date}/`], "only the page's own address");
+  // Both are only links that somebody has to tap.
+  const hosts = new Set([...source.matchAll(/(?:https?:|["'(=])\/\/([\w.-]+)/g)].map((match) => match[1]));
+  assert.deepEqual([...hosts].sort(), ["krosstack.com", "play.google.com"]);
+  const loaded = [...source.matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)="((?:https?:)?\/\/[^"]*)"/g), ...source.matchAll(/(?:url\(|@import\s*)["']?((?:https?:)?\/\/[^"')]*)/g)];
+  assert.deepEqual(loaded.map((match) => match[1]), [`https://krosstack.com/kroswoord/${PLAYED.date}/`], "only the page's own address");
 });
