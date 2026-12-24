@@ -1,6 +1,6 @@
 // Plays the puzzle on /kroswoord/<date>/. The letters lie in the street; a tapped letter flies into the first empty
 // window, and a word that is right lifts the house one floor out of the street. Nothing is stored or sent.
-import { emptyWindows, place, shareText, takeBack, timeText, wordHash, wordIn, type Windows } from "../kroswoord/game";
+import { emptyWindows, place, replyText, takeBack, timeText, wordHash, wordIn, type Windows } from "../kroswoord/game";
 import type { Step } from "../kroswoord/days";
 import { groundAt, viewAt } from "../kroswoord/house";
 import { one } from "./dom";
@@ -9,7 +9,6 @@ import { Glide, calm } from "./motion";
 interface Puzzle {
   date: string;
   short: string;
-  question: string;
   weekday: number;
   words: number[];
   steps: Step[];
@@ -44,6 +43,7 @@ const progress = one(main, ".progress");
 const clock = one(progress, ".clock");
 const count = one(progress, ".count");
 const stuck = one(main, ".stuck");
+const giveLetter = one<HTMLButtonElement>(stuck, "button");
 const clear = one<HTMLButtonElement>(main, "[data-tool=clear]");
 const shuffle = one<HTMLButtonElement>(main, "[data-tool=shuffle]");
 const play = one(main, ".play");
@@ -55,6 +55,8 @@ one(end, "[data-android]").hidden = isApple;
 one(end, "[data-apple]").hidden = !isApple;
 
 let solved = 0;
+/** For each word, whether its first letter was given. */
+const helped = puzzle.words.map(() => false);
 let windows: Windows = emptyWindows(puzzle.words[0]);
 let tiles = [...tray.querySelectorAll<HTMLButtonElement>(".tile")];
 /** While a word is being judged or the house rises, nothing can be tapped. */
@@ -91,7 +93,7 @@ function stopClock(): void {
 
 function showTime(): void {
   clock.textContent = timeText(elapsedMs() / 1000);
-  if (stuck.hidden && !isApple && !isBusy && elapsedMs() - foundAtMs > STUCK_AFTER_MS) {
+  if (stuck.hidden && !isBusy && elapsedMs() - foundAtMs > STUCK_AFTER_MS) {
     stuck.hidden = false;
     drawStill();
   }
@@ -242,6 +244,7 @@ async function judge(word: string): Promise<void> {
   tray.replaceChildren();
   solved++;
   stuck.hidden = true;
+  stuck.replaceChildren(giveLetter);
   foundAtMs = elapsedMs();
   if (solved === puzzle.words.length) return finish();
   count.textContent = `${solved + 1}/${puzzle.words.length}`;
@@ -269,6 +272,14 @@ tray.addEventListener("click", (event) => {
   change(windows.includes(letter) ? takeBack(windows, letter) : place(windows, letter));
 });
 clear.addEventListener("click", () => change(emptyWindows(windows.length)));
+giveLetter.addEventListener("click", () => {
+  const { first, letters } = step();
+  helped[solved] = true;
+  // Other words than the app's may be right too, so this is advice.
+  stuck.textContent = `Begin eens met een ${first.toUpperCase()}`;
+  drawStill();
+  tiles[letters.indexOf(first)].focus({ preventScroll: true });
+});
 shuffle.addEventListener("click", () => {
   if (isBusy) return;
   const spots = [...tray.children];
@@ -323,7 +334,7 @@ async function finish(): Promise<void> {
   end.hidden = false;
   const share = one<HTMLButtonElement>(end, "[data-share]");
   share.focus({ preventScroll: true });
-  prepareShare(share, shareText({ ...puzzle, day: puzzle.short, seconds }));
+  prepareShare(share, replyText({ ...puzzle, day: puzzle.short, helped, seconds }));
 }
 
 type Outcome = "sent" | "copied" | "refused";

@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { emptyWindows, place, shareText, takeBack, timeText, wordHash, wordIn } from "../src/kroswoord/game.ts";
+import { emptyWindows, place, replyText, takeBack, timeText, wordHash, wordIn } from "../src/kroswoord/game.ts";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
 const DAYS = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8"));
@@ -34,22 +34,27 @@ test("a time reads as in the app", () => {
   assert.deepEqual([0, 75.9, 3723].map(timeText), ["0:00", "1:15", "1:02:03"]);
 });
 
-test("a result reads as in the app, with another colour for the new letter", () => {
-  const result = { question: "Welk woord maak jij van R G E B?", day: "24/12", weekday: 4, words: [4, 5, 6, 7, 8], seconds: 98, address: "https://krosstack.com/kroswoord/2026-12-24/" };
+test("a reply starts with the result, and its squares are those of the app", () => {
+  const result = { day: "24/12", weekday: 4, words: [4, 5, 6, 7, 8], helped: [false, false, false, false, false], seconds: 98, address: "https://krosstack.com/kroswoord/2026-12-24/" };
   assert.equal(
-    shareText(result),
+    replyText(result),
     [
-      "Welk woord maak jij van R G E B?",
+      "Alle vijf in 1:38, zonder hints",
       "🟧🟧🟧🟧",
       "🟧🟧🟧🟧🟦",
       "🟧🟧🟧🟧🟧🟦",
       "🟧🟧🟧🟧🟧🟧🟦",
       "🟧🟧🟧🟧🟧🟧🟧🟦",
-      "KrosWoord 24/12: alle vijf in 1:38, zonder hints",
+      "KrosWoord 24/12",
       "https://krosstack.com/kroswoord/2026-12-24/",
     ].join("\n"),
   );
-  assert.equal(shareText({ ...result, weekday: 1, words: [4, 5] }).split("\n")[2], "🟦🟦🟦🟦🟨", "the blue house of Monday");
+  const [, , second] = replyText({ ...result, weekday: 1 }).split("\n");
+  assert.equal(second, "🟦🟦🟦🟦🟨", "the blue house of Monday");
+  const [once, first] = replyText({ ...result, helped: [true, false, false, false, false] }).split("\n");
+  assert.deepEqual([once, first], ["Alle vijf in 1:38, met 1 hint", "⬛🟧🟧🟧"]);
+  const [twice, , , , fourth] = replyText({ ...result, helped: [true, false, false, true, false] }).split("\n");
+  assert.deepEqual([twice, fourth], ["Alle vijf in 1:38, met 2 hints", "⬛🟧🟧🟧🟧🟧🟦"]);
 });
 
 test("there is a puzzle for every day from the app's first one on", () => {
@@ -61,7 +66,8 @@ test("there is a puzzle for every day from the app's first one on", () => {
 test("every word has the letters of the one before and one more", () => {
   for (const { date, steps } of DAYS) {
     assert.equal(steps.length, 5, date);
-    steps.forEach(({ letters, fresh, accepted }, i) => {
+    steps.forEach(({ letters, fresh, first, accepted }, i) => {
+      assert.ok(first.length === 1 && letters.includes(first), `${date}, word ${i + 1} starts with ${first}`);
       assert.ok(accepted.length > 0 && accepted.every((hash) => /^[0-9a-f]{10}$/.test(hash)), `${date}, word ${i + 1}`);
       if (i === 0) assert.equal(fresh, null, date);
       else assert.equal(sorted(letters.slice(0, fresh) + letters.slice(fresh + 1)), sorted(steps[i - 1].letters), `${date}, word ${i + 1}`);
@@ -74,16 +80,17 @@ test("the letters lie as in the app, and the words of the app are right", async 
   PLAYED.letters.forEach((letters, i) => assert.equal(steps[i].letters, letters));
   for (const [i, word] of PLAYED.words.entries()) {
     assert.ok(steps[i].accepted.includes(await wordHash(PLAYED.date, word)), word);
+    assert.equal(steps[i].first, word[0]);
     assert.ok(!steps[i].accepted.includes(await wordHash(PLAYED.date, steps[i].letters)), steps[i].letters);
   }
 });
 
-test("a chat gets the question and a picture, and nobody gets the answer", () => {
-  for (const { date, steps } of DAYS) {
+test("a chat gets the day and a picture, and nobody gets the answer", () => {
+  for (const { date } of DAYS) {
     const html = page(date);
-    const question = `Welk woord maak jij van ${[...steps[0].letters.toUpperCase()].join(" ")}?`;
-    assert.ok(html.includes(`<title>${question}</title>`), date);
-    assert.ok(html.includes(`<meta property="og:title" content="${question}"`), date);
+    const title = `KrosWoord van ${new Date(date).toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}`;
+    assert.ok(html.includes(`<title>${title}</title>`), date);
+    assert.ok(html.includes(`<meta property="og:title" content="${title}"`), date);
     assert.ok(html.includes(`<meta property="og:image" content="https://krosstack.com/kroswoord/${date}/preview.png"`), date);
     assert.ok(existsSync(join(DIST, "kroswoord", date, "preview.png")), date);
   }

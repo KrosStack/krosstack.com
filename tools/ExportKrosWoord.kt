@@ -21,7 +21,7 @@ fun main(args: Array<String>) {
             val tiles = Scrambler.tiles(ladder, i, DailySchedule.seedFor(day))
             val fresh = tiles.indexOfFirst { it.isNew }
             val hashes = ladder.rungs[i].accepted.map { hash("$date:$it") }.sorted().joinToString(",") { "\"$it\"" }
-            """{"letters":"${tiles.joinToString("") { it.letter.toString() }}","fresh":${if (fresh < 0) "null" else fresh.toString()},"accepted":[$hashes]}"""
+            """{"letters":"${tiles.joinToString("") { it.letter.toString() }}","fresh":${if (fresh < 0) "null" else fresh.toString()},"first":"${ladder.rungs[i].answer.first()}","accepted":[$hashes]}"""
         }
         """{"date":"$date","steps":[$steps]}"""
     }

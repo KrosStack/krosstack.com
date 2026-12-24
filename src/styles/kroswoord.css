@@ -161,8 +161,17 @@ h1 {
   text-align: center;
 }
 .stuck {
-  padding-bottom: 10px;
+  min-height: 44px;
   text-align: center;
+}
+.stuck button {
+  padding: 0 12px 20px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 .prompt.wrong {
   color: var(--error);

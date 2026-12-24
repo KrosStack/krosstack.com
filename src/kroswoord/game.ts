@@ -38,20 +38,32 @@ const WALLS = ["🟫", "🟦", "🟥", "🟩", "🟧", "🟪", "🟨"];
 /** The letter that a word has more than the one above it: blue, or yellow on the blue house of Monday. */
 const newOn = (wall: string) => (wall === "🟦" ? "🟨" : "🟦");
 
+/** A letter that the page gave, as a hint in the app. */
+const GIVEN = "⬛";
+
 export interface Result {
-  question: string;
   /** The date as "24/12". */
   day: string;
   weekday: number;
   /** The number of letters of each word. */
   words: readonly number[];
+  /** For each word, whether the page gave its first letter. */
+  helped: readonly boolean[];
   seconds: number;
   address: string;
 }
 
-/** The message with a result, the same as the app sends (ShareText.kt in its repository). */
-export function shareText({ question, day, weekday, words, seconds, address }: Result): string {
+/**
+ * The answer to the friend who sent the puzzle. The squares are those of the app (ShareText.kt in its repository), but
+ * the app asks for the first word and this message starts with the result: the reader asked that question.
+ */
+export function replyText({ day, weekday, words, helped, seconds, address }: Result): string {
   const wall = WALLS[weekday];
-  const house = words.map((letters, i) => (i === 0 ? wall.repeat(letters) : wall.repeat(letters - 1) + newOn(wall)));
-  return [question, ...house, `KrosWoord ${day}: alle vijf in ${timeText(seconds)}, zonder hints`, address].join("\n");
+  const house = words.map((letters, i) => {
+    const own = helped[i] ? letters - 1 : letters;
+    return (helped[i] ? GIVEN : "") + (i === 0 ? wall.repeat(own) : wall.repeat(own - 1) + newOn(wall));
+  });
+  const hints = helped.filter(Boolean).length;
+  const help = hints === 0 ? "zonder hints" : hints === 1 ? "met 1 hint" : `met ${hints} hints`;
+  return [`Alle vijf in ${timeText(seconds)}, ${help}`, ...house, `KrosWoord ${day}`, address].join("\n");
 }

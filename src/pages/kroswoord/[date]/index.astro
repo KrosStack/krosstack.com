@@ -6,7 +6,7 @@ import type { GetStaticPaths } from "astro";
 import Paving from "../../../components/Paving.astro";
 import KrosWoord from "../../../layouts/KrosWoord.astro";
 import { STORE_PAGES } from "../../../apps";
-import { dayPaths, question, weekdayOf, written, type Day } from "../../../kroswoord/days";
+import { dayPaths, weekdayOf, written, type Day } from "../../../kroswoord/days";
 import { WIDE_TOWN, WINDOW, capital, groundAt, house, town, viewAt } from "../../../kroswoord/house";
 import { VARIABLES } from "../../../kroswoord/palette";
 import { SITE } from "../../../site";
@@ -25,13 +25,13 @@ const weekday = weekdayOf(day.date);
 const { long, short } = written(day.date);
 const path = `/kroswoord/${day.date}/`;
 const address = new URL(path, SITE.url).href;
-const puzzle = { date: day.date, short, question: question(day), weekday, words, steps: day.steps, address };
+const puzzle = { date: day.date, short, weekday, words, steps: day.steps, address };
 ---
 
 <KrosWoord
   path={path}
-  title={question(day)}
-  description={`KrosWoord van ${long}. Vijf woorden, telkens één letter erbij.`}
+  title={`KrosWoord van ${long}`}
+  description="Vijf woorden, telkens één letter erbij. Speel in je browser."
   picture="Een trapgevel met donkere ramen, en daarvoor de letters van de vraag"
   weekday={weekday}
   isListed={false}
@@ -58,7 +58,7 @@ const puzzle = { date: day.date, short, question: question(day), weekday, words,
       <section class="play">
         <div>
           <p class="prompt" role="status">Maak een woord met alle letters</p>
-          <p class="stuck" hidden><a href={STORE_PAGES.kroswoord}>Vast? In de app krijg je hints</a></p>
+          <p class="stuck" role="status" hidden><button type="button">Vast? Toon de eerste letter</button></p>
           <noscript><p class="stuck">Zet JavaScript aan om hier te spelen.</p></noscript>
         </div>
         <ul class="tray" style={`--columns:${words[0]}`}>

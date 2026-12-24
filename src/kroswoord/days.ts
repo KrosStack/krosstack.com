@@ -8,6 +8,8 @@ export interface Step {
   letters: string;
   /** Which of them the word before does not have; the first word has none. */
   fresh: number | null;
+  /** The letter that the app's own word starts with, for who is stuck. */
+  first: string;
   /** `wordHash` of every word that is right. */
   accepted: string[];
 }
@@ -41,8 +43,3 @@ export function written(date: string): { long: string; short: string } {
     short: `${day.getUTCDate()}/${day.getUTCMonth() + 1}`,
   };
 }
-
-/** The first letters as the shared text and the preview name them: "R G E B". */
-export const firstLetters = (day: Day) => [...day.steps[0].letters.toUpperCase()].join(" ");
-
-export const question = (day: Day) => `Welk woord maak jij van ${firstLetters(day)}?`;
