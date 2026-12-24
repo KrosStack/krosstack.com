@@ -50,7 +50,10 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
         <p data-situation></p>
       </header>
       <div class="table" role="group" aria-label={texts.partOfTrick}>
-        <p class="trump" data-trump role="img">{words.trump_word}</p>
+        <div class="trump" data-trump>
+          <p><b data-trump-is></b></p>
+          <p data-trump-from></p>
+        </div>
         {[2, 1, 3, 0].map((seat) => <div class="seat" data-seat={seat}><b></b><div class="spot"></div></div>)}
       </div>
       <div class="open" data-open></div>
@@ -59,10 +62,6 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
         <div class="ask" data-ask>
           <p class="say" data-say role="status">{texts.tap}</p>
           <p data-demand></p>
-          <div class="peek">
-            <img class="queen" src={queen} alt="" width="960" height="990" />
-            <img class="king" src={king} alt="" width="960" height="990" />
-          </div>
         </div>
         <div data-answer hidden>
           <h2 data-tip tabindex="-1"></h2>
@@ -74,6 +73,11 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
             <pre></pre>
           </div>
         </div>
+        <details class="fallen" data-fallen hidden>
+          <summary>{texts.fallen}</summary>
+          <ul></ul>
+          <p data-missing></p>
+        </details>
         <p class="app" data-app hidden>
           <span><b>{texts.fromApp}</b> {texts.askYourself}</span>
           <a data-android href={STORE_PAGES.kroskaart}>{texts.play}</a>

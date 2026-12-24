@@ -1,8 +1,8 @@
 // Lays the hand of the link on the table at /kroskaart/. The visitor chooses a card, sees what the app would play, and can
 // send the answer back. The hand stands behind the # of the link, so it never reaches the server.
 import { drawCard, drawSuit } from "../kroskaart/card";
-import { handIn, rankOf, suitOf, type Card, type Hand, type Seat } from "../kroskaart/hand";
-import { SEATS, inHandOrder, isOurs, wordsIn, type Language } from "../kroskaart/texts";
+import { SEATS, SUITS, handIn, rankOf, suitOf, type Card, type Hand, type Seat } from "../kroskaart/hand";
+import { inHandOrder, isOurs, wordsIn, type Language } from "../kroskaart/texts";
 import { showForDevice } from "./device";
 import { one } from "./dom";
 import { calm } from "./motion";
@@ -13,7 +13,7 @@ const FIGURES = import.meta.glob<string>("../kroskaart/courts/*.webp", { eager: 
 const IN_A_ROW = 6;
 const FLIGHT_MS = 260;
 
-const { words, texts, nameOf, indexOf, cardName, whoPlays, situation, trumpIs, demand, openHand, answerTo } = wordsIn(document.documentElement.lang as Language);
+const { words, texts, nameOf, indexOf, cardName, suitName, whoPlays, situation, trumpIs, trumpFrom, whoMisses, demand, openHand, answerTo } = wordsIn(document.documentElement.lang as Language);
 const table = one(document, "[data-hand]");
 const poster = one(document, "[data-poster]");
 
@@ -37,11 +37,20 @@ function cardOf(tag: "button" | "div", card: Card): HTMLElement {
   return element;
 }
 
+/** Sentences behind each other. A line breaks between two of them where it can. */
+function write(place: string, sentences: string[]): void {
+  for (const sentence of sentences) {
+    const element = document.createElement("span");
+    element.textContent = sentence;
+    one(table, place).append(element, " ");
+  }
+}
+
 function lay(hand: Hand): void {
   document.title = `${words.share_question} KrosKaart`;
   document.documentElement.dataset.game = hand.contract ? "wiezen" : "manillen";
   one(table, "[data-who]").textContent = whoPlays(hand);
-  one(table, "[data-situation]").textContent = situation(hand);
+  write("[data-situation]", situation(hand));
   for (const seat of SEATS) {
     const side = one(table, `[data-seat="${seat}"]`);
     side.classList.add(isOurs(seat, hand.contract) ? "ours" : "theirs");
@@ -54,17 +63,38 @@ function lay(hand: Hand): void {
     one(side, ".spot").append(card);
   }
   const trump = one(table, "[data-trump]");
-  if (hand.trump === null) trump.hidden = true;
-  else {
-    trump.prepend(drawSuit(hand.trump));
-    trump.setAttribute("aria-label", trumpIs(hand.trump));
+  const trumpName = one(trump, "[data-trump-is]");
+  trumpName.textContent = hand.trump === null ? trumpIs(hand) : words.trump_word;
+  if (hand.trump !== null) {
+    trumpName.before(drawSuit(hand.trump));
+    trumpName.setAttribute("role", "img");
+    trumpName.setAttribute("aria-label", trumpIs(hand));
   }
+  one(trump, "[data-trump-from]").textContent = trumpFrom(hand);
+  trump.hidden = !trumpIs(hand);
   const reason = demand(hand);
-  if (reason) one(table, "[data-demand]").textContent = `${reason} ${texts.whiteCards}`;
+  if (reason) write("[data-demand]", [reason, texts.whiteCards]);
   one(table, "[data-open]").append(...hand.open.map(({ seat, cards }) => openCards(seat, inHandOrder(cards, { contract: hand.contract, trump: null }))));
+  if (hand.fallen.length) layFallen(hand);
   layCards(hand);
   poster.hidden = true;
   table.hidden = false;
+}
+
+/** The cards of the tricks before this one, a line for each suit, from high to low. */
+function layFallen(hand: Hand): void {
+  const fallen = one(table, "[data-fallen]");
+  for (const suit of SUITS.keys()) {
+    const cards = inHandOrder(hand.fallen, hand).filter((card) => suitOf(card) === suit);
+    if (!cards.length) continue;
+    const line = document.createElement("li");
+    line.className = suit % 2 ? "red" : "";
+    line.setAttribute("aria-label", `${suitName(suit)}: ${cards.map(indexOf).join(" ")}`);
+    line.append(drawSuit(suit), cards.map(indexOf).join(" "));
+    one(fallen, "ul").append(line);
+  }
+  one(fallen, "[data-missing]").textContent = whoMisses(hand);
+  fallen.hidden = false;
 }
 
 /** The hand of somebody who plays an open miserie, small and complete. */
