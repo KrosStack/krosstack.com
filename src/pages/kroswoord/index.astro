@@ -5,7 +5,7 @@ import Paving from "../../components/Paving.astro";
 import KrosWoord from "../../layouts/KrosWoord.astro";
 import { STORE_PAGES } from "../../apps";
 import { DAYS } from "../../kroswoord/days";
-import { house, town, viewAt } from "../../kroswoord/house";
+import { WIDE_TOWN, house, town, viewAt } from "../../kroswoord/house";
 import { VARIABLES } from "../../kroswoord/palette";
 import { SIGN, SIGN_NUMBER, SIGN_WEEKDAY } from "../../kroswoord/preview";
 
@@ -31,7 +31,7 @@ const [first, last] = [DAYS[0].date, DAYS[DAYS.length - 1].date];
     <div class="sky">
       <header><h1>KrosWoord</h1></header>
       <svg class="scene" viewBox={view.join(" ")} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <g transform={`translate(0 ${view[1] + view[3]})`} set:html={town(VARIABLES, 5)} />
+        <g transform={`translate(0 ${view[1] + view[3]})`} set:html={town(VARIABLES, WIDE_TOWN)} />
         <g set:html={house(VARIABLES, words, SIGN_NUMBER, SIGN)} />
       </svg>
     </div>

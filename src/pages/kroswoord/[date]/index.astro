@@ -7,7 +7,7 @@ import Paving from "../../../components/Paving.astro";
 import KrosWoord from "../../../layouts/KrosWoord.astro";
 import { STORE_PAGES } from "../../../apps";
 import { dayPaths, question, weekdayOf, written, type Day } from "../../../kroswoord/days";
-import { WINDOW, capital, groundAt, house, town, viewAt } from "../../../kroswoord/house";
+import { WIDE_TOWN, WINDOW, capital, groundAt, house, town, viewAt } from "../../../kroswoord/house";
 import { VARIABLES } from "../../../kroswoord/palette";
 import { SITE } from "../../../site";
 
@@ -17,9 +17,6 @@ interface Props {
   day: Day;
   number: number;
 }
-
-/** Enough of the town in the distance for a wide screen. */
-const BLOCKS_OF_TOWN = 5;
 
 const { day, number } = Astro.props;
 const words = day.steps.map((step) => step.letters.length);
@@ -52,7 +49,7 @@ const puzzle = { date: day.date, short, question: question(day), weekday, words,
         </p>
       </header>
       <svg class="scene" viewBox={viewAt(words, 0).join(" ")} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <g class="town" transform={`translate(0 ${groundAt(words, 0)})`} set:html={town(VARIABLES, BLOCKS_OF_TOWN)} />
+        <g class="town" transform={`translate(0 ${groundAt(words, 0)})`} set:html={town(VARIABLES, WIDE_TOWN)} />
         <g class="house" set:html={house(VARIABLES, words, number)} />
       </svg>
     </div>

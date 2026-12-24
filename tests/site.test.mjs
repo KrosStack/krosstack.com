@@ -65,9 +65,12 @@ test("each page names itself and the same page in the other language", () => {
   }
 });
 
-test("only / (the device's language) and /kroswoord/ (today's puzzle) send visitors on", () => {
-  const forwarding = htmlFiles.filter((file) => read(file).includes("location.replace")).map(addressOf);
-  assert.deepEqual(forwarding.sort(), ["/", "/kroswoord/"]);
+test("only / (the device's language), /kroswoord/ (today's puzzle) and a puzzle of a day to come send visitors on", () => {
+  const sendsOn = (file) => /\blocation(?:\.href)?=[^=]|\blocation\.(?:replace|assign)\(/.test(read(file));
+  assert.deepEqual(htmlFiles.filter(sendsOn).map(addressOf).sort(), ["/", "/kroswoord/"]);
+  const scripts = files.filter((file) => file.endsWith(".js") && sendsOn(file)).map((file) => file.split("/").at(-1));
+  const loading = htmlFiles.filter((file) => scripts.some((script) => read(file).includes(script)));
+  assert.deepEqual(loading.map(addressOf).sort(), PUZZLES.toSorted());
 });
 
 test("the policy of every app can be opened from every page, in the page's language", () => {

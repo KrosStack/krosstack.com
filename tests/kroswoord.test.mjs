@@ -91,8 +91,8 @@ test("a chat gets the question and a picture, and nobody gets the answer", () =>
   for (const word of PLAYED.words) assert.ok(!html.includes(word), word);
 });
 
-/** The page of a puzzle and every script and style it loads, also through another one. */
-function everythingOf(date) {
+/** The page of a puzzle and every script and style it loads, also through another one: the page comes first. */
+function partsOf(date) {
   const parts = [page(date)];
   const seen = new Set();
   for (const part of parts) {
@@ -104,11 +104,22 @@ function everythingOf(date) {
     }
   }
   assert.ok([...seen].some((file) => file.endsWith(".js")) && [...seen].some((file) => file.endsWith(".css")), [...seen].join());
-  return parts.join("\n");
+  return parts;
 }
 
+test("every part that the page marks for its script is used by it", () => {
+  const [html, ...loaded] = partsOf(PLAYED.date);
+  const code = loaded.join("\n");
+  const marks = new Set([...html.matchAll(/\s(data-(?!astro)[a-z-]+)/g)].map((match) => match[1]));
+  assert.ok(marks.has("data-android") && marks.has("data-apple"), "an iPhone gets another ending than Android");
+  for (const mark of marks) {
+    const inScript = mark.slice("data-".length).replace(/-(.)/g, (_, letter) => letter.toUpperCase());
+    assert.ok(code.includes(`[${mark}`) || code.includes(`dataset.${inScript}`), mark);
+  }
+});
+
 test("the pages keep nothing on the device and ask no other server for anything", () => {
-  const source = everythingOf(PLAYED.date);
+  const source = partsOf(PLAYED.date).join("\n");
   for (const way of ["localStorage", "sessionStorage", "indexedDB", "cookie=", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket"]) {
     assert.ok(!source.includes(way), way);
   }

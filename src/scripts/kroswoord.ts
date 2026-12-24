@@ -49,6 +49,8 @@ const end = one(main, ".end");
 
 // The app is only for Android. An iPad says it is a Mac, but a Mac has no touch screen.
 const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+one(end, "[data-android]").hidden = isApple;
+one(end, "[data-apple]").hidden = !isApple;
 
 let solved = 0;
 let windows: Windows = emptyWindows(puzzle.words[0]);

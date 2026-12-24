@@ -237,6 +237,9 @@ function gable(kind: Gable, width: number): string {
   }
 }
 
+/** Enough blocks of the town for a page on a wide screen. */
+export const WIDE_TOWN = 5;
+
 /** The town in the distance, standing on y = 0 and `blocks` blocks to each side of the middle. */
 export function town(paint: Paint, blocks: number): string {
   let walls = "";
