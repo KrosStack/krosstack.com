@@ -106,8 +106,11 @@ test("a puzzle opens as soon as its day has begun somewhere on earth, and not be
   assert.equal(hasBegun("2026-12-24", begins + 30 * DAY_MS), true);
 });
 
-/** The page at this address and every script and style it loads, also through another one: the page comes first. */
-function partsOf(address) {
+/**
+ * The page at this address and every script and style it loads, also through another one: the page comes first. It has to
+ * load a file of each of these kinds, so that nothing is left out unseen.
+ */
+function partsOf(address, kinds) {
   const parts = [readFileSync(join(DIST, address, "index.html"), "utf8")];
   const seen = new Set();
   for (const part of parts) {
@@ -118,12 +121,12 @@ function partsOf(address) {
       parts.push(readFileSync(path, "utf8"));
     }
   }
-  assert.ok([...seen].some((file) => file.endsWith(".css")), `the styles of ${address} among ${[...seen]}`);
+  for (const kind of kinds) assert.ok([...seen].some((file) => file.endsWith(kind)), `${kind} of ${address} among ${[...seen]}`);
   return parts;
 }
 
 test("every part that the page marks for its script is used by it", () => {
-  const [html, ...loaded] = partsOf(addressOf(PLAYED.date));
+  const [html, ...loaded] = partsOf(addressOf(PLAYED.date), [".js", ".css"]);
   const code = loaded.join("\n");
   const marks = new Set([...html.matchAll(/\s(data-(?!astro)[a-z-]+)/g)].map((match) => match[1]));
   assert.ok(marks.has("data-android") && marks.has("data-apple"), "an iPhone gets another ending than Android");
@@ -133,8 +136,8 @@ test("every part that the page marks for its script is used by it", () => {
   }
 });
 
-for (const address of ["/kroswoord/", addressOf(PLAYED.date)]) test(`${address} keeps nothing on the device and asks no other server for anything`, () => {
-  const source = partsOf(address).join("\n");
+for (const [address, kinds] of [["/kroswoord/", [".css"]], [addressOf(PLAYED.date), [".js", ".css"]]]) test(`${address} keeps nothing on the device and asks no other server for anything`, () => {
+  const source = partsOf(address, kinds).join("\n");
   for (const way of ["localStorage", "sessionStorage", "indexedDB", "cookie=", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket"]) {
     assert.ok(!source.includes(way), way);
   }
