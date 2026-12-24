@@ -97,6 +97,11 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
     "a player who did not follow and has that suit": changed(manillen, { missing: { 3: "s" } }),
     "cards that nobody can have": changed("manillen, you lead", { missing: { 1: "h", 2: "h", 3: "h" } }),
     "a player with eight cards of one suit, while the sender has some of it": changed("manillen, you lead", { missing: { 1: "shd" } }),
+    // Jef and Maria need two diamonds each, and there are only the 7 and the 8.
+    "two players with too few cards between them": changed(manillen, {
+      table: "", hand: "Ad 9d", tip: "Ad", plays: { Ad: "lead_master same", "9d": "lead_low close" }, missing: { 1: "shc", 2: "shc" }, points: [56, 0],
+      fallen: "As Ks Qs Js Ts 9s Ah Kh Qh Jh Th 9h 8h 7h Ac Kc Qc Jc Tc 9c Kd Qd Jd Td",
+    }),
     "a player who misses every suit": changed("manillen, you lead", { missing: { 1: "shcd" } }),
     "a turned card in the hand of somebody else than the dealer": changed(wiezen, { turned: "6c", trump: "c" }),
     "a turned card of another suit than trump": changed(wiezen, { turned: "4d", dealer: 0 }),
@@ -116,6 +121,8 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
     "another suit while the hand can follow": changed(manillen, { plays: { ...plays, [notAllowed]: "spare worse" } }),
     "a lead with one of the cards": changed("manillen, you lead", { plays: { Qc: "lead_trump same" } }),
     "a troel that can open with two cards": changed(opening, { plays: { As: "lead_trump same", Js: "lead_trump close" } }),
+    "a troel that opens with another card than the ace": changed(opening, { tip: "Js", plays: { Js: "no_choice same" } }),
+    "a troel with four aces and another trump than hearts": changed("a troel", { contract: { ...EXAMPLES["a troel"].contract, target: 9 } }),
     "a card in wiezen that follows and is not allowed": changed(wiezen, { plays: { "2s": "leave_to_partner same" } }),
     "a tip that is not allowed": changed(manillen, { tip: notAllowed }),
     "a tip that does worse than itself": changed(manillen, { plays: { ...plays, [tip]: "risk_points close" } }),
@@ -226,7 +233,7 @@ test("the table says what is trump and where that comes from", () => {
   assert.equal(said(read("a miserie of the sender")), " | ", "no trump in a miserie, which goes without saying");
   assert.equal(said(read("a troel")), "Klaveren troef | aas bij Jef");
   const troel = EXAMPLES["a troel"].contract;
-  assert.equal(said(changed("a troel", { contract: { ...troel, target: 9 } })), "Klaveren troef | 4 azen bij Maria");
+  assert.equal(said(changed("a troel", { trump: "h", contract: { ...troel, target: 9 } })), "Harten troef | 4 azen bij Maria");
   const slam = { ...EXAMPLES["wiezen, thirteen cards and you lead alone"].contract, type: "solo_slim", target: 13 };
   const slamWith = (change) => said(changed("wiezen, thirteen cards and you lead alone", { contract: slam, ...change }));
   assert.equal(slamWith({}), "Harten troef | Lowie draaide de\u00a02");
@@ -283,7 +290,7 @@ test("every contract and every reason has its sentence, with every gap filled in
     for (const reason of REASONS) {
       const [, short, more] = answerTo(lead.tip, { ...lead, allowed: new Map([[lead.tip, { reason, result: "same" }]]) });
       assert.match(short, /^[^%]+\.$/, `${language} ${reason}`);
-      assert.match(more, ["spare", "cannot_duck"].includes(reason) ? /^$/ : /^[^%]+\.$/, `${language} ${reason}`);
+      assert.match(more, ["lead_low", "spare", "cannot_duck"].includes(reason) ? /^$/ : /^[^%]+\.$/, `${language} ${reason}`);
     }
     assert.match(openHand(1), /Jef/);
     let sentences = 0;
@@ -316,11 +323,9 @@ test("the page adds to a reason only what is true for the hand", () => {
   assert.equal(lineFor("leave_to_partner", "Kc 7c", "7c", "d"), keepHigh, "a king is high in manillen");
   assert.equal(lineFor("leave_to_partner", "Qc Jc 7c", "7c", "d"), "", "a queen is not high in manillen");
   assert.equal(lineFor("leave_to_partner", "Jc Qc", "Qc", "d", wiezen), "", "what stays is lower");
-  for (const reason of ["lead_low", "give_little"]) {
-    assert.equal(lineFor(reason, "9c 7h", "7h", "d"), "Je beste kaarten hou je voor later.");
-    assert.equal(lineFor(reason, "9c 7h", "9c", "d"), "");
-    assert.equal(lineFor(reason, "9c", "9c", "d"), "", "the last card");
-  }
+  assert.equal(lineFor("give_little", "9c 7h", "7h", "d"), "Je beste kaarten hou je voor later.");
+  assert.equal(lineFor("give_little", "9c 7h", "9c", "d"), "");
+  assert.equal(lineFor("give_little", "9c", "9c", "d"), "", "the last card");
   assert.equal(lineFor("lead_high", "Kc 7c", "Kc", "d", wiezen), "Wat je dan nog hebt, is meer waard.");
   assert.equal(lineFor("lead_high", "Kc 7h", "Kc", "d", wiezen), "", "nothing left of that suit");
   assert.equal(lineFor("lead_trump", "Qd Ah", "Qd", "d", wiezen), "Hoe minder troeven ze hebben, hoe veiliger je hoge kaarten.");
@@ -347,12 +352,12 @@ test("the page adds to a reason only what is true for the hand", () => {
 });
 
 /** What the page says to somebody who plays one card while the tip is another. A play is a reason and a result. */
-function answer(language, { tip, play, chosen, as = "spare worse", hand = "", trump, contract, table = "", fallen = "" }) {
+function answer(language, { tip, play, chosen, as = "spare worse", hand = "", trump, contract, table = "", fallen = "", open = [], turned, dealer }) {
   const allowed = new Map([[tip, play], [chosen, as]].map(([name, each]) => [card(name), { reason: each.split(" ")[0], result: each.split(" ")[1] }]));
   const played = table.split(" ").filter(Boolean);
   return wordsIn(language).answerTo(card(chosen), {
     allowed, cards: cards([...new Set(`${tip} ${chosen} ${hand}`.split(" "))].join(" ")), tip: card(tip), trump: trump ? "shcd".indexOf(trump) : null, contract,
-    table: played.map((each, index) => ({ seat: 4 - played.length + index, card: card(each) })), open: [], fallen: cards(fallen), missing: [],
+    table: played.map((each, index) => ({ seat: 4 - played.length + index, card: card(each) })), open, fallen: cards(fallen), missing: [], turned: turned && card(turned), dealer,
   });
 }
 const WIEZEN = { type: "together", declarers: [0, 3], target: 8, tricks: [0, 1, 0, 3] };
@@ -400,6 +405,7 @@ test("the last line names both cards and what the cards themselves tell", () => 
   assert.equal(third({ ...lead, tip: "7d", chosen: "9s" }), "Met ruiten 7 vraag je troef, met schoppen 9 niet.");
   assert.equal(third({ ...lead, tip: "7d", chosen: "9s" }, "en"), "With the 7 of diamonds you lead trumps, with the 9 of spades you don’t.");
   assert.equal(third({ ...lead, tip: "7d", chosen: "9s" }, "fr"), "Avec le 7 de carreau, vous jouez atout, avec le 9 de pique non.");
+  assert.match(third({ ...lead, tip: "Ah", chosen: "Qh", fallen: "Jd", turned: "Kh", dealer: 3, table: "9h" }), /gemiddeld/, "Lowie has the king and has played");
   const follow = { ...lead, tip: "Qh", chosen: "9h", play: "go_over same" };
   assert.equal(third({ ...follow, table: "7h" }), "Over hartendame raken ze moeilijker dan over harten 9.");
   assert.match(third({ ...follow, table: "7h 8h 2h" }), /gemiddeld/, "nobody plays after this");
@@ -424,6 +430,11 @@ test("in a miserie the last line is about staying under the others", () => {
   assert.equal(third({ tip: "Ah", play: "shed_high same", chosen: "8c", table: "9s" }), "Hartenaas is hoger dan klaveren 8, dus die ben je liever kwijt.");
   assert.equal(third({ tip: "5h", play: "duck same", chosen: "9h", table: "2h 3h" }), "Met harten 5 haal je de slag minder gauw dan met harten 9.");
   assert.match(third({ tip: "5h", play: "duck same", chosen: "9h", table: "2h 3h 4h" }), /gemiddeld/, "both take the trick");
+  const open = (names, seat = 1) => ({ tip: "5h", play: "lead_safe same", chosen: "9h", open: [{ seat, cards: cards(names) }] });
+  assert.match(third(open("Kh 2c")), /gemiddeld/, "Jef has to go over both");
+  assert.match(third(open("Kh 7h")), /minder gauw/, "Jef may go between them");
+  assert.match(third(open("Kc 2c")), /minder gauw/, "Jef has no hearts");
+  assert.match(third({ ...open("Kh 2c", 3), table: "2h" }), /minder gauw/, "Lowie has played");
   assert.match(third({ tip: "3h", play: "duck same", chosen: "5h", table: "6h 7h" }), /gemiddeld/, "neither can take the trick");
   assert.match(third({ tip: "9c", play: "lead_safe same", chosen: "5h" }), /gemiddeld/, "a lead is not to be rid of a card");
   assert.match(third({ tip: "8c", play: "spare same", chosen: "Ah", table: "9s" }), /gemiddeld/, "the lower one is not the one to be rid of");
@@ -431,8 +442,8 @@ test("in a miserie the last line is about staying under the others", () => {
 
 test("when the cards do not tell, the page says so with both names", () => {
   const low = { tip: "4c", play: "lead_low same", chosen: "7h", trump: "d", contract: WIEZEN };
-  assert.deepEqual(answer("nl", { ...low, as: "lead_low close" }), ["Dat kan ook.\nDe tip is klaveren 4.", "Die mag je verliezen.", "Tussen klaveren 4 en harten 7 scheelt het hier weinig."]);
-  assert.deepEqual(answer("nl", { ...low, as: "lead_low worse" }), ["Tip van KrosKaart: klaveren 4.", "Die mag je verliezen.", "Met klaveren 4 loopt het gemiddeld beter af dan met harten 7."]);
+  assert.deepEqual(answer("nl", { ...low, as: "lead_low close" }), ["Dat kan ook.\nDe tip is klaveren 4.", "Zo bewaar je je betere kaarten.", "Tussen klaveren 4 en harten 7 scheelt het hier weinig."]);
+  assert.deepEqual(answer("nl", { ...low, as: "lead_low worse" }), ["Tip van KrosKaart: klaveren 4.", "Zo bewaar je je betere kaarten.", "Met klaveren 4 loopt het gemiddeld beter af dan met harten 7."]);
   assert.equal(answer("en", { ...low, as: "lead_low worse" })[2], "On average, the 4 of clubs works out better than the 7 of hearts.");
   assert.equal(answer("fr", { ...low, as: "lead_low worse" })[2], "En moyenne, le 4 de trèfle réussit mieux que le 7 de cœur.");
 });

@@ -151,7 +151,9 @@ export const tricksBefore = ({ contract, cards }: Pick<Hand, "contract" | "cards
 /** The cards that a player may still have, as far as everybody at the table can know. */
 export function mayHave(seat: Seat, hand: Hand): Card[] {
   const lies = hand.open.find((each) => each.seat === seat);
-  return lies ? lies.cards : unseenIn(hand).filter((card) => !misses(hand, seat, card));
+  if (lies) return lies.cards;
+  const known = dealtTo(hand);
+  return unseenIn(hand).filter((card) => !misses(hand, seat, card) && known.every((each) => each.card !== card || each.seat === seat));
 }
 const unseenIn = (hand: Hand) => deckOf(hand.contract).filter((card) => !shownIn(hand).includes(card) && !hand.fallen.includes(card));
 /** Whether a player showed that they have no card of this suit any more. */
@@ -199,15 +201,17 @@ function isPossible(hand: Hand): boolean {
   if (allowed.get(tip)?.result !== "same" || plays.some(({ card, result }) => result === "same" && suitOf(card) !== suitOf(tip))) return false;
   // Whoever has the suit that was led has to follow it, in both games.
   const following = cards.filter((card) => table.length > 0 && suitOf(card) === suitOf(table[0].card));
-  if (following.length && !plays.every(({ card }) => following.includes(card))) return false;
-  // Whoever leads may choose any card, but the partner in a troel opens with the ace or the heart that made them partner.
-  // Wiezen asks for nothing more than to follow.
+  // The partner in a troel opens with the ace or the heart that made them partner, which is their highest trump.
   const opensTroel = contract?.type === "troel" && !table.length && !tricksBefore(hand);
-  if ((contract || !table.length) && allowed.size !== (opensTroel ? 1 : following.length || cards.length)) return false;
+  const playable = opensTroel ? cards.filter((card) => suitOf(card) === hand.trump).slice(-1) : following.length ? following : cards;
+  if (!plays.every(({ card }) => playable.includes(card))) return false;
+  // Only whoever follows in manillen can be asked for more.
+  if ((contract || !table.length) && allowed.size !== playable.length) return false;
   if (contract) return isPossibleInWiezen(hand, contract);
   return shown.every((card) => rankOf(card) >= LOWEST_IN_MANILLEN) && points?.[0]! + points?.[1]! === fallen.reduce((sum, card) => sum + pointsOf(card), 0);
 }
 
+const OTHERS: Seat[][] = [[1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]];
 /** How many cards a player still has. The sender has not played in this trick. */
 const countOf = (seat: Seat, { cards, table }: Hand) => cards.length - (table.some((each) => each.seat === seat) ? 1 : 0);
 
@@ -217,9 +221,8 @@ function canBeMissing(hand: Hand): boolean {
   return (
     !open.some(({ seat, cards }) => cards.some((card) => misses(hand, seat, card))) &&
     table.every(({ seat, card }) => !misses(hand, seat, card) && (suitOf(card) === suitOf(table[0].card) || misses(hand, seat, table[0].card))) &&
-    // Somebody has each of the other cards, and everybody has enough of them.
-    unseenIn(hand).every((card) => SEATS.slice(1).some((seat) => mayHave(seat, hand).includes(card))) &&
-    SEATS.slice(1).every((seat) => mayHave(seat, hand).length >= countOf(seat, hand))
+    // Any one, two or three of the others can have enough cards between them, so everybody has the right number.
+    OTHERS.every((seats) => new Set(seats.flatMap((seat) => mayHave(seat, hand))).size >= seats.reduce<number>((sum, seat) => sum + countOf(seat, hand), 0))
   );
 }
 
@@ -234,9 +237,8 @@ function canLead(hand: Hand): boolean {
 }
 
 function isPossibleInWiezen(hand: Hand, { type, declarers, target, tricks, caller }: Contract): boolean {
-  const { trump, table, cards, open, fallen, dealer, turned } = hand;
+  const { trump, table, cards, open, turned } = hand;
   const isMiserie = type === "miserie" || type === "open_miserie";
-  const dealt = dealtTo(hand);
   const holders = [{ seat: 0, cards }, ...open, ...table.map(({ seat, card }) => ({ seat, cards: [card] }))];
   const holderOf = (card: Card) => holders.find((each) => each.cards.includes(card))?.seat;
   return (
@@ -245,10 +247,10 @@ function isPossibleInWiezen(hand: Hand, { type, declarers, target, tricks, calle
     // A miserie stops when everybody who plays it has a trick.
     (!isMiserie || declarers.some((seat) => !tricks[seat])) &&
     tricks.reduce((sum, each) => sum + each, 0) + cards.length === ALL_TRICKS &&
-    open.every((each) => each.cards.length === countOf(each.seat, hand)) &&
-    dealt.every(({ card, seat }) => fallen.includes(card) || (holderOf(card) === undefined ? seat !== 0 && mayHave(seat, hand).includes(card) : holderOf(card) === seat)) &&
-    dealt.every(({ card, seat }) => card !== turned || seat === dealer) &&
+    turned! < DECK && dealtTo(hand).every(({ card, seat }) => (holderOf(card) ?? seat) === seat) &&
     // Trump is the turned suit in the two lowest contracts. A solo slim of an old version of the app could name another.
-    (!["together", "alone"].includes(type) || suitOf(turned!) === trump)
+    (!["together", "alone"].includes(type) || suitOf(turned!) === trump) &&
+    // Four aces in one hand make hearts trump.
+    (type !== "troel" || target === 8 || trump === SUITS.indexOf("hearts"))
   );
 }

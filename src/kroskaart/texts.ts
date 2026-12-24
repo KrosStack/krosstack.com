@@ -131,7 +131,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     more: {
       lead_master: "Die slag haal je bijna zeker.",
       lead_trump: "Hoe minder troeven ze hebben, hoe veiliger je hoge kaarten.",
-      lead_low: "Je beste kaarten hou je voor later.",
+      lead_low: "",
       lead_high: "Wat je dan nog hebt, is meer waard.",
       win_trick: "Na jou speelt niemand meer.",
       go_over: "Wie na jou komt, moet nog hoger.",
@@ -208,7 +208,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     more: {
       lead_master: "That trick is almost certainly yours.",
       lead_trump: "The fewer trumps they have, the safer your high cards.",
-      lead_low: "You keep your best cards for later.",
+      lead_low: "",
       lead_high: "What you have left is then worth more.",
       win_trick: "Nobody plays after you.",
       go_over: "Whoever comes after you has to go higher.",
@@ -285,7 +285,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     more: {
       lead_master: "Ce pli est presque sûrement à vous.",
       lead_trump: "Moins ils ont d’atouts, moins vos fortes cartes risquent d’être coupées.",
-      lead_low: "Vous gardez vos meilleures cartes pour plus tard.",
+      lead_low: "",
       lead_high: "Ce qu’il vous reste vaudra plus.",
       win_trick: "Personne ne joue après vous.",
       go_over: "Les suivants devront monter plus haut.",
@@ -346,6 +346,12 @@ const highestOf = (hand: Hand) => hand.table.reduce((best, each) => (beats(each.
 /** What may still come after the sender in this trick. */
 const toCome = (hand: Hand) => SEATS.slice(1, SEATS.length - hand.table.length).flatMap((seat) => mayHave(seat, hand));
 const canBeBeaten = (card: Card, hand: Hand) => toCome(hand).some((other) => beats(other, card, hand));
+/** Whether everybody can see that an open hand has to go over a card, because all that it has of that suit is higher. */
+const isOpenlyBeaten = (card: Card, hand: Hand) =>
+  hand.open.some(({ seat, cards }) => {
+    const following = cards.filter((other) => suitOf(other) === suitOf(card));
+    return seat < SEATS.length - hand.table.length && following.length > 0 && following.every((other) => beats(other, card, hand));
+  });
 
 /** In these contracts the last card that was dealt makes trump. In the others the player chooses it. */
 const IS_TURNED: readonly Contract["type"][] = ["together", "alone", "solo_slim"];
@@ -360,7 +366,6 @@ const SHEDS: readonly Reason[] = ["shed_high", "spare", "duck"];
 /** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
 const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
   lead_trump: (card, hand) => suitOf(card) !== hand.trump && isHigh(card, hand),
-  lead_low: (card, hand) => strength(card, hand) > strength(hand.tip, hand),
   lead_high: (card, hand) => suitOf(card) === suitOf(hand.tip),
   leave_to_partner: (card, hand) => isHigh(card, hand) && strength(card, hand) > strength(hand.tip, hand),
   give_little: (card, hand) => strength(card, hand) > strength(hand.tip, hand),
@@ -489,7 +494,7 @@ export function wordsIn(language: Language) {
     const isHigher = strength(tip, hand) > strength(card, hand);
     if (isMiserie) {
       if (isHigher) return isSameSuit ? texts.saferLater(...names) : SHEDS.includes(reason) ? texts.betterGone(...names) : "";
-      return takes && above > aboveCard ? texts.winsLess(...names) : "";
+      return takes && above > aboveCard && !isOpenlyBeaten(card, hand) ? texts.winsLess(...names) : "";
     }
     const [mine, other] = contract ? [0, 0] : [pointsOf(tip), pointsOf(card)];
     const points = texts.points(names[0], mine, names[1], other);
