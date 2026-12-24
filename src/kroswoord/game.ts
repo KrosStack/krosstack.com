@@ -67,3 +67,14 @@ export function replyText({ day, weekday, words, helped, seconds, address }: Res
   const help = hints === 0 ? "zonder hints" : hints === 1 ? "met 1 hint" : `met ${hints} hints`;
   return [`Alle vijf in ${timeText(seconds)}, ${help}`, ...house, `KrosWoord ${day}`, address].join("\n");
 }
+
+/** No clock on earth is further ahead of UTC. */
+const FURTHEST_AHEAD_MS = 14 * 60 * 60 * 1000;
+
+/**
+ * Whether this day has begun anywhere on earth. The visitor's own clock does not count: a friend further east may have
+ * sent the puzzle just after their midnight.
+ */
+export function hasBegun(date: string, nowMs: number): boolean {
+  return date <= new Date(nowMs + FURTHEST_AHEAD_MS).toISOString().slice(0, 10);
+}

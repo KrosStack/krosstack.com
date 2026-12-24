@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { emptyWindows, place, replyText, takeBack, timeText, wordHash, wordIn } from "../src/kroswoord/game.ts";
+import { emptyWindows, hasBegun, place, replyText, takeBack, timeText, wordHash, wordIn } from "../src/kroswoord/game.ts";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
 const DAYS = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8"));
@@ -16,6 +16,7 @@ const PLAYED = {
   letters: ["rgeb", "engbr"],
   words: ["berg", "breng", "bergen", "geboren", "bezorgen"],
 };
+const addressOf = (date) => `/kroswoord/${date}/`;
 const page = (date) => readFileSync(join(DIST, "kroswoord", date, "index.html"), "utf8");
 const sorted = (letters) => [...letters].sort().join("");
 
@@ -98,9 +99,16 @@ test("a chat gets the day and a picture, and nobody gets the answer", () => {
   for (const word of PLAYED.words) assert.ok(!html.includes(word), word);
 });
 
-/** The page of a puzzle and every script and style it loads, also through another one: the page comes first. */
-function partsOf(date) {
-  const parts = [page(date)];
+test("a puzzle opens as soon as its day has begun somewhere on earth, and not before", () => {
+  const begins = Date.UTC(2026, 11, 23, 10); // Midnight on the first islands of 24 December, at UTC+14.
+  assert.equal(hasBegun("2026-12-24", begins - 1), false);
+  assert.equal(hasBegun("2026-12-24", begins), true);
+  assert.equal(hasBegun("2026-12-24", begins + 30 * DAY_MS), true);
+});
+
+/** The page at this address and every script and style it loads, also through another one: the page comes first. */
+function partsOf(address) {
+  const parts = [readFileSync(join(DIST, address, "index.html"), "utf8")];
   const seen = new Set();
   for (const part of parts) {
     for (const [, file] of part.matchAll(/([\w.-]+\.(?:js|css))\b/g)) {
@@ -110,12 +118,12 @@ function partsOf(date) {
       parts.push(readFileSync(path, "utf8"));
     }
   }
-  assert.ok([...seen].some((file) => file.endsWith(".js")) && [...seen].some((file) => file.endsWith(".css")), [...seen].join());
+  assert.ok([...seen].some((file) => file.endsWith(".css")), `the styles of ${address} among ${[...seen]}`);
   return parts;
 }
 
 test("every part that the page marks for its script is used by it", () => {
-  const [html, ...loaded] = partsOf(PLAYED.date);
+  const [html, ...loaded] = partsOf(addressOf(PLAYED.date));
   const code = loaded.join("\n");
   const marks = new Set([...html.matchAll(/\s(data-(?!astro)[a-z-]+)/g)].map((match) => match[1]));
   assert.ok(marks.has("data-android") && marks.has("data-apple"), "an iPhone gets another ending than Android");
@@ -125,8 +133,8 @@ test("every part that the page marks for its script is used by it", () => {
   }
 });
 
-test("the pages keep nothing on the device and ask no other server for anything", () => {
-  const source = partsOf(PLAYED.date).join("\n");
+for (const address of ["/kroswoord/", addressOf(PLAYED.date)]) test(`${address} keeps nothing on the device and asks no other server for anything`, () => {
+  const source = partsOf(address).join("\n");
   for (const way of ["localStorage", "sessionStorage", "indexedDB", "cookie=", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket"]) {
     assert.ok(!source.includes(way), way);
   }
@@ -134,5 +142,5 @@ test("the pages keep nothing on the device and ask no other server for anything"
   const hosts = new Set([...source.matchAll(/(?:https?:|["'(=])\/\/([\w.-]+)/g)].map((match) => match[1]));
   assert.deepEqual([...hosts].sort(), ["krosstack.com", "play.google.com"]);
   const loaded = [...source.matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)="((?:https?:)?\/\/[^"]*)"/g), ...source.matchAll(/(?:url\(|@import\s*)["']?((?:https?:)?\/\/[^"')]*)/g)];
-  assert.deepEqual(loaded.map((match) => match[1]), [`https://krosstack.com/kroswoord/${PLAYED.date}/`], "only the page's own address");
+  assert.deepEqual(loaded.map((match) => match[1]), [`https://krosstack.com${address}`], "only the page's own address");
 });

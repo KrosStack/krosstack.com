@@ -188,7 +188,7 @@ h1 {
 }
 
 .tray li {
-  aspect-ratio: 0.86 / 1.06;
+  aspect-ratio: var(--tile);
 }
 
 .tile {

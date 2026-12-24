@@ -61,7 +61,7 @@ const puzzle = { date: day.date, short, weekday, words, steps: day.steps, addres
           <p class="stuck" role="status" hidden><button type="button">Vast? Toon de eerste letter</button></p>
           <noscript><p class="stuck">Zet JavaScript aan om hier te spelen.</p></noscript>
         </div>
-        <ul class="tray" style={`--columns:${words[0]}`}>
+        <ul class="tray" style={`--columns:${words[0]};--tile:${WINDOW.width}/${WINDOW.height}`}>
           {
             [...day.steps[0].letters].map((letter) => (
               <li>

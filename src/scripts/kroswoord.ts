@@ -1,6 +1,6 @@
 // Plays the puzzle on /kroswoord/<date>/. The letters lie in the street; a tapped letter flies into the first empty
 // window, and a word that is right lifts the house one floor out of the street. Nothing is stored or sent.
-import { emptyWindows, place, replyText, takeBack, timeText, wordHash, wordIn, type Windows } from "../kroswoord/game";
+import { emptyWindows, hasBegun, place, replyText, takeBack, timeText, wordHash, wordIn, type Windows } from "../kroswoord/game";
 import type { Step } from "../kroswoord/days";
 import { groundAt, viewAt } from "../kroswoord/house";
 import { one } from "./dom";
@@ -25,15 +25,12 @@ const PIXELS = 100;
 
 /** So long on one word is stuck. */
 const STUCK_AFTER_MS = 75_000;
-/** No clock on earth is further ahead of UTC. */
-const FURTHEST_AHEAD_MS = 14 * 60 * 60 * 1000;
 
 const main = one(document, "main");
 main.style.setProperty("--flight", `${FLIGHT_MS}ms`);
 const puzzle: Puzzle = JSON.parse(main.dataset.puzzle ?? "");
-// The address of a day that has not come yet leads to today's puzzle. The day counts as soon as it has begun somewhere,
-// not on the visitor's own clock: a friend further east may have sent it just after their midnight.
-if (puzzle.date > new Date(Date.now() + FURTHEST_AHEAD_MS).toISOString().slice(0, 10)) location.replace("/kroswoord/");
+// The address of a day that has not come yet leads to today's puzzle.
+if (!hasBegun(puzzle.date, Date.now())) location.replace("/kroswoord/");
 
 const scene = one<SVGSVGElement>(main, ".scene");
 const town = one<SVGGElement>(main, ".town");
@@ -325,6 +322,8 @@ async function finish(): Promise<void> {
   await rise();
   scene.classList.add("dark");
   document.documentElement.classList.add("night");
+  const nightSky = getComputedStyle(document.documentElement).getPropertyValue("--sky");
+  for (const bar of document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) bar.content = nightSky;
   await pause(BETWEEN_LIGHTS_MS * 3);
   for (let floor = 0; floor < puzzle.words.length; floor++) {
     windowsOf(floor).forEach((pane) => pane.classList.add("on"));
