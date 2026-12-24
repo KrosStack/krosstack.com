@@ -542,13 +542,13 @@ h2 {
 }
 
 /* What everybody at the table remembers, for whoever wants to know it before they choose. */
-.fallen {
+.known {
   margin-top: 14px;
   font-size: 16px;
   line-height: 1.3;
 }
 
-.fallen summary {
+.known summary {
   padding: 8px 0;
   font-weight: 900;
   text-align: center;
@@ -557,7 +557,7 @@ h2 {
   cursor: pointer;
 }
 
-.fallen ul {
+.known ul {
   padding: 0;
   list-style: none;
 }
@@ -566,7 +566,7 @@ h2 {
   margin-top: 8px;
 }
 
-.fallen li {
+.known li {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -578,11 +578,11 @@ h2 {
   word-spacing: 4px;
 }
 
-.fallen li.red {
+.known li.red {
   color: var(--red);
 }
 
-.fallen li .suit {
+.known li .suit {
   flex: none;
   width: 18px;
   height: 18px;

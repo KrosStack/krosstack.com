@@ -37,6 +37,8 @@ interface PageTexts {
   fourAces: (name: string) => string;
   /** What fell in the tricks before this one, and who can no longer follow. */
   fallen: string;
+  /** The same in the first trick, when nothing has fallen. */
+  known: string;
   missing: (name: string, suits: string[]) => string;
   still: (name: string, cards: string) => string;
   taken: (tricks: number) => string;
@@ -51,7 +53,8 @@ interface PageTexts {
   /** For a card that does about as well, on two lines. */
   alsoFine: (tip: string) => string;
   /** Instead of what follows from going over, when nobody can do that any more. */
-  unbeatable: string;
+  /** Instead of what `more` says, when nobody can go over the card. */
+  unbeatable: Partial<Record<Reason, string>>;
   /** Under the tip itself: the other cards that do just the same. */
   equals: (cards: string, isOne: boolean) => string;
   /** What tells the tip from the chosen card. Readers only understood a tip when a line named both. */
@@ -104,6 +107,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     fourthAce: (name) => `aas bij ${name}`,
     fourAces: (name) => `4 azen bij ${name}`,
     fallen: "Zie wat al gevallen is",
+    known: "Zie wat je van de anderen weet",
     missing: (name, suits) => `${name} heeft geen ${suits.join(" of ")} meer.`,
     still: (name, cards) => `${name} heeft ${cards} nog.`,
     taken: (tricks) => `Al gehaald: ${tricks}.`,
@@ -116,7 +120,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     alsoFine: (tip) => `Dat kan ook.\nDe tip is ${tip}.`,
     keeps: (tip, card) => `Met ${tip} hou je ${card} nog.`,
     harderToBeat: (tip, card) => `Over ${tip} raken ze moeilijker dan over ${card}.`,
-    unbeatable: "Daar kan niemand nog over.",
+    unbeatable: { go_over: "Daar kan niemand nog over.", lead_master: "Die slag is zeker van jou." },
     saferLater: (tip, card) => `Met ${tip} hou je ${card} nog, en die is later veiliger.`,
     winsLess: (tip, card) => `Met ${tip} haal je de slag minder gauw dan met ${card}.`,
     littleDifference: (tip, card) => `Tussen ${tip} en ${card} scheelt het hier weinig.`,
@@ -129,7 +133,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} telt ${tipPoints}\u00a0${tipPoints === 1 ? "punt" : "punten"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is hoger dan ${card}, dus die ben je liever kwijt.`,
     more: {
-      lead_master: "Die slag haal je bijna zeker.",
+      lead_master: "Alleen een troef kan er nog over.",
       lead_trump: "Hoe minder troeven ze hebben, hoe veiliger je hoge kaarten.",
       lead_low: "",
       lead_high: "Wat je dan nog hebt, is meer waard.",
@@ -181,6 +185,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     fourthAce: (name) => `ace with ${name}`,
     fourAces: (name) => `4 aces with ${name}`,
     fallen: "See what has been played",
+    known: "See what you know of the others",
     missing: (name, suits) => `${name} has no ${suits.join(" or ")} left.`,
     still: (name, cards) => `${name} still has ${cards}.`,
     taken: (tricks) => `Taken so far: ${tricks}.`,
@@ -193,7 +198,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     alsoFine: (tip) => `That works too.\nThe tip is ${tip}.`,
     keeps: (tip, card) => `With ${tip} you still have ${card}.`,
     harderToBeat: (tip, card) => `${capital(tip)} is harder to beat than ${card}.`,
-    unbeatable: "Nobody can beat that any more.",
+    unbeatable: { go_over: "Nobody can beat that any more.", lead_master: "That trick is certainly yours." },
     saferLater: (tip, card) => `With ${tip} you still have ${card}, which is safer later on.`,
     winsLess: (tip, card) => `${capital(tip)} is less likely to take the trick than ${card}.`,
     littleDifference: (tip, card) => `Here there is little between ${tip} and ${card}.`,
@@ -206,7 +211,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} counts ${tipPoints}\u00a0${tipPoints === 1 ? "point" : "points"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is higher than ${card}, so you would rather be rid of it.`,
     more: {
-      lead_master: "That trick is almost certainly yours.",
+      lead_master: "Only a trump can still beat it.",
       lead_trump: "The fewer trumps they have, the safer your high cards.",
       lead_low: "",
       lead_high: "What you have left is then worth more.",
@@ -258,6 +263,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     fourthAce: (name) => `as chez ${name}`,
     fourAces: (name) => `4 as chez ${name}`,
     fallen: "Voir les cartes déjà jouées",
+    known: "Voir ce qu’on sait des autres",
     missing: (name, suits) => `${name} n’a plus de ${suits.join(" ni de ")}.`,
     still: (name, cards) => `${name} a encore ${cards}.`,
     taken: (tricks) => `Déjà faits\u00a0: ${tricks}.`,
@@ -270,7 +276,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     alsoFine: (tip) => `C’est possible aussi.\nLe conseil\u00a0: ${tip}.`,
     keeps: (tip, card) => `Avec ${tip}, vous gardez ${card}.`,
     harderToBeat: (tip, card) => `${capital(tip)} est plus difficile à battre que ${card}.`,
-    unbeatable: "Plus personne ne peut la battre.",
+    unbeatable: { go_over: "Plus personne ne peut la battre.", lead_master: "Ce pli est à vous, c’est sûr." },
     saferLater: (tip, card) => `Avec ${tip}, vous gardez ${card}, qui risque moins par la suite.`,
     winsLess: (tip, card) => `Avec ${tip}, vous risquez moins de prendre le pli qu’avec ${card}.`,
     littleDifference: (tip, card) => `Entre ${tip} et ${card}, la différence est petite ici.`,
@@ -283,7 +289,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} compte ${tipPoints}\u00a0${tipPoints > 1 ? "points" : "point"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `Entre ${tip} et ${card}, mieux vaut garder la plus petite carte.`,
     more: {
-      lead_master: "Ce pli est presque sûrement à vous.",
+      lead_master: "Seul un atout peut encore la battre.",
       lead_trump: "Moins ils ont d’atouts, moins vos fortes cartes risquent d’être coupées.",
       lead_low: "",
       lead_high: "Ce qu’il vous reste vaudra plus.",
@@ -355,6 +361,7 @@ const isOpenlyBeaten = (card: Card, hand: Hand) =>
 
 /** In these contracts the last card that was dealt makes trump. In the others the player chooses it. */
 const IS_TURNED: readonly Contract["type"][] = ["together", "alone", "solo_slim"];
+const isTrumpTurned = ({ type }: Contract, turned: Card, trump: number | null) => IS_TURNED.includes(type) && suitOf(turned) === trump;
 
 /** With these the points of the card are for the side of whoever plays it, or may well be. */
 const GAINS: readonly Reason[] = ["win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come"];
@@ -440,7 +447,7 @@ export function wordsIn(language: Language) {
     if (target === 0) return "";
     // The fourth ace makes trump. Whoever has all four plays with the highest heart, for one trick more.
     if (type === "troel") return target > 8 ? texts.fourAces(nameOf(caller!)) : texts.fourthAce(nameOf(declarers.find((seat) => seat !== caller)!));
-    return IS_TURNED.includes(type) && suitOf(turned!) === trump ? texts.turnedBy(nameOf(dealer), rankName(turned!)) : chosenBy(declarers[0]);
+    return isTrumpTurned(contract, turned!, trump) ? texts.turnedBy(nameOf(dealer), rankName(turned!)) : chosenBy(declarers[0]);
   }
 
   /** "de 7", "the 7" or "le 7", on one line */
@@ -453,7 +460,9 @@ export function wordsIn(language: Language) {
   /** What everybody knows about the cards of the others: who can no longer follow, and who still has a card that they showed. */
   function othersHave(hand: Hand): string[] {
     const missing = hand.missing.map(({ seat, suits }) => texts.missing(nameOf(seat), suits.map(suit)));
-    const still = SEATS.slice(1).map((seat) => ({ seat, cards: stillWith(seat, hand) })).filter(({ cards }) => cards.length);
+    // In the first trick the sign of trump already tells who turned it.
+    const isTold = (card: Card) => !hand.fallen.length && card === hand.turned && isTrumpTurned(hand.contract!, card, hand.trump);
+    const still = SEATS.slice(1).map((seat) => ({ seat, cards: stillWith(seat, hand).filter((card) => !isTold(card)) })).filter(({ cards }) => cards.length);
     return [...missing, ...still.map(({ seat, cards }) => texts.still(nameOf(seat), joined(cards.map(cardName))))];
   }
 
@@ -471,7 +480,8 @@ export function wordsIn(language: Language) {
 
   /** What the page adds to the app's reason, when that is true for this hand. */
   function moreAbout(reason: Reason, hand: Hand): string {
-    if (reason === "go_over" && !canBeBeaten(hand.tip, hand)) return texts.unbeatable;
+    const unbeatable = texts.unbeatable[reason];
+    if (unbeatable && !canBeBeaten(hand.tip, hand)) return unbeatable;
     const stays = STAYS[reason];
     return !stays || hand.cards.some((card) => card !== hand.tip && stays(card, hand)) ? texts.more[reason] : "";
   }

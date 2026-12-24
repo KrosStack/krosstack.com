@@ -255,7 +255,12 @@ test("the page says who can no longer follow, and who still has a card that ever
   assert.equal(said("a troel", "en"), "Maria still has the ace of hearts and the ace of diamonds. Lowie still has the 4 of clubs.");
   assert.equal(said("a troel", "fr"), "Maria a encore l’as de cœur et l’as de carreau. Lowie a encore le 4 de trèfle.");
   assert.equal(said("wiezen, with a partner"), "Jef heeft geen harten meer.", "the turned card was played");
+  assert.equal(said("wiezen, against two"), "Jef heeft harten 4 nog.", "nobody has seen it since Jef turned it");
   assert.equal(said("an open miserie of Jef"), "", "the turned card lies in the open hand");
+  assert.equal(said("a troel, you have to lead one card"), "Jef heeft klaveren 9 nog. Maria heeft hartenaas, klaverenaas en ruitenaas nog.", "in the first trick nothing else tells who has the aces");
+  assert.equal(said("wiezen, thirteen cards and you lead alone"), "Lowie heeft harten 2 nog.", "Lowie turned it and did not make trump");
+  const slim = { ...EXAMPLES["wiezen, thirteen cards and you lead alone"].contract, type: "solo_slim", target: 13 };
+  assert.deepEqual(wordsIn("nl").othersHave(changed("wiezen, thirteen cards and you lead alone", { contract: slim })), [], "the sign of trump already tells it");
   const four = changed("a troel", { contract: { ...EXAMPLES["a troel"].contract, target: 9 }, trump: "h", turned: "Jd" });
   assert.equal(wordsIn("nl").othersHave(four).join(" "), "Maria heeft hartenaas en ruitenaas nog.", "all aces were Maria's, and the turned card fell");
 });
@@ -348,6 +353,11 @@ test("the page adds to a reason only what is true for the hand", () => {
   assert.equal(lineFor("go_over", "Tc Ac", "Tc", "c"), nobody, "the ten is the highest in manillen");
   assert.equal(lineFor("go_over", "Kh 7h", "Kh", undefined, wiezen, { open: { 1: "Ah" } }), higher, "the ace lies open with Jef");
   assert.equal(lineFor("go_over", "Kh 7h", "Kh", undefined, wiezen, { open: { 1: "Ah" }, table: "9h 8h 7s" }), nobody, "Jef has played");
+  const [sure, onlyTrump] = ["Die slag is zeker van jou.", "Alleen een troef kan er nog over."];
+  assert.equal(lineFor("lead_master", "Ah 7c", "Ah", "c", wiezen), onlyTrump, "somebody may have run out of hearts");
+  assert.equal(lineFor("lead_master", "Ac 7c", "Ac", "c", wiezen), sure, "the highest trump");
+  assert.equal(lineFor("lead_master", "Th 7c", "Th"), sure, "without trump");
+  assert.equal(lineFor("lead_master", "Th 7c", "Th", "c", undefined, { missing: { 1: [2], 2: [2], 3: [2] } }), sure, "nobody has a trump left");
   assert.equal(lineFor("win_trick", "Ac 7c", "Ac", "c", wiezen), "Na jou speelt niemand meer.", "another reason keeps its own line");
 });
 

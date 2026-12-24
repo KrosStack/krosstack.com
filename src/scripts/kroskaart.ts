@@ -75,15 +75,18 @@ function lay(hand: Hand): void {
   const reason = demand(hand);
   if (reason) write("[data-demand]", [reason, texts.whiteCards]);
   one(table, "[data-open]").append(...hand.open.map(({ seat, cards }) => openCards(seat, inHandOrder(cards, { contract: hand.contract, trump: null }))));
-  if (hand.fallen.length) layFallen(hand);
+  layKnown(hand);
   layCards(hand);
   poster.hidden = true;
   table.hidden = false;
 }
 
-/** The cards of the tricks before this one, a line for each suit, from high to low. */
-function layFallen(hand: Hand): void {
-  const fallen = one(table, "[data-fallen]");
+/** What everybody at the table knows by now: the cards that fell, a line for each suit from high to low, and what others have. */
+function layKnown(hand: Hand): void {
+  const others = othersHave(hand);
+  if (!hand.fallen.length && !others.length) return;
+  const known = one(table, "[data-known]");
+  if (!hand.fallen.length) one(known, "summary").textContent = texts.known;
   for (const suit of SUITS.keys()) {
     const cards = inHandOrder(hand.fallen, hand).filter((card) => suitOf(card) === suit);
     if (!cards.length) continue;
@@ -91,10 +94,10 @@ function layFallen(hand: Hand): void {
     line.className = suit % 2 ? "red" : "";
     line.setAttribute("aria-label", `${suitName(suit)}: ${cards.map(indexOf).join(" ")}`);
     line.append(drawSuit(suit), cards.map(indexOf).join(" "));
-    one(fallen, "ul").append(line);
+    one(known, "ul").append(line);
   }
-  write("[data-others]", othersHave(hand));
-  fallen.hidden = false;
+  write("[data-others]", others);
+  known.hidden = false;
 }
 
 /** The hand of somebody who plays an open miserie, small and complete. */
