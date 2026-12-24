@@ -19,7 +19,9 @@ export interface Paint {
   joint: string;
   tool: string;
   tileEdge: string;
+  /** The houses on the other side of the square, and their stones. */
   far: string;
+  farStone: string;
   error: string;
   action: string;
   onAction: string;
@@ -38,6 +40,8 @@ const INK = "#1e1b22";
 const WHITE = "#ffffff";
 const FAR_BY_DAY = 0.1;
 const FAR_BY_NIGHT = 0.08;
+/** How much paler the stones are than the walls, from so far away. */
+const STONE_HAZE = 0.45;
 /** Below this luminance white letters on a wall have more contrast than dark ones. */
 const DARK_WALL = 0.18;
 
@@ -58,6 +62,12 @@ function mix(from: string, to: string, share: number): string {
   const target = channels(to);
   const mixed = channels(from).map((value, i) => Math.round(value + (target[i] - value) * share));
   return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The colours of the houses in the distance under a sky. */
+function distance(sky: string, shade: string, share: number): Pick<Paint, "far" | "farStone"> {
+  const far = mix(sky, shade, share);
+  return { far, farStone: mix(far, sky, STONE_HAZE) };
 }
 
 function luminance(colour: string): number {
@@ -87,7 +97,7 @@ export function byDay(weekday: number): Paint {
     joint: "#bdb8b1",
     tool: "#eceae6",
     tileEdge: "#8b8680",
-    far: mix(sky, INK, FAR_BY_DAY),
+    ...distance(sky, INK, FAR_BY_DAY),
     error: "#a32014",
     action: wall,
     onAction: luminance(wall) < DARK_WALL ? WHITE : INK,
@@ -113,7 +123,7 @@ export function byNight(weekday: number): Paint {
     joint: "#26232c",
     tool: "#37333f",
     tileEdge: "#8c7b4c",
-    far: mix(nightSky, WHITE, FAR_BY_NIGHT),
+    ...distance(nightSky, WHITE, FAR_BY_NIGHT),
     error: "#ff9a8a",
     action: "#ffe7a3",
     onAction: INK,

@@ -194,8 +194,8 @@ h1 {
   box-shadow: 0 4px var(--tileEdge);
   transform-origin: 0 0;
   transition:
-    transform 0.24s cubic-bezier(0.3, 1.25, 0.5, 1),
-    box-shadow 0.24s;
+    transform var(--flight) cubic-bezier(0.3, 1.25, 0.5, 1),
+    box-shadow var(--flight);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -358,7 +358,7 @@ a {
 .scene.open .shop {
   fill: var(--pane);
 }
-.scene :is(rect, path, circle),
+.scene :is(rect, path),
 .sky,
 .street {
   transition:

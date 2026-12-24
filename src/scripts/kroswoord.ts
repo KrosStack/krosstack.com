@@ -16,6 +16,7 @@ interface Puzzle {
   address: string;
 }
 
+/** How long a letter flies between the tray and its window; the styles read it as --flight. */
 const FLIGHT_MS = 240;
 const BETWEEN_LETTERS_MS = 35;
 const BETWEEN_LIGHTS_MS = 220;
@@ -29,6 +30,7 @@ const STUCK_AFTER_MS = 75_000;
 const FURTHEST_AHEAD_MS = 14 * 60 * 60 * 1000;
 
 const main = one(document, "main");
+main.style.setProperty("--flight", `${FLIGHT_MS}ms`);
 const puzzle: Puzzle = JSON.parse(main.dataset.puzzle ?? "");
 // The address of a day that has not come yet leads to today's puzzle. The day counts as soon as it has begun somewhere,
 // not on the visitor's own clock: a friend further east may have sent it just after their midnight.

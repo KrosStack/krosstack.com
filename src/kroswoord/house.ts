@@ -1,5 +1,5 @@
-// Draws KrosWoord's stepped-gable house as SVG, with the measures of the app (HouseGeometry.kt and DrawHouse.kt in its
-// repository). One unit is the width of one letter window with its wall. The middle of the house is x = 0 and the first
+// Draws KrosWoord's stepped-gable house as SVG, with the measures of the app (HouseGeometry.kt, DrawHouse.kt and
+// Skyline.kt in its repository). One unit is the width of one letter window with its wall. The middle of the house is x = 0 and the first
 // word starts at y = 0, so the roof is above zero and every next word is a floor lower.
 import capitals from "./capitals.json";
 import type { Paint } from "./palette";
@@ -41,13 +41,29 @@ const FAR = 0.42;
 type Box = [x: number, y: number, width: number, height: number];
 type Letter = keyof typeof capitals;
 
+/** One part of a house: its colour and outline, and the element that draws it on its own. */
+interface Part {
+  fill: string;
+  path: string;
+  svg: string;
+}
+
 const round = (value: number) => Number(value.toFixed(3));
-const block = (fill: string, [x, y, width, height]: Box, attributes = "") =>
-  `<rect x="${round(x)}" y="${round(y)}" width="${round(width)}" height="${round(height)}" fill="${fill}"${attributes}/>`;
-const shape = (fill: string, path: string) => `<path fill="${fill}" d="${path}"/>`;
+const outline = ([x, y, width, height]: Box) => `M${round(x)} ${round(y)}h${round(width)}v${round(height)}h${round(-width)}z`;
+const block = (fill: string, box: Box): Part => {
+  const [x, y, width, height] = box.map(round);
+  return { fill, path: outline(box), svg: `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>` };
+};
+const shape = (fill: string, path: string, attributes = ""): Part => ({ fill, path, svg: `<path fill="${fill}" d="${path}"${attributes}/>` });
+const draw = (parts: readonly Part[]) => parts.map(({ svg }) => svg).join("");
+
+function ball(fill: string, x: number, y: number, radius: number): Part {
+  const [r, across] = [round(radius), round(2 * radius)];
+  return shape(fill, `M${round(x - radius)} ${round(y)}a${r} ${r} 0 0 1 ${across} 0a${r} ${r} 0 0 1 ${-across} 0z`);
+}
 
 /** An opening with a half-round top. */
-function arch(fill: string, [x, y, width, height]: Box): string {
+function arch(fill: string, [x, y, width, height]: Box): Part {
   const radius = round(width / 2);
   return shape(fill, `M${round(x)} ${round(y + height)}V${round(y + width / 2)}a${radius} ${radius} 0 0 1 ${round(width)} 0V${round(y + height)}Z`);
 }
@@ -66,7 +82,7 @@ function styleOf(number: number) {
   };
 }
 
-function step(paint: Paint, width: number, y: number, height: number): string {
+function step(paint: Paint, width: number, y: number, height: number): Part[] {
   const left = -width / 2;
   const stone: Box = [left - OVERHANG, y - STONE / 2, OVERHANG + STEP_STONE, STONE];
   return [
@@ -74,37 +90,55 @@ function step(paint: Paint, width: number, y: number, height: number): string {
     block(paint.stone, [left, y, width, BAND]),
     block(paint.stone, stone),
     block(paint.stone, [-stone[0] - stone[2], stone[1], stone[2], stone[3]]),
-  ].join("");
+  ];
 }
 
-function roofOrnament(paint: Paint, roof: (typeof ROOFS)[number]): string {
+function roofOrnament(paint: Paint, roof: (typeof ROOFS)[number]): Part[] {
   const y = -ATTIC - CROWN;
   const box = (left: number, top: number, right: number, bottom: number): Box => [left, y - top, right - left, top - bottom];
   const pennant = (fill: string, [x, top, width, height]: Box) =>
     shape(fill, `M${round(x)} ${round(top)}l${round(width)} ${round(height / 2)}l${round(-width)} ${round(height / 2)}Z`);
   switch (roof) {
     case "chimney":
-      return block(paint.wall, box(-0.3, 0.45, 0.3, 0)) + block(paint.stone, box(-0.38, 0.54, 0.38, 0.42));
+      return [block(paint.wall, box(-0.3, 0.45, 0.3, 0)), block(paint.stone, box(-0.38, 0.54, 0.38, 0.42))];
     case "ball":
-      return block(paint.stone, box(-0.14, 0.24, 0.14, 0)) + `<circle cx="0" cy="${round(y - 0.4)}" r="0.21" fill="${paint.stone}"/>`;
+      return [block(paint.stone, box(-0.14, 0.24, 0.14, 0)), ball(paint.stone, 0, y - 0.4, 0.21)];
     case "flag":
-      return block(paint.onSky, box(-0.035, 0.75, 0.035, 0)) + pennant(paint.wall, box(0.035, 0.73, 0.68, 0.33));
+      return [block(paint.onSky, box(-0.035, 0.75, 0.035, 0)), pennant(paint.wall, box(0.035, 0.73, 0.68, 0.33))];
     case "vane":
-      return (
-        block(paint.onSky, box(-0.035, 0.6, 0.035, 0)) +
-        block(paint.onSky, box(-0.4, 0.5, 0.2, 0.43)) +
-        pennant(paint.onSky, box(0.16, 0.63, 0.46, 0.3))
-      );
+      return [
+        block(paint.onSky, box(-0.035, 0.6, 0.035, 0)),
+        block(paint.onSky, box(-0.4, 0.5, 0.2, 0.43)),
+        pennant(paint.onSky, box(0.16, 0.63, 0.46, 0.3)),
+      ];
     case "pinnacle":
-      return (
-        block(paint.wall, box(-0.2, 0.62, 0.2, 0)) +
-        block(paint.stone, box(-0.28, 0.7, 0.28, 0.58)) +
-        block(paint.stone, box(-0.28, 0.24, 0.28, 0.16))
-      );
+      return [
+        block(paint.wall, box(-0.2, 0.62, 0.2, 0)),
+        block(paint.stone, box(-0.28, 0.7, 0.28, 0.58)),
+        block(paint.stone, box(-0.28, 0.24, 0.28, 0.16)),
+      ];
   }
 }
 
-function base(paint: Paint, letters: number, top: number, style: ReturnType<typeof styleOf>): string {
+/** The top of the gable, with what stands on it. */
+function gable(paint: Paint, roof: (typeof ROOFS)[number]): Part[] {
+  const attic: Box = [-0.24, -ATTIC + 0.24, 0.48, ATTIC - 0.38];
+  return [
+    ...roofOrnament(paint, roof),
+    ...step(paint, CROWN_WIDTH, -ATTIC - CROWN, CROWN),
+    ...step(paint, ATTIC_WIDTH, -ATTIC, ATTIC),
+    arch(paint.stone, inflate(attic, 0.07)),
+    arch(paint.glass, attic),
+  ];
+}
+
+/** The four panes of a shop window. The wall shows between them. */
+function shopPanes([x, y, width, height]: Box): string {
+  const [across, above, bar] = [(width - 0.06) / 2, 0.3, 0.06];
+  return [x, x + across + bar].map((left) => outline([left, y, across, above]) + outline([left, y + above + bar, across, height - above - bar])).join("");
+}
+
+function base(paint: Paint, letters: number, top: number, style: ReturnType<typeof styleOf>): Part[] {
   const width = letters + 2 * SIDE;
   const left = -width / 2;
   const door: Box = [left + width * style.doorAt + 0.22, top + 0.42, 1.02, BASE - 0.42];
@@ -113,30 +147,25 @@ function base(paint: Paint, letters: number, top: number, style: ReturnType<type
   const taken = inflate(frame, 0.16);
   const windows = Array.from({ length: letters }, (_, i): Box => [-letters / 2 + i + 0.09, top + 0.42, 0.82, BASE - 0.82])
     .filter(([x, , w]) => x + w <= taken[0] || x >= taken[0] + taken[2])
-    .map(
-      ([x, y, w, h]) =>
-        block(paint.glass, [x, y, w, h], ' class="shop"') +
-        block(paint.wall, [x + w / 2 - 0.03, y, 0.06, h]) +
-        block(paint.wall, [x, y + 0.3, w, 0.06]),
-    );
+    .map((box) => shape(paint.glass, shopPanes(box), ' class="shop"'));
   return [
     block(paint.wall, [left, top, width, BASE]),
     block(paint.stone, [left - OVERHANG, top, width + 2 * OVERHANG, STONE]),
     opening(paint.stone, frame),
     opening(paint.door, door),
-    `<circle cx="${round(door[0] + door[2] - 0.18)}" cy="${round(top + BASE - 0.68)}" r="0.055" fill="${paint.stone}"/>`,
+    ball(paint.stone, door[0] + door[2] - 0.18, top + BASE - 0.68, 0.055),
     ...windows,
-  ].join("");
+  ];
 }
 
+/** Where the window of letter `i` stands on a floor. */
+const windowAt = (letters: number, floor: number, i: number): Box => [i - letters / 2 + PIER, floor * FLOOR + LINTEL, WINDOW.width, WINDOW.height];
+
 /** A window without a letter, with its glazing bars. */
-function emptyWindow(paint: Paint, x: number, y: number): string {
-  const bar = WINDOW.width * 0.055;
-  return (
-    block(paint.glass, [x, y, WINDOW.width, WINDOW.height]) +
-    block(paint.bars, [x + (WINDOW.width - bar) / 2, y, bar, WINDOW.height]) +
-    block(paint.bars, [x, y + WINDOW.height * 0.36, WINDOW.width, bar])
-  );
+function emptyWindow(paint: Paint, box: Box): string {
+  const [x, y, width, height] = box;
+  const bar = width * 0.055;
+  return draw([block(paint.glass, box), block(paint.bars, [x + (width - bar) / 2, y, bar, height]), block(paint.bars, [x, y + height * 0.36, width, bar])]);
 }
 
 /** Whether every character can be drawn, so that a wrong data file stops the build. */
@@ -158,8 +187,9 @@ export function capital(letter: string, fill: string): string {
 }
 
 /** A window with a letter in it. */
-function litWindow(paint: Paint, letter: string, x: number, y: number): string {
-  return block(paint.pane, [x, y, WINDOW.width, WINDOW.height]) + `<g transform="translate(${round(x)} ${round(y)})">${capital(letter, paint.onPane)}</g>`;
+function litWindow(paint: Paint, letter: string, box: Box): string {
+  const [x, y] = box;
+  return draw([block(paint.pane, box)]) + `<g transform="translate(${round(x)} ${round(y)})">${capital(letter, paint.onPane)}</g>`;
 }
 
 /**
@@ -168,26 +198,16 @@ function litWindow(paint: Paint, letter: string, x: number, y: number): string {
  */
 export function house(paint: Paint, words: readonly number[], number: number, found: readonly string[] = []): string {
   const style = styleOf(number);
-  const attic: Box = [-0.24, -ATTIC + 0.24, 0.48, ATTIC - 0.38];
   const floors = words.map((letters, floor) => {
-    const top = floor * FLOOR;
     const windows = Array.from({ length: letters }, (_, i) => {
-      const [x, y] = [i - letters / 2 + PIER, top + LINTEL];
-      return `<g class="window">${floor < found.length ? litWindow(paint, found[floor][i], x, y) : emptyWindow(paint, x, y)}</g>`;
+      const box = windowAt(letters, floor, i);
+      return `<g class="window">${floor < found.length ? litWindow(paint, found[floor][i], box) : emptyWindow(paint, box)}</g>`;
     });
     // The stones of a floor stick out above it, so a floor stays hidden while it is still under the street.
     const visibility = floor <= found.length ? "" : ' visibility="hidden"';
-    return `<g class="floor"${visibility}>${step(paint, letters + 2 * SIDE, top, FLOOR)}${windows.join("")}</g>`;
+    return `<g class="floor"${visibility}>${draw(step(paint, letters + 2 * SIDE, floor * FLOOR, FLOOR))}${windows.join("")}</g>`;
   });
-  return [
-    roofOrnament(paint, style.roof),
-    step(paint, CROWN_WIDTH, -ATTIC - CROWN, CROWN),
-    step(paint, ATTIC_WIDTH, -ATTIC, ATTIC),
-    arch(paint.stone, inflate(attic, 0.07)),
-    arch(paint.glass, attic),
-    ...floors,
-    base(paint, words[words.length - 1], words.length * FLOOR, style),
-  ].join("");
+  return draw(gable(paint, style.roof)) + floors.join("") + draw(base(paint, words[words.length - 1], words.length * FLOOR, style));
 }
 
 /** How far the street is below the first floor, with `solved` words found. The ground floor comes out at the end. */
@@ -202,66 +222,54 @@ export function viewAt(words: readonly number[], solved: number): Box {
   return [-width / 2, top, width, groundAt(words, solved) - top];
 }
 
-type Gable = "stepped" | "bell" | "pointed" | "flat";
-/** One block of houses on the other side of the square: width, height of the wall and the gable. */
-const TOWN: readonly [number, number, Gable][] = [
-  [3.2, 5.4, "stepped"],
-  [2.6, 6.4, "flat"],
-  [3.0, 4.6, "pointed"],
-  [2.8, 5.8, "bell"],
-  [3.4, 6.8, "stepped"],
-  [2.4, 5.0, "flat"],
-  [3.0, 5.6, "pointed"],
+/** The letters on the floors of every house in one block of the street in the distance, from the top down. */
+const STREET: readonly (readonly number[])[] = [
+  [3, 4, 5],
+  [2, 3],
+  [2, 3, 4],
+  [3, 4],
+  [2, 3, 4, 5],
+  [3, 4],
+  [2, 3, 4],
 ];
-const TOWN_WIDTH = TOWN.reduce((sum, [width]) => sum + width, 0);
-const GABLE_STEPS = 4;
-const GABLE_RISE = 0.75;
+/** Wall and stones beside the widest floor, and a gap to the next house. */
+const BESIDE = 0.55;
+/** How much smaller the windows are than in the house in front, so the wall keeps its colour from afar. */
+const FAR_WINDOW_INSET = 0.13;
 
-function gable(kind: Gable, width: number): string {
-  const rise = width * GABLE_RISE;
-  switch (kind) {
-    case "flat":
-      return `h${round(width)}`;
-    case "pointed":
-      return `l${round(width / 2)} ${round(-rise)}l${round(width / 2)} ${round(rise)}`;
-    case "bell": {
-      const neck = round(width * 0.26);
-      const half = round(width / 2);
-      return `c${neck} 0 ${neck} ${round(-rise)} ${half} ${round(-rise)}c${round(half - neck)} 0 ${round(half - neck)} ${round(rise)} ${half} ${round(rise)}`;
-    }
-    case "stepped": {
-      const across = round(width / (2 * GABLE_STEPS + 1));
-      const up = round(rise / GABLE_STEPS);
-      return `v${-up}h${across}`.repeat(GABLE_STEPS) + `h${across}` + `h${across}v${up}`.repeat(GABLE_STEPS);
-    }
-  }
+const widthOf = (floors: readonly number[]) => floors[floors.length - 1] + BESIDE;
+const STREET_WIDTH = STREET.reduce((sum, floors) => sum + widthOf(floors), 0);
+
+/** A house as a quiet shape in the sky: walls, then stones, then every opening, each as one path. Its doorknob is too small to see. */
+function farHouse(paint: Paint, floors: readonly number[], number: number): string {
+  const { far, farStone, sky } = paint;
+  const haze: Paint = { ...paint, wall: far, onSky: far, stone: farStone, glass: sky, door: sky };
+  const style = styleOf(number);
+  const parts = [
+    ...gable(haze, style.roof),
+    ...floors.flatMap((letters, floor) => [
+      ...step(haze, letters + 2 * SIDE, floor * FLOOR, FLOOR),
+      ...Array.from({ length: letters }, (_, i) => block(haze.glass, inflate(windowAt(letters, floor, i), -FAR_WINDOW_INSET))),
+    ]),
+    ...base(haze, floors[floors.length - 1], floors.length * FLOOR, style),
+  ];
+  return draw([far, farStone, sky].map((fill) => shape(fill, parts.filter((part) => part.fill === fill).map(({ path }) => path).join(""))));
 }
 
-/** Enough blocks of the town for a page on a wide screen. */
-export const WIDE_TOWN = 5;
+/** Enough blocks of the street for a page on a wide screen. */
+export const WIDE_TOWN = 3;
 
-/** The town in the distance, standing on y = 0 and `blocks` blocks to each side of the middle. */
+/** The other side of the square, standing on y = 0 and `blocks` blocks to each side of the middle. */
 export function town(paint: Paint, blocks: number): string {
-  let walls = "";
-  let panes = "";
   let left = 0;
-  for (const [width, eaves, kind] of TOWN) {
-    const x = left + 0.06;
-    const wide = width - 0.12;
-    walls += `M${round(x)} 0V${-eaves}${gable(kind, wide)}V0Z`;
-    const columns = Math.floor(width);
-    const pitch = wide / columns;
-    for (let y = -eaves + 0.35; y < 0; y += 1.3) {
-      for (let column = 0; column < columns; column++) {
-        panes += `M${round(x + pitch * (column + 0.28))} ${round(y)}h${round(pitch * 0.44)}V${round(Math.min(0, y + 0.75))}h${round(-pitch * 0.44)}Z`;
-      }
-    }
-    left += width;
-  }
-  const one = `${shape(paint.far, walls)}<path fill="${paint.sky}" opacity="0.7" d="${panes}"/>`;
+  const street = STREET.map((floors, i) => {
+    const middle = left + widthOf(floors) / 2;
+    left += widthOf(floors);
+    return `<g transform="translate(${round(middle)} ${round(-groundAt(floors, floors.length))})">${farHouse(paint, floors, i)}</g>`;
+  });
   const copies = Array.from({ length: 2 * blocks + 1 }, (_, i) => {
-    const x = round((i - blocks - 0.5) * TOWN_WIDTH);
-    return i === 0 ? `<g id="town" transform="translate(${x} 0)">${one}</g>` : `<use href="#town" x="${round(i * TOWN_WIDTH)}"/>`;
+    const x = round((i - blocks - 0.5) * STREET_WIDTH);
+    return i === 0 ? `<g id="town" transform="translate(${x} 0)">${street.join("")}</g>` : `<use href="#town" x="${round(i * STREET_WIDTH)}"/>`;
   });
   return `<g transform="scale(${FAR})">${copies.join("")}</g>`;
 }
