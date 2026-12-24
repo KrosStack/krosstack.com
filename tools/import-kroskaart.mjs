@@ -11,7 +11,7 @@ const page = fileURLToPath(new URL("../src/kroskaart/", import.meta.url));
 const LANGUAGES = { nl: "values-nl", en: "values", fr: "values-fr" };
 const SEVERAL_PLAY = ["miserie", "open_miserie"];
 const KEYS = [
-  "manillen", "wiezen", "manillen_pitch", "wiezen_pitch", "share_question", "share_play", "share_deal_points", "picture_teams", "open_hand",
+  "manillen", "wiezen", "manillen_pitch", "wiezen_pitch", "share_question", "share_deal_points", "picture_teams", "open_hand",
   "you", "and", "ask_lead_with", "ask_follow", "ask_higher", "ask_trump", "ask_trump_higher", "ask_discard", "trump_word", "trump_is", "no_trump", "suit_spades", "suit_hearts", "suit_clubs", "suit_diamonds",
   "card_jack", "card_queen", "card_king", "card_ace", "rank_jack", "rank_queen", "rank_king", "rank_ace",
   ...REASONS.map((reason) => `why_${reason}`),

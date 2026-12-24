@@ -13,7 +13,7 @@ const FIGURES = import.meta.glob<string>("../kroskaart/courts/*.webp", { eager: 
 const IN_A_ROW = 6;
 const FLIGHT_MS = 260;
 
-const { words, texts, nameOf, indexOf, cardName, whoPlays, situation, trumpIs, demand, openHand, why } = wordsIn(document.documentElement.lang as Language);
+const { words, texts, nameOf, indexOf, cardName, whoPlays, situation, trumpIs, demand, openHand, answerTo } = wordsIn(document.documentElement.lang as Language);
 const table = one(document, "[data-hand]");
 const poster = one(document, "[data-poster]");
 
@@ -96,7 +96,7 @@ function layCards(hand: Hand): void {
     for (const card of part) {
       const button = cardOf("button", card);
       button.setAttribute("aria-label", cardName(card));
-      if (!hand.allowed.includes(card)) button.setAttribute("aria-disabled", "true");
+      if (!hand.allowed.has(card)) button.setAttribute("aria-disabled", "true");
       buttons.set(button, card);
       row.append(button);
     }
@@ -141,8 +141,9 @@ function play(button: HTMLElement, card: Card, hand: Hand): void {
   one(table, "[data-ask]").hidden = true;
   one(table, "[data-app]").hidden = false;
   const answer = one(table, "[data-answer]");
-  one(answer, "[data-tip]").textContent = card === hand.tip ? texts.sameTip : texts.otherTip(cardName(hand.tip));
-  [one(answer, "[data-why]").textContent, one(answer, "[data-more]").textContent] = why(hand);
+  // A line does not break between a suit and its number.
+  const lines = answerTo(card, hand).map((line) => line.replace(/ (?=\d)/g, "\u00a0"));
+  [one(answer, "[data-tip]").textContent, one(answer, "[data-why]").textContent, one(answer, "[data-more]").textContent] = lines;
   const message = texts.answer(cardName(card));
   one(answer, "[data-message]").textContent = message;
   prepareShare(one(answer, "[data-share]"), one(answer, "[data-by-hand]"), message, texts.copied);

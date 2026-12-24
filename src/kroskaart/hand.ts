@@ -12,10 +12,14 @@ export const rankOf = (card: Card) => card % 13;
 export const REASONS = [
   "lead_master", "lead_trump", "lead_low", "lead_high", "win_trick", "go_over", "feed_partner", "leave_to_partner",
   "give_little", "duck", "cannot_duck", "let_them_take", "shed_high", "risk_points", "cheapest", "spare", "no_choice",
-  "save_high", "lead_safe",
+  "save_high", "lead_safe", "partner_to_come",
 ] as const;
 export const CONTRACTS = ["together", "alone", "abondance", "miserie", "open_miserie", "solo", "solo_slim", "troel"] as const;
+/** How an allowed card does next to the tip: clearly worse or about as well when the app plays the deal out many times, or
+ *  just the same, because nobody else has a card between the two. These numbers never change either. */
+export const RESULTS = ["worse", "close", "same"] as const;
 export type Reason = (typeof REASONS)[number];
+export type Result = (typeof RESULTS)[number];
 type ContractType = (typeof CONTRACTS)[number];
 
 /** Who sent the hand sits at 0. The others follow clockwise: Jef, Maria and Lowie. */
@@ -37,9 +41,9 @@ export interface Hand {
   table: { seat: Seat; card: Card }[];
   /** From low to high, by number. */
   cards: Card[];
-  allowed: Card[];
+  /** The allowed cards, with why somebody would play each of them. */
+  allowed: Map<Card, { reason: Reason; result: Result }>;
   tip: Card;
-  reason: Reason;
   /** Manillen: the card points of this deal, of us and of them. */
   points?: [number, number];
   /** Wiezen. */
@@ -92,15 +96,13 @@ export function handIn(hash: string): Hand | null {
   const cards = cardsIn();
   const allowed = cards.filter(() => number(1) === 1);
   const tip = cards[number(4)];
-  const reason = REASONS[number(5)];
   const hand: Hand = {
     trump: trump === SUITS.length ? null : trump,
     // The sender is next, so whoever played last sits right before them.
     table: played.map((card, i) => ({ seat: (4 - played.length + i) as Seat, card })),
     cards,
-    allowed,
+    allowed: new Map(allowed.map((card) => [card, { reason: REASONS[number(5)], result: RESULTS[number(2)] }])),
     tip,
-    reason,
     open: [],
   };
   if (isWiezen) {
@@ -121,15 +123,18 @@ const PLAYERS: Record<ContractType, readonly number[]> = {
 };
 
 /** Whether the game can come to this hand. */
-function isPossible({ trump, table, cards, allowed, tip, reason, points, contract, open }: Hand): boolean {
+function isPossible({ trump, table, cards, allowed, tip, points, contract, open }: Hand): boolean {
   const shown = [...table.map(({ card }) => card), ...cards, ...open.flatMap((each) => each.cards)];
   if (new Set(shown).size !== shown.length || shown.some((card) => !(card < DECK))) return false;
-  if (!allowed.includes(tip) || !reason) return false;
+  const plays = [...allowed].map(([card, play]) => ({ card, ...play }));
+  if (plays.some(({ reason, result }) => !reason || !result)) return false;
+  // Only a card of the same suit can do the same as the tip.
+  if (allowed.get(tip)?.result !== "same" || plays.some(({ card, result }) => result === "same" && suitOf(card) !== suitOf(tip))) return false;
   // Whoever has the suit that was led has to follow it, in both games.
   const follows = (card: Card) => table.length > 0 && suitOf(card) === suitOf(table[0].card);
-  if (cards.some(follows) && !allowed.every(follows)) return false;
+  if (cards.some(follows) && !plays.every(({ card }) => follows(card))) return false;
   // Whoever leads may choose any card, unless the contract asks for one of them.
-  if (!table.length && allowed.length !== cards.length && allowed.length !== 1) return false;
+  if (!table.length && allowed.size !== cards.length && allowed.size !== 1) return false;
   if (points) return cards.length <= MANILLEN_HAND && shown.every((card) => rankOf(card) >= LOWEST_IN_MANILLEN) && points[0] + points[1] <= ALL_POINTS;
   if (!contract) return false;
   const { type, declarers, target, tricks } = contract;

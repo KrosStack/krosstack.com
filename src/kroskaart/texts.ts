@@ -18,6 +18,9 @@ interface PageTexts {
   picture: string;
   poster: string;
   posterApple: string;
+  /** Under a hand, next to the way to the store. */
+  fromApp: string;
+  askYourself: string;
   play: string;
   onlyAndroid: string;
   tap: string;
@@ -31,6 +34,19 @@ interface PageTexts {
   partOfTrick: string;
   sameTip: string;
   otherTip: (card: string) => string;
+  /** For a card that does just the same as the tip. */
+  asGood: string;
+  noDifference: (tip: string) => string;
+  /** For a card that does about as well, on two lines. */
+  alsoFine: (tip: string) => string;
+  /** What tells the tip from another card with the same reason. */
+  keeps: (tip: string, card: string) => string;
+  harderToBeat: (tip: string, card: string) => string;
+  morePoints: (tip: string, card: string) => string;
+  higher: (tip: string, card: string) => string;
+  /** For when the cards themselves do not tell. */
+  noClearDifference: string;
+  didBetter: (tip: string, card: string) => string;
   /** What follows from the app's own reason, for somebody who does not see it at once. `STAYS` tells when it is true. */
   more: Record<Reason, string>;
   answer: (card: string) => string;
@@ -51,6 +67,8 @@ export const TEXTS: Record<Language, PageTexts> = {
     picture: "Manillen op geel met een vrouw, wiezen op blauw met een heer",
     poster: "Speel tegen de computer, ook zonder internet.",
     posterApple: "Alleen voor Android, niet voor iPhone. Kreeg je een vraag? Antwoord gewoon in de chat.",
+    fromApp: "Deze kaarten komen uit KrosKaart.",
+    askYourself: "Vanuit de app stuur je er ook zelf.",
     play: "Gratis op Google Play",
     onlyAndroid: "Alleen voor Android",
     tap: "Tik op de kaart die jij zou spelen.",
@@ -63,6 +81,15 @@ export const TEXTS: Record<Language, PageTexts> = {
     partOfTrick: "Op tafel",
     sameTip: "Goed! Dat is ook de tip van KrosKaart.",
     otherTip: (card) => `Tip van KrosKaart: ${card}.`,
+    asGood: "Goed! Die is even goed als de tip.",
+    noDifference: (tip) => `Deze of ${tip}, dat maakt hier niets uit.`,
+    alsoFine: (tip) => `Dat kan ook.\nDe tip is ${tip}.`,
+    keeps: (tip, card) => `Met ${tip} hou je ${card} nog.`,
+    harderToBeat: (tip, card) => `Over ${tip} raken ze moeilijker dan over ${card}.`,
+    morePoints: (tip, card) => `${capital(tip)} is meer punten waard dan ${card}.`,
+    higher: (tip, card) => `${capital(tip)} is hoger dan ${card}, en hoge kaarten wil je hier kwijt.`,
+    noClearDifference: "KrosKaart speelde het vele keren uit en zag geen duidelijk verschil.",
+    didBetter: (tip, card) => `KrosKaart speelde het vele keren uit: met ${tip} liep het beter af dan met ${card}.`,
     more: {
       lead_master: "Die slag haal je bijna zeker.",
       lead_trump: "Daarna kunnen ze je hoge kaarten niet meer aftroeven.",
@@ -83,6 +110,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       no_choice: "Dit is de enige kaart die je mag spelen.",
       save_high: "Daar win je later misschien een slag mee.",
       lead_safe: "Dan neemt iemand anders waarschijnlijk de slag.",
+      partner_to_come: "Wint je maat de slag, dan tellen die voor jullie samen.",
     },
     answer: (card) => `Ik zou ${card} spelen.`,
     send: "Stuur je antwoord terug",
@@ -100,6 +128,8 @@ export const TEXTS: Record<Language, PageTexts> = {
     picture: "Manille on yellow with a queen, Whist on blue with a king",
     poster: "Play against the computer, also without internet.",
     posterApple: "Only for Android, not for iPhone. Did you get a question? Just answer it in the chat.",
+    fromApp: "These cards come from KrosKaart.",
+    askYourself: "From the app you can send yours too.",
     play: "Free on Google Play",
     onlyAndroid: "Only for Android",
     tap: "Tap the card you would play.",
@@ -112,6 +142,15 @@ export const TEXTS: Record<Language, PageTexts> = {
     partOfTrick: "On the table",
     sameTip: "Good! That is KrosKaart’s tip too.",
     otherTip: (card) => `KrosKaart’s tip: ${card}.`,
+    asGood: "Good! That is just as good as the tip.",
+    noDifference: (tip) => `This one or ${tip}: here it makes no difference.`,
+    alsoFine: (tip) => `That works too.\nThe tip is ${tip}.`,
+    keeps: (tip, card) => `With ${tip} you still have ${card}.`,
+    harderToBeat: (tip, card) => `${capital(tip)} is harder to beat than ${card}.`,
+    morePoints: (tip, card) => `${capital(tip)} is worth more points than ${card}.`,
+    higher: (tip, card) => `${capital(tip)} is higher than ${card}, and here you want to lose your high cards.`,
+    noClearDifference: "KrosKaart played it out many times and saw no clear difference.",
+    didBetter: (tip, card) => `KrosKaart played it out many times: ${tip} did better than ${card}.`,
     more: {
       lead_master: "That trick is almost certainly yours.",
       lead_trump: "After that they cannot trump your high cards.",
@@ -132,6 +171,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       no_choice: "It is the only card you may play.",
       save_high: "They may win you a trick later.",
       lead_safe: "Someone else will then probably take the trick.",
+      partner_to_come: "If your partner wins the trick, they count for both of you.",
     },
     answer: (card) => `I would play ${card}.`,
     send: "Send your answer back",
@@ -149,6 +189,8 @@ export const TEXTS: Record<Language, PageTexts> = {
     picture: "La manille sur fond jaune avec une dame, le whist sur fond bleu avec un roi",
     poster: "Jouez contre l’ordinateur, même sans internet.",
     posterApple: "Seulement pour Android, pas pour iPhone. On vous a posé une question\u00a0? Répondez dans la discussion.",
+    fromApp: "Ces cartes viennent de KrosKaart.",
+    askYourself: "Depuis l’appli, vous pouvez aussi envoyer les vôtres.",
     play: "Gratuit sur Google Play",
     onlyAndroid: "Seulement pour Android",
     tap: "Touchez la carte que vous joueriez.",
@@ -161,6 +203,15 @@ export const TEXTS: Record<Language, PageTexts> = {
     partOfTrick: "Sur la table",
     sameTip: "Bien\u00a0! C’est aussi le conseil de KrosKaart.",
     otherTip: (card) => `Conseil de KrosKaart\u00a0: ${card}.`,
+    asGood: "Bien\u00a0! Elle vaut la carte conseillée.",
+    noDifference: (tip) => `Celle-ci ou ${tip}, ici c’est pareil.`,
+    alsoFine: (tip) => `C’est possible aussi.\nLe conseil\u00a0: ${tip}.`,
+    keeps: (tip, card) => `Avec ${tip}, vous gardez ${card}.`,
+    harderToBeat: (tip, card) => `${capital(tip)} est plus difficile à battre que ${card}.`,
+    morePoints: (tip, card) => `${capital(tip)} vaut plus de points que ${card}.`,
+    higher: (tip, card) => `${capital(tip)} bat ${card}, et ici on se défait des fortes cartes.`,
+    noClearDifference: "KrosKaart a joué la suite de nombreuses fois, sans voir de nette différence.",
+    didBetter: (tip, card) => `KrosKaart a joué la suite de nombreuses fois\u00a0: ${tip} a mieux réussi que ${card}.`,
     more: {
       lead_master: "Ce pli est presque sûrement à vous.",
       lead_trump: "Ensuite, ils ne pourront plus couper vos fortes cartes.",
@@ -181,6 +232,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       no_choice: "C’est la seule carte permise.",
       save_high: "Elles vous feront peut-être gagner un pli plus tard.",
       lead_safe: "Quelqu’un d’autre prendra alors sans doute le pli.",
+      partner_to_come: "Si votre partenaire gagne le pli, ils comptent pour vous deux.",
     },
     answer: (card) => `Je jouerais ${card}.`,
     send: "Renvoyer votre réponse",
@@ -209,6 +261,19 @@ type Game = Pick<Hand, "contract" | "trump">;
 const strength = (card: Card, { contract }: Game) => (!contract && rankOf(card) === TEN ? TEN + 5 : rankOf(card));
 /** A jack or higher in wiezen, as the app has it. In manillen the king, the ace and the ten. */
 const isHigh = (card: Card, game: Game) => strength(card, game) > (game.contract ? TEN : QUEEN);
+
+/** What a card counts for in manillen. */
+const pointsOf = (card: Card) => (rankOf(card) === TEN ? 5 : Math.max(0, rankOf(card) - TEN));
+/** Whether a card is worth holding on to more than another. In wiezen that only matters for a trump or a jack and up. */
+function isWorthMore(card: Card, other: Card, game: Game): boolean {
+  const isTrump = suitOf(card) === game.trump;
+  if (isTrump !== (suitOf(other) === game.trump)) return isTrump;
+  return game.contract ? isHigh(card, game) && strength(card, game) > strength(other, game) : pointsOf(card) > pointsOf(other);
+}
+/** With these the points of the card are for the side of whoever plays it, or may well be. */
+const GAINS: readonly Reason[] = ["win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come"];
+/** With these the card should stay the highest. */
+const HOLDS: readonly Reason[] = ["go_over", "lead_trump", "lead_high"];
 
 /** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
 const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
@@ -279,7 +344,8 @@ export function wordsIn(language: Language) {
   const trumpIs = (trump: number) => capital(fill(words.trump_is, suit(trump)));
 
   /** Why some cards are not allowed, in the words that the app has above the hand. Nothing when all of them are. */
-  function demand({ cards, allowed, table, trump }: Hand): string {
+  function demand({ cards, allowed: plays, table, trump }: Hand): string {
+    const allowed = [...plays.keys()];
     if (allowed.length === cards.length) return "";
     if (!table.length) return `${fill(words.ask_lead_with, bareName(allowed[0]))}.`;
     const led = suitOf(table[0].card);
@@ -289,14 +355,40 @@ export function wordsIn(language: Language) {
     return `${allowed.length < held(trump) ? words.ask_trump_higher : words.ask_trump}.`;
   }
 
-  /** The app's reason for the tip, and what the page adds to it when that is true for this hand. */
-  function why(hand: Hand): readonly [string, string] {
-    const stays = STAYS[hand.reason];
-    const isTrue = !stays || hand.cards.some((card) => card !== hand.tip && stays(card, hand));
-    return [words[`why_${hand.reason}`], isTrue ? texts.more[hand.reason] : ""];
+  /** What the page adds to the app's reason, when that is true for this hand. */
+  function moreAbout(reason: Reason, hand: Hand): string {
+    const stays = STAYS[reason];
+    return !stays || hand.cards.some((card) => card !== hand.tip && stays(card, hand)) ? texts.more[reason] : "";
   }
 
-  return { words, texts, nameOf, indexOf, cardName, whoPlays, situation, trumpIs, demand, why, openHand: (seat: Seat) => fill(words.open_hand, nameOf(seat)) };
+  /** What the cards themselves tell about the tip and another card, or nothing when that says little. */
+  function difference(card: Card, reason: Reason, hand: Hand): string {
+    const { tip, contract } = hand;
+    const names = [cardName(tip), cardName(card)] as const;
+    const isHigher = suitOf(tip) === suitOf(card) && strength(tip, hand) > strength(card, hand);
+    if (contract?.target === 0) return isHigher ? texts.higher(...names) : "";
+    if (isWorthMore(card, tip, hand)) return texts.keeps(...names);
+    const isForMore = !contract && pointsOf(tip) > pointsOf(card);
+    if (isForMore) return GAINS.includes(reason) ? texts.morePoints(...names) : "";
+    // Cards that nobody can come between are the same to the app, but for their points. So here somebody can.
+    return isHigher && HOLDS.includes(reason) ? texts.harderToBeat(...names) : "";
+  }
+
+  /** What somebody reads after playing a card: a title, the app's reason, and what else there is to say about that card. */
+  function answerTo(card: Card, hand: Hand): string[] {
+    const tip = hand.allowed.get(hand.tip)!;
+    const chosen = hand.allowed.get(card)!;
+    const [tipName, name] = [cardName(hand.tip), cardName(card)];
+    const why = words[`why_${tip.reason}`];
+    if (card === hand.tip) return [texts.sameTip, why, moreAbout(tip.reason, hand)];
+    if (chosen.result === "same") return [texts.asGood, texts.noDifference(tipName), why];
+    // What the page adds to a reason only tells the two apart when the other card has another reason.
+    const known = (chosen.reason !== tip.reason && moreAbout(tip.reason, hand)) || difference(card, tip.reason, hand);
+    if (chosen.result === "close") return [texts.alsoFine(tipName), why, known || texts.noClearDifference];
+    return [texts.otherTip(tipName), why, known || texts.didBetter(tipName, name)];
+  }
+
+  return { words, texts, nameOf, indexOf, cardName, whoPlays, situation, trumpIs, demand, answerTo, openHand: (seat: Seat) => fill(words.open_hand, nameOf(seat)) };
 }
 
 /** Whether a seat is on the side of whoever sent the hand. */
