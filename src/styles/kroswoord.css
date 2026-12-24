@@ -53,7 +53,7 @@ main {
 .sky {
   position: relative;
   flex: 1;
-  min-height: 220px;
+  min-height: 180px;
   overflow: hidden;
   background: var(--sky);
   color: var(--onSky);
@@ -161,17 +161,28 @@ h1 {
   text-align: center;
 }
 .stuck {
-  min-height: 44px;
+  min-height: 62px;
   text-align: center;
 }
 .stuck button {
-  padding: 0 12px 20px;
+  padding: 0 12px 14px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  text-decoration: underline;
   cursor: pointer;
+}
+.stuck button span {
+  display: block;
+}
+.stuck .offer {
+  text-decoration: underline;
+}
+.stuck .price {
+  font-size: 16px;
+}
+.stuck .price span {
+  display: inline;
 }
 .prompt.wrong {
   color: var(--error);
@@ -179,10 +190,12 @@ h1 {
 
 .tray {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 72px));
+  /* Two rows of letters and the help fit above the buttons on a low screen too. */
+  grid-template-columns: repeat(var(--columns), minmax(0, min(72px, 10.8vh)));
   gap: 14px 9px;
   align-content: center;
   justify-content: center;
+  margin-bottom: 10px;
   padding: 0;
   list-style: none;
 }

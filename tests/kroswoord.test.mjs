@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { DIST, assertKeepsNothing, partsOf } from "./app-page.mjs";
-import { emptyWindows, hasBegun, place, replyText, takeBack, timeText, wordHash, wordIn } from "../src/kroswoord/game.ts";
+import { emptyWindows, hasBegun, helpWith, place, replyText, takeBack, timeText, wordHash, wordIn } from "../src/kroswoord/game.ts";
 
 const DAYS = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8"));
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,7 +35,7 @@ test("a time reads as in the app", () => {
 });
 
 test("a reply starts with the result, and its squares are those of the app", () => {
-  const result = { day: "24/12", weekday: 4, words: [4, 5, 6, 7, 8], helped: [false, false, false, false, false], seconds: 98, address: "https://krosstack.com/kroswoord/2026-12-24/" };
+  const result = { day: "24/12", weekday: 4, words: [4, 5, 6, 7, 8], hints: 0, seconds: 98, address: "https://krosstack.com/kroswoord/2026-12-24/" };
   assert.equal(
     replyText(result),
     [
@@ -51,10 +51,52 @@ test("a reply starts with the result, and its squares are those of the app", () 
   );
   const [, , second] = replyText({ ...result, weekday: 1 }).split("\n");
   assert.equal(second, "🟦🟦🟦🟦🟨", "the blue house of Monday");
-  const [once, first] = replyText({ ...result, helped: [true, false, false, false, false] }).split("\n");
-  assert.deepEqual([once, first], ["Alle vijf in 1:38, met 1 hint", "⬛🟧🟧🟧"]);
-  const [twice, , , , fourth] = replyText({ ...result, helped: [true, false, false, true, false] }).split("\n");
-  assert.deepEqual([twice, fourth], ["Alle vijf in 1:38, met 2 hints", "⬛🟧🟧🟧🟧🟧🟦"]);
+  for (const [hints, line] of [[1, "Alle vijf in 1:38, met 1 hint"], [2, "Alle vijf in 1:38, met 2 hints"]]) {
+    assert.equal(replyText({ ...result, hints }), replyText(result).replace("Alle vijf in 1:38, zonder hints", line));
+  }
+});
+
+test("who is stuck keeps the letters that are right, and hears the next one", async () => {
+  const letters = "ebgr";
+  const windowsWith = (word) => [...word].reduce((windows, letter) => place(windows, [...letters].indexOf(letter)), emptyWindows(4));
+  const help = async (word) => {
+    const { stays, next } = await helpWith(windowsWith(word), letters, async (each) => ["berg", "greb"].includes(each));
+    return [stays.map((letter) => (letter === null ? "." : letters[letter])).join(""), next];
+  };
+  assert.deepEqual(await help("gre"), ["gre.", "b"], "another right word than the app's");
+  assert.deepEqual(await help("b"), ["b...", "e"]);
+  assert.deepEqual(await help("bgr"), ["b...", "e"], "what is wrong goes back");
+  assert.deepEqual(await help("begr"), ["be..", "r"], "a full word that is wrong");
+  assert.deepEqual(await help("ebg"), ["....", null]);
+  assert.deepEqual(await help(""), ["....", null]);
+  const withHole = takeBack(windowsWith("ber"), 0);
+  assert.deepEqual(await helpWith(withHole, letters, async (word) => word === "berg"), { stays: withHole, next: "e" });
+});
+
+test("equal letters are tried once, so help comes at once for a long word too", async () => {
+  let tried = 0;
+  const isRight = async (word) => {
+    tried++;
+    return word === "zeeen";
+  };
+  assert.deepEqual(await helpWith(place(emptyWindows(5), 1), "ezene", isRight), { stays: [1, null, null, null, null], next: "e" });
+  assert.equal(tried, 4, "the N in one of four windows");
+});
+
+test("the help stops looking soon after it has found a word, and finds the last one too", async () => {
+  const triedFor = async (right) => {
+    let tried = 0;
+    const isRight = async (word) => {
+      tried++;
+      return word === right;
+    };
+    const { next } = await helpWith(place(emptyWindows(8), 0), "abcdefgh", isRight);
+    return [next, tried];
+  };
+  const [next, tried] = await triedFor("abcdefhg");
+  assert.equal(next, "b");
+  assert.ok(tried < 1000, `${tried} of 5040 words`);
+  assert.deepEqual(await triedFor("ahgfedcb"), ["h", 5040]);
 });
 
 test("there is a puzzle for every day from the app's first one on", () => {
