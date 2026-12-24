@@ -84,6 +84,22 @@ test("equal letters are tried once, so help comes at once for a long word too", 
   assert.equal(tried, 4, "the N in one of four windows");
 });
 
+test("the help stops looking soon after it has found a word, and finds the last one too", async () => {
+  const triedFor = async (right) => {
+    let tried = 0;
+    const isRight = async (word) => {
+      tried++;
+      return word === right;
+    };
+    const { next } = await helpWith(place(emptyWindows(8), 0), "abcdefgh", isRight);
+    return [next, tried];
+  };
+  const [next, tried] = await triedFor("abcdefhg");
+  assert.equal(next, "b");
+  assert.ok(tried < 1000, `${tried} of 5040 words`);
+  assert.deepEqual(await triedFor("ahgfedcb"), ["h", 5040]);
+});
+
 test("there is a puzzle for every day from the app's first one on", () => {
   assert.equal(DAYS[0].date, "2026-12-14");
   assert.ok(DAYS.length > 365, `${DAYS.length} days`);

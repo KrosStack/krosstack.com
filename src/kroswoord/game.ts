@@ -27,6 +27,19 @@ function fillings(windows: Windows, letters: string): string[] {
   return different.flatMap((letter) => fillings(place(windows, letter), letters));
 }
 
+/** Eight letters give 5040 words, and a slow phone waits a second when it checks them all at once. */
+const WORDS_AT_ONCE = 250;
+
+async function firstRight(words: string[], isRight: (word: string) => Promise<boolean>): Promise<string | undefined> {
+  for (let start = 0; start < words.length; start += WORDS_AT_ONCE) {
+    const some = words.slice(start, start + WORDS_AT_ONCE);
+    const areRight = await Promise.all(some.map(isRight));
+    const right = some.find((_, i) => areRight[i]);
+    if (right !== undefined) return right;
+  }
+  return undefined;
+}
+
 /**
  * Help for who is stuck: the letters that can stay, and the one that comes in the first empty window then. Whatever is
  * wrong goes from the back, so somebody who was nearly there is not sent back to the start. Without a letter that can
@@ -34,9 +47,7 @@ function fillings(windows: Windows, letters: string): string[] {
  */
 export async function helpWith(windows: Windows, letters: string, isRight: (word: string) => Promise<boolean>): Promise<{ stays: Windows; next: string | null }> {
   if (windows.every((letter) => letter === null)) return { stays: windows, next: null };
-  const words = windows.includes(null) ? fillings(windows, letters) : [];
-  const areRight = await Promise.all(words.map(isRight));
-  const right = words.find((_, i) => areRight[i]);
+  const right = windows.includes(null) ? await firstRight(fillings(windows, letters), isRight) : undefined;
   if (right !== undefined) return { stays: windows, next: right[windows.indexOf(null)] };
   const last = windows.findLast((letter) => letter !== null) as number;
   return helpWith(takeBack(windows, last), letters, isRight);
