@@ -59,6 +59,10 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
         <div class="ask" data-ask>
           <p class="say" data-say role="status">{texts.tap}</p>
           <p data-demand></p>
+          <div class="peek">
+            <img class="queen" src={queen} alt="" width="960" height="990" />
+            <img class="king" src={king} alt="" width="960" height="990" />
+          </div>
         </div>
         <div data-answer hidden>
           <h2 data-tip tabindex="-1"></h2>
@@ -71,7 +75,7 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
           </div>
         </div>
         <p class="app" data-app hidden>
-          <span><b>KrosKaart</b> {words.share_play}</span>
+          <span><b>{texts.fromApp}</b> {texts.askYourself}</span>
           <a data-android href={STORE_PAGES.kroskaart}>{texts.play}</a>
           <span data-apple hidden>{texts.onlyAndroid}</span>
         </p>
