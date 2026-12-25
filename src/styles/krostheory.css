@@ -68,7 +68,12 @@ b,
 
 :focus-visible {
   outline: 3px solid var(--paint);
-  outline-offset: -6px;
+  outline-offset: 3px;
+}
+/* These reach the edge of the screen, or are cut out along their own edge. */
+.lane:focus-visible,
+.signpost:focus-visible {
+  outline-offset: -8px;
 }
 
 /* --- The name sign -------------------------------------------------------------------------------------------------- */
