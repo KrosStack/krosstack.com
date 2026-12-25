@@ -23,6 +23,8 @@ const PACKAGES = {
 };
 const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "/nl/privacy/" } };
 const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
+/** Te Gjyshi opens these from its settings. The app is not on Google Play yet, so nothing else leads there. */
+const TEGJYSHI_POLICIES = { sq: "/tegjyshi/privacy/", en: "/tegjyshi/en/privacy/" };
 /** Theorie Trainer B opens this from its list of topics. The app is not on Google Play yet, so nothing else leads there. */
 const THEORY_POLICY = "/krostheory/privacy/";
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
@@ -31,7 +33,7 @@ const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", im
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, THEORY_POLICY, ...FOR_TESTERS, "/kroswoord/", ...PUZZLES];
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...Object.values(TEGJYSHI_POLICIES), THEORY_POLICY, ...FOR_TESTERS, "/kroswoord/", ...PUZZLES];
   assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
 });
 
@@ -91,6 +93,20 @@ test("the policy of every app can be opened from every page, in the page's langu
       assert.ok(card.includes(store), `the ${name} card on ${address} opens its own page on Google Play`);
     }
   }
+});
+
+test("Te Gjyshi's policy is there in both of the app's languages, and no other page names the app before it is out", () => {
+  for (const [language, address] of Object.entries(TEGJYSHI_POLICIES)) {
+    const html = read(fileAt(address));
+    assert.match(html, new RegExp(`<html lang="${language}">`));
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}${address}">`), address);
+    for (const [other, otherAddress] of Object.entries(TEGJYSHI_POLICIES)) {
+      assert.ok(html.includes(`<link rel="alternate" hreflang="${other}" href="${SITE.url}${otherAddress}">`), `${address} names ${other}`);
+      if (other !== language) assert.ok(html.includes(`<a href="${otherAddress}" lang="${other}"`), `${address} leads to ${other}`);
+    }
+  }
+  const naming = htmlFiles.filter((file) => /te ?gjyshi/i.test(read(file))).map(addressOf);
+  assert.deepEqual(naming.sort(), Object.values(TEGJYSHI_POLICIES).sort());
 });
 
 test("Theorie Trainer B has its policy, and no other page names the app before it is out", () => {
