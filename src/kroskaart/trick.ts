@@ -25,14 +25,34 @@ export const canMakeMiserie = (seat: Seat, contract?: Contract) => contract?.tar
 /** The cards that everybody can see that another player has. */
 const seenWith = (seat: Seat, hand: Hand) => hand.open.find((each) => each.seat === seat)?.cards ?? stillWith(seat, hand);
 
-/** Who may have to go over a card in a miserie that they can still make. Whoever is seen to have a lower one can stay under it. */
-export const mayHaveToGoOver = (card: Card, hand: Hand) =>
-  SEATS.slice(1).filter((seat) => canMakeMiserie(seat, hand.contract) && mayGoOver(seat, card, hand) && !seenWith(seat, hand).some((other) => beats(card, other, hand)));
+/** Who still has to play in this trick, in their turn. */
+export const toPlay = ({ table }: Hand) => SEATS.slice(1, SEATS.length - table.length);
+
+/** The first player who still has to play and whose open hand has cards of the suit, and only higher ones. */
+const openOver = (card: Card, hand: Hand) =>
+  toPlay(hand).find((seat) => {
+    const following = hand.open.find((each) => each.seat === seat)?.cards.filter((other) => suitOf(other) === suitOf(card)) ?? [];
+    return following.length > 0 && following.every((other) => beats(other, card, hand));
+  });
+
+/** Whether everybody can see that an open hand has to go over a card, because all that it has of that suit is higher. */
+export const isOpenlyBeaten = (card: Card, hand: Hand) => openOver(card, hand) !== undefined;
+
+/**
+ * Who may have to go over a card in a miserie that they can still make. Whoever is seen to have a lower one can stay under it,
+ * and so may whoever comes after an open hand that has to go over it.
+ */
+export function mayHaveToGoOver(card: Card, hand: Hand): Seat[] {
+  const last = openOver(card, hand) ?? SEATS.length;
+  return toPlay(hand).filter(
+    (seat) => seat <= last && canMakeMiserie(seat, hand.contract) && mayGoOver(seat, card, hand) && !seenWith(seat, hand).some((other) => beats(card, other, hand)),
+  );
+}
 
 /** What may still come on a card in this trick. Whoever is known to have the suit that was led has to follow it. */
 function toComeOn(card: Card, hand: Hand): Card[] {
   const isLed = (other: Card) => suitOf(other) === suitOf(hand.table.length ? hand.table[0].card : card);
-  const cards = SEATS.slice(1, SEATS.length - hand.table.length).flatMap((seat) => {
+  const cards = toPlay(hand).flatMap((seat) => {
     const may = mayHave(seat, hand);
     return seenWith(seat, hand).some(isLed) ? may.filter(isLed) : may;
   });
@@ -43,13 +63,6 @@ export const higherToCome = (card: Card, hand: Hand) =>
   toComeOn(card, hand).filter((other) => suitOf(other) === suitOf(card) && beats(other, card, hand)).sort((a, b) => strength(b, hand) - strength(a, hand));
 /** Whether somebody may still trump a card in this trick. */
 export const canBeTrumped = (card: Card, hand: Hand) => toComeOn(card, hand).some((other) => suitOf(other) !== suitOf(card) && beats(other, card, hand));
-
-/** Whether everybody can see that an open hand has to go over a card, because all that it has of that suit is higher. */
-export const isOpenlyBeaten = (card: Card, hand: Hand) =>
-  hand.open.some(({ seat, cards }) => {
-    const following = cards.filter((other) => suitOf(other) === suitOf(card));
-    return seat < SEATS.length - hand.table.length && following.length > 0 && following.every((other) => beats(other, card, hand));
-  });
 
 /** What an open hand has to play in this trick, as everybody can see: its only card of the suit that was led. */
 const mustFall = ({ table, open }: Hand) =>

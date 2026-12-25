@@ -227,6 +227,7 @@ test("a reason in a miserie is about who plays it, and who can still take the tr
   assert.deepEqual(which(open, { open: { 1: EXAMPLES[open].open[1].replace("Tc", "4c") } }), ["spare"], "Jef can stay under the six with the four");
   const closed = { contract: { ...EXAMPLES[open].contract, type: "miserie" }, open: undefined, turned: "4c" };
   assert.deepEqual([1, 2].map((dealer) => which(open, { ...closed, dealer }).includes("miserie_to_come")), [false, true], "everybody saw that the dealer got the four");
+  assert.deepEqual(which(open, { ...closed, dealer: 2, missing: { 1: "c" } }), ["spare"], "Jef has no clubs");
   assert.deepEqual(which(open, { hand: "Ks Kh Qh 5h 4h Jd 2d Td 9d 8d 6d", allowed: "Ks Kh Qh 5h 4h Jd 2d Td 9d 8d 6d", tip: "2d" }), ["spare"], "a diamond never takes a trick of clubs");
   const first = { hand: "4s 3s Th 8c 4c 3c 2c Kh Qd 8d 6d 5d 4d", contract: { ...contract, declarers: [1], tricks: [0, 0, 0, 0] }, dealer: 0, turned: "Kh", fallen: undefined };
   assert.deepEqual(which(miserie, { ...first, table: "8s 7s 5s" }), ["let_them_take", "spare"], "Jef has the trick");
@@ -239,6 +240,24 @@ test("a reason in a miserie is about who plays it, and who can still take the tr
   const defended = { contract: { ...EXAMPLES[three].contract, declarers: [1, 3] } };
   assert.deepEqual(which(three, defended), ["spare", "miserie_to_come"], "the sender does not play it");
   assert.deepEqual(["6h", "9s"].map((tip) => which(three, { ...defended, tip }).includes("miserie_to_come")), [true, false], "a six is still low, and a nine is not");
+});
+
+test("in an open miserie everybody sees who has to go over a trick", () => {
+  const which = (change) => REASONS.filter((reason) => changed("an open miserie of Jef", { ...change, reason }));
+  const lead = {
+    table: "", hand: "6s 3c 5h 6h Tc Qc", allowed: "6s 3c 5h 6h Tc Qc", tip: "6s", contract: { type: "open_miserie", declarers: [1, 3], target: 0, tricks: [3, 2, 2, 0] },
+    open: { 1: "Kd 7h Ts Js Jd 9h", 3: "7d Qd 7s Ks Jc 3h" }, dealer: 3, turned: "2h", missing: { 1: "c", 2: "h" }, fallen: "4c 7c 9c 6c 4d 3d 9d 8d 8c 8s 5c 2c 4h Jh Ah Th 3s 2s 4s As 6d 5d 2d Qh 8h Ac 2h Kh",
+  };
+  assert.deepEqual(which(lead), ["spare"], "Jef has to go over the six, so Lowie does not");
+  const last = {
+    table: "4h 5h", hand: "8s 2h 5c 3h Ts 9h 9c Ks", allowed: "2h 3h 9h", tip: "2h", contract: { type: "open_miserie", declarers: [0, 1, 2, 3], target: 0, tricks: [1, 0, 4, 0] },
+    open: { 1: "Tc As 5s 8h 4s 2c 3c 7h", 2: "Qc Kc 6s Qd 4c 2s 7s", 3: "8d Qh 8c Kd Jd 5d Jh" }, dealer: 3, turned: "Jh", fallen: "3d 4d Td 2d 7d 6d Ad 9d Th Kh Ah 6h Ac 6c Jc 7c Qs 9s Js 3s",
+  };
+  assert.deepEqual(which(last), ["spare", "miserie_to_come"], "Lowie has the trick, and Jef has to take it over");
+  const withoutHearts = { open: { ...last.open, 1: "Tc As 5s 9s 4s 2c 3c 3s" }, fallen: last.fallen.replace("9s", "8h").replace("3s", "7h") };
+  assert.deepEqual(which({ ...last, ...withoutHearts }), ["let_them_take", "spare"], "Jef has no hearts, so the trick stays with Lowie");
+  const withFive = { table: "4h 6h", open: { ...last.open, 1: "Tc As 5s 8h 4s 2c 3c 5h" }, fallen: last.fallen.replace("6h", "7h") };
+  assert.deepEqual(which({ ...last, ...withFive }), ["let_them_take", "spare"], "Jef can stay under the six");
 });
 
 test("a hand without cards is no hand", () => {

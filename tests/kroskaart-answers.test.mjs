@@ -191,6 +191,8 @@ test("a trick in a miserie is left to a player by name when it can only be that 
   assert.equal(said({ ...toCome, contract: both, table: "3h" }), "De slag is nog laag: misschien moet Jef erover.", "Lowie has played");
   assert.equal(said({ ...toCome, contract: both, open: [{ seat: 1, cards: cards("9h 3h") }] }), "De slag is nog laag: misschien moet Lowie erover.", "Jef can stay under it with the three");
   assert.equal(said({ ...toCome, contract: { ...MISERIE, declarers: [1, 2] }, table: "6h", open: [{ seat: 1, cards: cards("9h 5h") }] }), "De slag is nog laag: misschien moet Maria erover.", "the six is the card to stay under");
+  const open = (jef, lowie) => said({ ...toCome, contract: both, open: [{ seat: 1, cards: cards(jef) }, { seat: 3, cards: cards(lowie) }] });
+  assert.equal(open("9h 7h", "Th 8h"), "De slag is nog laag: misschien moet Jef erover.", "after Jef, Lowie can stay under it");
   assert.deepEqual(["en", "fr"].map((language) => said(toCome, language)), ["The trick is still low: Jef may have to go over it.", "Le pli est encore bas : Jef devra peut-être monter."]);
 });
 

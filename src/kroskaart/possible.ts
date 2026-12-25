@@ -3,7 +3,7 @@ import {
   ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, TEN, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
   type Card, type Contract, type ContractType, type Hand, type Seat,
 } from "./hand.ts";
-import { beats, bestLeft, canMakeMiserie, higherWithOthers, highestOf, isHigh, isOurs, mayGoOver, mayHaveToGoOver, strength } from "./trick.ts";
+import { beats, bestLeft, canMakeMiserie, higherWithOthers, highestOf, isHigh, isOpenlyBeaten, isOurs, mayGoOver, mayHaveToGoOver, strength, toPlay } from "./trick.ts";
 
 /** What a card counts at most in manillen when the app calls it little. */
 const LITTLE = 1;
@@ -109,12 +109,13 @@ function isTrueInMiserie(hand: Hand, contract: Contract): boolean {
   const plays = (seat: Seat) => canMakeMiserie(seat, contract);
   const isUnder = best !== undefined && !takes(tip) && suitOf(tip) === suitOf(best.card);
   const highest = best?.card ?? tip;
+  const isTheirs = isUnder && plays(best.seat) && !isOpenlyBeaten(best.card, hand);
   switch (reason) {
     case "lead_safe": return plays(0) && !best && !isHigh(tip, hand);
     case "duck": return plays(0) && !!best && !takes(tip);
     case "cannot_duck": return plays(0) && allowed.every(takes);
-    case "let_them_take": return isUnder && plays(best.seat);
-    case "miserie_to_come": return (isUnder ? !plays(best.seat) : !best) && rankOf(highest) <= SIX && mayHaveToGoOver(highest, hand).length > 0;
+    case "let_them_take": return isTheirs;
+    case "miserie_to_come": return (isUnder ? !isTheirs : !best) && rankOf(highest) <= SIX && mayHaveToGoOver(highest, hand).length > 0;
     default: return reason === "shed_high" && isHigh(tip, hand);
   }
 }
@@ -149,7 +150,7 @@ function isTrueOnTrick(hand: Hand): boolean {
 
 /** Whether somebody of the other side who still has to play may go over the partner's card and not over the tip. */
 const isHarderToBeat = (hand: Hand, partners: Card) =>
-  SEATS.slice(1, SEATS.length - hand.table.length).some(
+  toPlay(hand).some(
     (seat) => !isOurs(seat, hand.contract) && mayHave(seat, hand).some((other) => beats(other, partners, hand) && !beats(other, hand.tip, hand)),
   );
 
