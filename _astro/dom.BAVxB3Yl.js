@@ -1,0 +1,1 @@
+function e(e){return n(document.getElementById(e),`#${e}`)}function t(e,t){return n(e.querySelector(t),t)}function n(e,t){if(!e)throw Error(`The page has no ${t}`);return e}export{t as n,e as t};

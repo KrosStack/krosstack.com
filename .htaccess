@@ -23,15 +23,17 @@ Options -Indexes
   RewriteRule ^tegjyshi(/en)?/?$ https://krosstack.com/ [R=302,L]
 </IfModule>
 
-# Theorie Trainer B is not on Google Play yet and has only its privacy policy here, which the app opens. Nothing else on
-# the site names the app, so its bare address opens the homepage. Remove this when the app gets a page.
-<IfModule mod_rewrite.c>
-  RewriteRule ^krostheory/?$ https://krosstack.com/ [R=302,L]
-</IfModule>
-
 # KrosWoord keeps sending links after the last puzzle in src/kroswoord/days.json. A day without a page opens /kroswoord/.
 <IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^kroswoord/\d{4}-\d\d-\d\d(/.*)?$ https://krosstack.com/kroswoord/ [R=302,L]
+</IfModule>
+
+# Only the free questions with a picture have a page in src/krostheory/questions.json. Another one opens /krostheory/, and so
+# does an address in capitals: the app writes krosstack.com/krostheory on a picture, and people type that over.
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^krostheory(/([a-z]+-\d{3}(/.*)?)?)?$ https://krosstack.com/krostheory/ [NC,R=302,L]
 </IfModule>

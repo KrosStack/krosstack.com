@@ -1,0 +1,1 @@
+import{n as e}from"./dom.BAVxB3Yl.js";import{t}from"./share.D3kSRTjG.js";var n=e(document,`[data-share]`),r=e(document,`[data-reply]`),i=t=>e(document,`.chosen .letter`).textContent+t.slice(1);r.textContent=i(r.textContent??``),t(n,e(document,`[data-by-hand]`),i(n.dataset.share??``)+(e(document,`.lanes`).dataset.order??``)),n.hidden=!1;
