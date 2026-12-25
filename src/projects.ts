@@ -1,10 +1,10 @@
 // The projects on the page, in order. To add one: its name in PROJECT_IDS, its entry here, its card in
 // src/components/Projects.astro and its texts in every language in src/texts.
 import type { ImageMetadata } from "astro";
-import { STORE_PAGES, type AppId } from "./apps";
+import { APP_NAMES, STORE_PAGES, type AppId } from "./apps";
 import type { Locale } from "./locales";
 
-export const PROJECT_IDS = ["dsdent", "kroscourt", "kroskaart", "kroswoord", "krosscope"] as const;
+export const PROJECT_IDS = ["dsdent", "kroscourt", "kroskaart", "kroswoord", "krostheory", "tegjyshi", "krosscope"] as const;
 export type ProjectId = (typeof PROJECT_IDS)[number];
 
 export type Device = "desktop" | "phone" | "watch";
@@ -12,14 +12,16 @@ export type Moment =
   | ("top" | "services" | "before-after" | "work")
   | ("setup" | "match" | "match-point" | "result")
   | ("menu" | "bid" | "play" | "score")
-  | ("puzzle" | "solved" | "stats");
+  | ("puzzle" | "solved" | "stats")
+  | ("question" | "answer" | "topics")
+  | ("table" | "dare" | "better");
 
 /** Pictures of the same moments on one or two devices. The visitor swipes through the moments. */
 export interface Showcase {
   devices: readonly Device[];
   moments: readonly Moment[];
   first: Moment;
-  /** An app in one language shows the same pictures on every page. */
+  /** An app that isn't in every language of the site shows the same pictures on every page. */
   onlyIn?: Locale;
 }
 
@@ -27,7 +29,7 @@ export interface Project {
   name: string;
   /** Where the project can be opened. */
   link: string;
-  colour: "gold" | "lime" | "felt" | "amber" | "blue";
+  colour: "gold" | "lime" | "felt" | "amber" | "asphalt" | "rug" | "blue";
   /** Two of these in a row share it. */
   half?: true;
   /** The app whose privacy policy belongs to this project. */
@@ -56,6 +58,20 @@ export const PROJECTS: Record<ProjectId, Project> = {
     half: true,
     app: "kroswoord",
   },
+  krostheory: {
+    name: APP_NAMES.krostheory,
+    link: STORE_PAGES.krostheory,
+    colour: "asphalt",
+    half: true,
+    app: "krostheory",
+  },
+  tegjyshi: {
+    name: APP_NAMES.tegjyshi,
+    link: STORE_PAGES.tegjyshi,
+    colour: "rug",
+    half: true,
+    app: "tegjyshi",
+  },
   krosscope: { name: "KrosScope", link: "https://github.com/KrosStack/KrosScope", colour: "blue" },
 };
 
@@ -64,6 +80,8 @@ export const SHOWCASES = {
   kroscourt: { devices: ["phone", "watch"], moments: ["setup", "match", "match-point", "result"], first: "match-point" },
   kroskaart: { devices: ["phone"], moments: ["menu", "bid", "play", "score"], first: "play" },
   kroswoord: { devices: ["phone"], moments: ["menu", "puzzle", "solved", "stats"], first: "puzzle", onlyIn: "nl" },
+  krostheory: { devices: ["phone"], moments: ["question", "answer", "topics", "result"], first: "question", onlyIn: "nl" },
+  tegjyshi: { devices: ["phone"], moments: ["menu", "table", "dare", "better"], first: "menu", onlyIn: "en" },
 } as const satisfies Partial<Record<ProjectId, Showcase>>;
 export type ShowcaseId = keyof typeof SHOWCASES;
 

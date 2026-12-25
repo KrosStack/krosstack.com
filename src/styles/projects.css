@@ -64,6 +64,18 @@
 .amber {
   background: #f4b942;
 }
+.asphalt {
+  --focus: var(--yellow);
+  --dot: var(--white);
+  background: #50575f;
+  color: var(--white);
+}
+.rug {
+  --focus: var(--yellow);
+  --dot: var(--white);
+  background: #8e182e;
+  color: var(--white);
+}
 .blue {
   --focus: var(--yellow);
   background: var(--blue);

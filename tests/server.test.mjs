@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
-import { APP_IDS, policyPath } from "../src/apps.ts";
+import { APP_IDS, POLICY_PAGES } from "../src/apps.ts";
 import { freePort } from "./free-port.mjs";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
@@ -86,7 +86,7 @@ after(() => {
 });
 
 test("pages, policies and the AdMob file answer", { skip }, async () => {
-  for (const path of ["/", "/nl/", "/privacy/", ...APP_IDS.map(policyPath), "/app-ads.txt"]) {
+  for (const path of ["/", "/nl/", "/privacy/", ...POLICY_PAGES, "/app-ads.txt"]) {
     assert.equal((await get(path)).status, 200, path);
   }
 });
@@ -103,10 +103,10 @@ test("the bare address of an app opens its own page, or else its card on the hom
   }
 });
 
-test("Te Gjyshi's policy opens in both languages, and the bare address of the app opens the homepage", { skip }, async () => {
+test("Te Gjyshi's policy opens in both languages, and both bare addresses of the app open its card", { skip }, async () => {
   for (const path of ["/tegjyshi/", "/tegjyshi/en/"]) {
     assert.equal((await get(`${path}privacy/`)).status, 200, path);
-    assert.deepEqual(await get(path), { status: 302, location: "https://krosstack.com/" }, path);
+    assert.deepEqual(await get(path), { status: 302, location: "https://krosstack.com/#tegjyshi" }, path);
   }
 });
 
