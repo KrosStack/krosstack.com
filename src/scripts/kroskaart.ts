@@ -2,7 +2,8 @@
 // send the answer back. The hand stands behind the # of the link, so it never reaches the server.
 import { drawCard, drawSuit } from "../kroskaart/card";
 import { SEATS, SUITS, handIn, rankOf, suitOf, type Card, type Hand, type Seat } from "../kroskaart/hand";
-import { inHandOrder, isOurs, wordsIn, type Language } from "../kroskaart/texts";
+import { inHandOrder, wordsIn, type Language } from "../kroskaart/texts";
+import { isOurs } from "../kroskaart/trick";
 import { showForDevice } from "./device";
 import { one } from "./dom";
 import { calm } from "./motion";
@@ -129,7 +130,7 @@ function layCards(hand: Hand): void {
     for (const card of part) {
       const button = cardOf("button", card);
       button.setAttribute("aria-label", cardName(card));
-      if (!hand.allowed.has(card)) button.setAttribute("aria-disabled", "true");
+      if (!hand.allowed.includes(card)) button.setAttribute("aria-disabled", "true");
       buttons.set(button, card);
       row.append(button);
     }

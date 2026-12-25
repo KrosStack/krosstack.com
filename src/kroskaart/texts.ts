@@ -1,6 +1,7 @@
 // What the page of KrosKaart says. The sentences about the game are the app's own (words.json, see the README), and those
 // below only exist on the page. Dutch, English and French, as in the app.
-import { SEATS, SUITS, TEN, mayHave, pointsOf, rankOf, stillWith, suitOf, tricksBefore, type Card, type Contract, type Hand, type Reason, type Seat } from "./hand.ts";
+import { SEATS, SUITS, TEN, pointsOf, rankOf, stillWith, suitOf, tricksBefore, type Card, type Contract, type Hand, type Reason, type Seat } from "./hand.ts";
+import { beats, canBeBeaten, highestOf, isAsGood, isBetween, isHigh, isOpenlyBeaten, isOurs, leftIn, strength, toCome, type Game } from "./trick.ts";
 import WORDS from "./words.json" with { type: "json" };
 
 export const LANGUAGES = ["nl", "en", "fr"] as const;
@@ -41,6 +42,8 @@ interface PageTexts {
   known: string;
   missing: (name: string, suits: string[]) => string;
   still: (name: string, cards: string) => string;
+  /** Says how everybody knows, because two of two readers could not tell. */
+  stillTurned: (name: string, card: string) => string;
   taken: (tricks: number) => string;
   /** The sender is always one of them, and the only one when the other three play. */
   against: (names: string, isAlone: boolean) => string;
@@ -50,28 +53,24 @@ interface PageTexts {
   /** For a card that does just the same as the tip. */
   asGood: string;
   noDifference: (tip: string) => string;
-  /** For a card that does about as well, on two lines. */
+  /** For any other card, on two lines. It does not say that the card is worse: no reader took that without a reason in the cards. */
   alsoFine: (tip: string) => string;
-  /** Instead of what follows from going over, when nobody can do that any more. */
   /** Instead of what `more` says, when nobody can go over the card. */
   unbeatable: Partial<Record<Reason, string>>;
   /** Under the tip itself: the other cards that do just the same. */
   equals: (cards: string, isOne: boolean) => string;
-  /** What tells the tip from the chosen card. Readers only understood a tip when a line named both. */
+  /** Why the chosen card is worse, as anybody can see in the cards. Readers only understood that from a line that named both. */
   wins: (tip: string, card: string) => string;
   highest: (card: string, other: string, whose: string) => string;
-  drawsTrumps: (tip: string, card: string) => string;
+  trumpKept: (tip: string, card: string) => string;
+  highestKept: (tip: string, card: string, suit: string) => string;
   master: (tip: string, card: string) => string;
   points: (tip: string, tipPoints: number, card: string, cardPoints: number) => string;
-  keeps: (tip: string, card: string) => string;
   harderToBeat: (tip: string, card: string) => string;
   /** For a miserie, where a trick is bad and everybody wants to be left with low cards. */
   winsLess: (tip: string, card: string) => string;
   betterGone: (tip: string, card: string) => string;
   saferLater: (tip: string, card: string) => string;
-  /** For when the cards themselves do not tell. */
-  littleDifference: (tip: string, card: string) => string;
-  didBetter: (tip: string, card: string) => string;
   /** What follows from the app's own reason, for somebody who does not see it at once. `STAYS` tells when it is true. */
   more: Record<Reason, string>;
   answer: (card: string) => string;
@@ -104,12 +103,13 @@ export const TEXTS: Record<Language, PageTexts> = {
     led: (trick, name) => `Slag ${trick}: ${name} kwam uit.`,
     chosenBy: (name) => `${name} koos`,
     turnedBy: (name, rank) => `${name} draaide ${rank}`,
-    fourthAce: (name) => `aas bij ${name}`,
-    fourAces: (name) => `4 azen bij ${name}`,
+    fourthAce: (name) => `${name} had het aas`,
+    fourAces: (name) => `${name} had 4 azen`,
     fallen: "Zie wat al gevallen is",
     known: "Zie wat je van de anderen weet",
     missing: (name, suits) => `${name} heeft geen ${suits.join(" of ")} meer.`,
     still: (name, cards) => `${name} heeft ${cards} nog.`,
+    stillTurned: (name, card) => `${name} draaide ${card} en heeft die nog.`,
     taken: (tricks) => `Al gehaald: ${tricks}.`,
     against: (names, isAlone) => `${names} ${isAlone ? "speelt" : "spelen"} tegen.`,
     partOfTrick: "Op tafel",
@@ -117,18 +117,16 @@ export const TEXTS: Record<Language, PageTexts> = {
     otherTip: (card) => `Tip van KrosKaart: ${card}.`,
     asGood: "Goed! Die is even goed als de tip.",
     noDifference: (tip) => `Deze of ${tip}, dat maakt hier niets uit.`,
-    alsoFine: (tip) => `Dat kan ook.\nDe tip is ${tip}.`,
-    keeps: (tip, card) => `Met ${tip} hou je ${card} nog.`,
+    alsoFine: (tip) => `Dat kan ook.\nKrosKaart zou ${tip} spelen.`,
     harderToBeat: (tip, card) => `Over ${tip} raken ze moeilijker dan over ${card}.`,
     unbeatable: { go_over: "Daar kan niemand nog over.", lead_master: "Die slag is zeker van jou." },
     saferLater: (tip, card) => `Met ${tip} hou je ${card} nog, en die is later veiliger.`,
     winsLess: (tip, card) => `Met ${tip} haal je de slag minder gauw dan met ${card}.`,
-    littleDifference: (tip, card) => `Tussen ${tip} en ${card} scheelt het hier weinig.`,
-    didBetter: (tip, card) => `Met ${tip} loopt het gemiddeld beter af dan met ${card}.`,
     equals: (cards, isOne) => `${capital(cards)} ${isOne ? "is" : "zijn"} even goed.`,
     wins: (tip, card) => `Met ${tip} is de slag van jou, met ${card} niet.`,
     highest: (card, other, whose) => `Met ${card} ligt jouw kaart het hoogst, met ${other} die van ${whose}.`,
-    drawsTrumps: (tip, card) => `Met ${tip} vraag je troef, met ${card} niet.`,
+    trumpKept: (tip, card) => `${capital(card)} is een troef. Die spaar je met ${tip}.`,
+    highestKept: (tip, card, suit) => `${capital(card)} is na deze slag de hoogste ${suit}. Die hou je met ${tip}.`,
     master: (tip, card) => `Hoger dan ${tip} heeft niemand nog, hoger dan ${card} wel.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} telt ${tipPoints}\u00a0${tipPoints === 1 ? "punt" : "punten"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is hoger dan ${card}, dus die ben je liever kwijt.`,
@@ -138,7 +136,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       lead_low: "",
       lead_high: "Wat je dan nog hebt, is meer waard.",
       win_trick: "Na jou speelt niemand meer.",
-      go_over: "Wie na jou komt, moet nog hoger.",
+      go_over: "",
       feed_partner: "Die tellen voor jullie samen.",
       leave_to_partner: "Hou je hoge kaarten voor een andere slag.",
       give_little: "Je beste kaarten hou je voor later.",
@@ -156,7 +154,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     },
     answer: (card) => `Ik zou ${card} spelen.`,
     send: "Stuur je antwoord terug",
-    sendTo: "Alleen deze zin. Je kiest zelf naar wie.",
+    sendTo: "Je deelt alleen deze zin, met wie je wil.",
     copied: "Gekopieerd, plak het in je chat",
     byHand: "Delen lukt niet in deze browser. Kopieer dit:",
     noCards: "In deze link staan geen kaarten. Vraag hem nog eens.",
@@ -182,12 +180,13 @@ export const TEXTS: Record<Language, PageTexts> = {
     led: (trick, name) => `Trick ${trick}: ${name} led.`,
     chosenBy: (name) => `${name} chose`,
     turnedBy: (name, rank) => `${name} turned ${rank}`,
-    fourthAce: (name) => `ace with ${name}`,
-    fourAces: (name) => `4 aces with ${name}`,
+    fourthAce: (name) => `${name} had the ace`,
+    fourAces: (name) => `${name} had 4 aces`,
     fallen: "See what has been played",
     known: "See what you know of the others",
     missing: (name, suits) => `${name} has no ${suits.join(" or ")} left.`,
     still: (name, cards) => `${name} still has ${cards}.`,
+    stillTurned: (name, card) => `${name} turned ${card} and still has it.`,
     taken: (tricks) => `Taken so far: ${tricks}.`,
     against: (names) => `${names} defend.`,
     partOfTrick: "On the table",
@@ -195,18 +194,16 @@ export const TEXTS: Record<Language, PageTexts> = {
     otherTip: (card) => `KrosKaart’s tip: ${card}.`,
     asGood: "Good! That is just as good as the tip.",
     noDifference: (tip) => `This one or ${tip}: here it makes no difference.`,
-    alsoFine: (tip) => `That works too.\nThe tip is ${tip}.`,
-    keeps: (tip, card) => `With ${tip} you still have ${card}.`,
+    alsoFine: (tip) => `That works too.\nKrosKaart would play ${tip}.`,
     harderToBeat: (tip, card) => `${capital(tip)} is harder to beat than ${card}.`,
     unbeatable: { go_over: "Nobody can beat that any more.", lead_master: "That trick is certainly yours." },
     saferLater: (tip, card) => `With ${tip} you still have ${card}, which is safer later on.`,
     winsLess: (tip, card) => `${capital(tip)} is less likely to take the trick than ${card}.`,
-    littleDifference: (tip, card) => `Here there is little between ${tip} and ${card}.`,
-    didBetter: (tip, card) => `On average, ${tip} works out better than ${card}.`,
     equals: (cards, isOne) => `${capital(cards)} ${isOne ? "is" : "are"} just as good.`,
     wins: (tip, card) => `With ${tip} the trick is yours, with ${card} it is not.`,
     highest: (card, other, whose) => `With ${card} your card is the highest, with ${other} it is ${whose}’s.`,
-    drawsTrumps: (tip, card) => `With ${tip} you lead trumps, with ${card} you don’t.`,
+    trumpKept: (tip, card) => `${capital(card)} is a trump. With ${tip} you save it.`,
+    highestKept: (tip, card, suit) => `After this trick ${card} is the highest card in ${suit}. With ${tip} you keep it.`,
     master: (tip, card) => `Nobody has a higher card than ${tip} left, but somebody does have one above ${card}.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} counts ${tipPoints}\u00a0${tipPoints === 1 ? "point" : "points"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is higher than ${card}, so you would rather be rid of it.`,
@@ -216,7 +213,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       lead_low: "",
       lead_high: "What you have left is then worth more.",
       win_trick: "Nobody plays after you.",
-      go_over: "Whoever comes after you has to go higher.",
+      go_over: "",
       feed_partner: "They count for both of you.",
       leave_to_partner: "Keep your high cards for another trick.",
       give_little: "You keep your best cards for later.",
@@ -234,7 +231,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     },
     answer: (card) => `I would play ${card}.`,
     send: "Send your answer back",
-    sendTo: "Only this sentence. You choose who gets it.",
+    sendTo: "You share only this sentence, with whoever you like.",
     copied: "Copied, paste it in your chat",
     byHand: "This browser cannot share. Copy this:",
     noCards: "There are no cards in this link. Ask for it again.",
@@ -260,12 +257,13 @@ export const TEXTS: Record<Language, PageTexts> = {
     led: (trick, name) => `Pli\u00a0${trick}\u00a0: ${name} a entamé.`,
     chosenBy: (name, isYou) => (isYou ? "votre choix" : `choix de ${name}`),
     turnedBy: (name, rank) => `retourne de ${name}\u00a0: ${rank}`,
-    fourthAce: (name) => `as chez ${name}`,
-    fourAces: (name) => `4 as chez ${name}`,
+    fourthAce: (name) => `${name} avait l’as`,
+    fourAces: (name) => `${name} avait 4 as`,
     fallen: "Voir les cartes déjà jouées",
     known: "Voir ce qu’on sait des autres",
     missing: (name, suits) => `${name} n’a plus de ${suits.join(" ni de ")}.`,
     still: (name, cards) => `${name} a encore ${cards}.`,
+    stillTurned: (name, card) => `${name} a retourné ${card} et l’a encore.`,
     taken: (tricks) => `Déjà faits\u00a0: ${tricks}.`,
     against: (names) => `${names} défendez.`,
     partOfTrick: "Sur la table",
@@ -273,18 +271,16 @@ export const TEXTS: Record<Language, PageTexts> = {
     otherTip: (card) => `Conseil de KrosKaart\u00a0: ${card}.`,
     asGood: "Bien\u00a0! Elle vaut la carte conseillée.",
     noDifference: (tip) => `Celle-ci ou ${tip}, ici c’est pareil.`,
-    alsoFine: (tip) => `C’est possible aussi.\nLe conseil\u00a0: ${tip}.`,
-    keeps: (tip, card) => `Avec ${tip}, vous gardez ${card}.`,
+    alsoFine: (tip) => `C’est possible aussi.\nKrosKaart jouerait ${tip}.`,
     harderToBeat: (tip, card) => `${capital(tip)} est plus difficile à battre que ${card}.`,
     unbeatable: { go_over: "Plus personne ne peut la battre.", lead_master: "Ce pli est à vous, c’est sûr." },
     saferLater: (tip, card) => `Avec ${tip}, vous gardez ${card}, qui risque moins par la suite.`,
     winsLess: (tip, card) => `Avec ${tip}, vous risquez moins de prendre le pli qu’avec ${card}.`,
-    littleDifference: (tip, card) => `Entre ${tip} et ${card}, la différence est petite ici.`,
-    didBetter: (tip, card) => `En moyenne, ${tip} réussit mieux que ${card}.`,
     equals: (cards, isOne) => `${capital(cards)} ${isOne ? "convient" : "conviennent"} tout aussi bien.`,
     wins: (tip, card) => `Avec ${tip}, le pli est à vous, avec ${card} non.`,
     highest: (card, other, whose) => `Avec ${card}, votre carte est la plus haute, avec ${other}, c’est celle de ${whose}.`,
-    drawsTrumps: (tip, card) => `Avec ${tip}, vous jouez atout, avec ${card} non.`,
+    trumpKept: (tip, card) => `${capital(card)} est un atout. Avec ${tip}, vous le gardez.`,
+    highestKept: (tip, card, suit) => `Après ce pli, ${card} sera la plus haute carte à ${suit}. Avec ${tip}, vous la gardez.`,
     master: (tip, card) => `Personne n’a plus haut que ${tip}, mais bien plus haut que ${card}.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} compte ${tipPoints}\u00a0${tipPoints > 1 ? "points" : "point"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `Entre ${tip} et ${card}, mieux vaut garder la plus petite carte.`,
@@ -294,7 +290,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       lead_low: "",
       lead_high: "Ce qu’il vous reste vaudra plus.",
       win_trick: "Personne ne joue après vous.",
-      go_over: "Les suivants devront monter plus haut.",
+      go_over: "",
       feed_partner: "Ils comptent pour vous deux.",
       leave_to_partner: "Gardez vos fortes cartes pour un autre pli.",
       give_little: "Vous gardez vos meilleures cartes pour plus tard.",
@@ -312,7 +308,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     },
     answer: (card) => `Je jouerais ${card}.`,
     send: "Renvoyer votre réponse",
-    sendTo: "Seulement cette phrase. Vous choisissez à qui.",
+    sendTo: "Vous ne partagez que cette phrase, avec qui vous voulez.",
     copied: "Copié, collez-le dans votre discussion",
     byHand: "Ce navigateur ne peut pas partager. Copiez ceci\u00a0:",
     noCards: "Il n’y a pas de cartes dans ce lien. Redemandez-le.",
@@ -329,42 +325,13 @@ const PLAYERS = ["", "Jef", "Maria", "Lowie"];
 const MARIA = 2;
 /** What stands on the corner of a card, and what a card is called, for the four above the ten. */
 const COURTS = ["jack", "queen", "king", "ace"] as const;
-const QUEEN = 10;
-
-type Game = Pick<Hand, "contract" | "trump">;
-/** In manillen the ten goes over the ace. */
-const strength = (card: Card, { contract }: Game) => (!contract && rankOf(card) === TEN ? TEN + 5 : rankOf(card));
-/** A jack or higher in wiezen, as the app has it. In manillen the king, the ace and the ten. */
-const isHigh = (card: Card, game: Game) => strength(card, game) > (game.contract ? TEN : QUEEN);
-
-/** Whether a card is worth holding on to more than another. In wiezen that only matters for a trump or a jack and up. */
-function isWorthMore(card: Card, other: Card, game: Game): boolean {
-  const isTrump = suitOf(card) === game.trump;
-  if (isTrump !== (suitOf(other) === game.trump)) return isTrump;
-  if (suitOf(card) === suitOf(other)) return strength(card, game) > strength(other, game);
-  return game.contract ? isHigh(card, game) && strength(card, game) > strength(other, game) : pointsOf(card) > pointsOf(other);
-}
-/** Whether a card goes over another one that lies on the table. */
-const beats = (card: Card, other: Card, game: Game) =>
-  suitOf(card) === suitOf(other) ? strength(card, game) > strength(other, game) : suitOf(card) === game.trump;
-/** The highest card on the table, and who played it. */
-const highestOf = (hand: Hand) => hand.table.reduce((best, each) => (beats(each.card, best.card, hand) ? each : best));
-/** What may still come after the sender in this trick. */
-const toCome = (hand: Hand) => SEATS.slice(1, SEATS.length - hand.table.length).flatMap((seat) => mayHave(seat, hand));
-const canBeBeaten = (card: Card, hand: Hand) => toCome(hand).some((other) => beats(other, card, hand));
-/** Whether everybody can see that an open hand has to go over a card, because all that it has of that suit is higher. */
-const isOpenlyBeaten = (card: Card, hand: Hand) =>
-  hand.open.some(({ seat, cards }) => {
-    const following = cards.filter((other) => suitOf(other) === suitOf(card));
-    return seat < SEATS.length - hand.table.length && following.length > 0 && following.every((other) => beats(other, card, hand));
-  });
 
 /** In these contracts the last card that was dealt makes trump. In the others the player chooses it. */
 const IS_TURNED: readonly Contract["type"][] = ["together", "alone", "solo_slim"];
 const isTrumpTurned = ({ type }: Contract, turned: Card, trump: number | null) => IS_TURNED.includes(type) && suitOf(turned) === trump;
 
 /** With these the points of the card are for the side of whoever plays it, or may well be. */
-const GAINS: readonly Reason[] = ["win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come"];
+const GAINS: readonly Reason[] = ["lead_master", "win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come"];
 /** With these they are for the other side. */
 const GIVES: readonly Reason[] = ["give_little", "cheapest"];
 /** With these a miserie is helped when a high card goes. */
@@ -462,13 +429,19 @@ export function wordsIn(language: Language) {
     const missing = hand.missing.map(({ seat, suits }) => texts.missing(nameOf(seat), suits.map(suit)));
     // In the first trick the sign of trump already tells who turned it.
     const isTold = (card: Card) => !hand.fallen.length && card === hand.turned && isTrumpTurned(hand.contract!, card, hand.trump);
-    const still = SEATS.slice(1).map((seat) => ({ seat, cards: stillWith(seat, hand).filter((card) => !isTold(card)) })).filter(({ cards }) => cards.length);
-    return [...missing, ...still.map(({ seat, cards }) => texts.still(nameOf(seat), joined(cards.map(cardName))))];
+    const still = SEATS.slice(1).flatMap((seat) => {
+      const cards = stillWith(seat, hand).filter((card) => !isTold(card));
+      const others = cards.filter((card) => card !== hand.turned).map(cardName);
+      return [
+        ...(cards.includes(hand.turned!) ? [texts.stillTurned(nameOf(seat), cardName(hand.turned!))] : []),
+        ...(others.length ? [texts.still(nameOf(seat), joined(others))] : []),
+      ];
+    });
+    return [...missing, ...still];
   }
 
   /** Why some cards are not allowed, in the words that the app has above the hand. Nothing when all of them are. */
-  function demand({ cards, allowed: plays, table, trump }: Hand): string {
-    const allowed = [...plays.keys()];
+  function demand({ cards, allowed, table, trump }: Hand): string {
     if (allowed.length === cards.length) return "";
     if (!table.length) return `${fill(words.ask_lead_with, bareName(allowed[0]))}.`;
     const led = suitOf(table[0].card);
@@ -479,72 +452,68 @@ export function wordsIn(language: Language) {
   }
 
   /** What the page adds to the app's reason, when that is true for this hand. */
-  function moreAbout(reason: Reason, hand: Hand): string {
+  function moreAbout(hand: Hand): string {
+    const { reason } = hand;
     const unbeatable = texts.unbeatable[reason];
     if (unbeatable && !canBeBeaten(hand.tip, hand)) return unbeatable;
     const stays = STAYS[reason];
     return !stays || hand.cards.some((card) => card !== hand.tip && stays(card, hand)) ? texts.more[reason] : "";
   }
 
-  /** What the cards themselves tell about the tip and another card, or nothing when that says little. */
-  function difference(card: Card, reason: Reason, hand: Hand): string {
-    const { tip, trump, contract, table } = hand;
+  /** What anybody can see in the cards that speaks for the tip and against another card, or nothing when that is not clear. */
+  function whyNot(card: Card, hand: Hand): string {
+    const { tip, reason, trump, contract, table } = hand;
     const names = [cardName(tip), cardName(card)] as const;
-    const isMiserie = contract?.target === 0;
     // Whoever leads has the trick until somebody goes over it.
     const best = table.length ? highestOf(hand) : undefined;
     const [takes, wouldTake] = [tip, card].map((each) => !best || beats(each, best.card, hand));
-    if (best) {
-      if (takes && !wouldTake) return table.length === 3 ? texts.wins(...names) : texts.highest(...names, nameOf(best.seat));
-      if (isMiserie && wouldTake && !takes) return texts.highest(names[1], names[0], nameOf(best.seat));
-    }
     const others = toCome(hand);
     const [above, aboveCard] = [tip, card].map((each) => new Set(others.filter((other) => suitOf(other) === suitOf(each) && beats(other, each, hand))).size);
     const isSameSuit = suitOf(tip) === suitOf(card);
-    const isHigher = strength(tip, hand) > strength(card, hand);
-    if (isMiserie) {
-      if (isHigher) return isSameSuit ? texts.saferLater(...names) : SHEDS.includes(reason) ? texts.betterGone(...names) : "";
+    if (contract?.target === 0) {
+      const isMine = contract.declarers.includes(0);
+      const isHigher = strength(tip, hand) > strength(card, hand);
+      // Whoever plays the miserie wants no trick, and the others want them to have it.
+      if (best && wouldTake && !takes) return isMine || contract.declarers.includes(best.seat) ? texts.highest(names[1], names[0], nameOf(best.seat)) : "";
+      if (isHigher && isSameSuit) return isMine && takes === wouldTake ? texts.saferLater(...names) : "";
+      if (isHigher) return SHEDS.includes(reason) ? texts.betterGone(...names) : "";
+      // Somebody with an open hand may have to go over both.
       return takes && above > aboveCard && !isOpenlyBeaten(card, hand) ? texts.winsLess(...names) : "";
     }
-    const [mine, other] = contract ? [0, 0] : [pointsOf(tip), pointsOf(card)];
-    const points = texts.points(names[0], mine, names[1], other);
-    if ((GAINS.includes(reason) && mine > other) || (GIVES.includes(reason) && mine < other)) return points;
-    if (isWorthMore(card, tip, hand)) return texts.keeps(...names);
-    if (takes && isSameSuit && above < aboveCard) return texts.harderToBeat(...names);
-    if (table.length) return "";
-    if (!isSameSuit && suitOf(tip) === trump && others.some((each) => suitOf(each) === trump)) return texts.drawsTrumps(...names);
-    if (!above && aboveCard) return texts.master(...names);
-    // Nobody comes between these two, so the one that counts for more brings more.
-    return reason === "lead_master" && mine > other ? points : "";
+    // Taking a trick from a partner says nothing by itself.
+    if (best && takes && !wouldTake && !isOurs(best.seat, contract)) return table.length === 3 ? texts.wins(...names) : texts.highest(...names, nameOf(best.seat));
+    if (wouldTake && isSameSuit && above < aboveCard) return texts.harderToBeat(...names);
+    if (!best && !above && aboveCard) return texts.master(...names);
+    const more = contract ? 0 : pointsOf(tip) - pointsOf(card);
+    const isGain = GAINS.includes(reason);
+    const isGift = GIVES.includes(reason) && (takes || !wouldTake);
+    if ((isGain && more > 0) || (isGift && more < 0)) return texts.points(names[0], pointsOf(tip), names[1], pointsOf(card));
+    // A card is spent for nothing when it does not take the trick, or takes it from a partner.
+    if (wouldTake && reason !== "leave_to_partner") return "";
+    if (suitOf(card) === trump && suitOf(tip) !== trump) return texts.trumpKept(...names);
+    // When the next one is in the same hand too, not much is lost.
+    const [highest, next] = leftIn(suitOf(card), hand).reverse();
+    return card === highest && !hand.cards.includes(next) ? texts.highestKept(...names, suit(suitOf(card))) : "";
   }
 
   /** What somebody reads after playing a card: a title, the app's reason, and what else there is to say about that card. */
   function answerTo(card: Card, hand: Hand): string[] {
-    const tip = hand.allowed.get(hand.tip)!;
-    const { result } = hand.allowed.get(card)!;
-    const names = [cardName(hand.tip), cardName(card)] as const;
-    const why = words[`why_${tip.reason}`];
-    if (card === hand.tip) return [texts.sameTip, why, [moreAbout(tip.reason, hand), equalsOf(hand)].filter(Boolean).join(" ")];
-    if (result === "same") return [texts.asGood, texts.noDifference(names[0]), why];
-    const known = difference(card, tip.reason, hand);
-    if (result === "close") return [texts.alsoFine(names[0]), why, known || texts.littleDifference(...names)];
-    return [texts.otherTip(names[0]), why, known || texts.didBetter(...names)];
+    const tip = cardName(hand.tip);
+    const why = words[`why_${hand.reason}`];
+    const more = moreAbout(hand);
+    if (card === hand.tip) return [texts.sameTip, why, [more, equalsOf(hand)].filter(Boolean).join(" ")];
+    if (isAsGood(card, hand.tip, hand)) return [texts.asGood, texts.noDifference(tip), why];
+    // What does not hold for a card that is just as good, or further from the tip, says nothing about this one either.
+    const isClear = hand.allowed.every((each) => whyNot(each, hand) || !(isAsGood(each, card, hand) || isBetween(card, hand.tip, each, hand)));
+    return isClear ? [texts.otherTip(tip), why, whyNot(card, hand)] : [texts.alsoFine(tip), why, more];
   }
 
-  function equalsOf({ allowed, tip }: Hand): string {
-    const equals = [...allowed].filter(([card, { result }]) => card !== tip && result === "same").map(([card]) => cardName(card));
+  function equalsOf(hand: Hand): string {
+    const equals = hand.allowed.filter((card) => card !== hand.tip && isAsGood(card, hand.tip, hand)).map(cardName);
     return equals.length ? texts.equals(joined(equals), equals.length === 1) : "";
   }
 
   return { words, texts, nameOf, indexOf, cardName, suitName: suit, whoPlays, situation, trumpIs, trumpFrom, othersHave, demand, answerTo, openHand: (seat: Seat) => fill(words.open_hand, nameOf(seat)) };
-}
-
-/** Whether a seat is on the side of whoever sent the hand. */
-export function isOurs(seat: Seat, contract?: Contract): boolean {
-  if (!contract) return seat % 2 === 0;
-  // In a miserie everybody who says it plays for themselves.
-  if (contract.target === 0 && contract.declarers.includes(0)) return seat === 0;
-  return contract.declarers.includes(seat) === contract.declarers.includes(0);
 }
 
 /** The cards from left to right as the app holds them: trump first in wiezen, and the ten on top in manillen. */

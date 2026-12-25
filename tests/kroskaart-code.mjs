@@ -1,5 +1,5 @@
 // Writes the code of a hand as KrosKaart does, so that the tests can read it back. The website itself only reads codes.
-import { CONTRACTS, REASONS, RESULTS, checkOf } from "../src/kroskaart/hand.ts";
+import { CONTRACTS, REASONS, checkOf } from "../src/kroskaart/hand.ts";
 
 const DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
@@ -7,9 +7,9 @@ const DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
 export const card = (name) => "shcd".indexOf(name[1]) * 13 + "23456789TJQKA".indexOf(name[0]);
 export const cards = (names) => names.split(" ").filter(Boolean).map(card).sort((a, b) => a - b);
 
-/** The code of a hand that is given with the names of its cards. `plays` has the allowed ones: { Qh: "risk_points close" },
- *  and `missing` the suits that Jef, Maria and Lowie no longer have: { 1: "hd" }. */
-export function codeOf({ trump, table = "", hand, plays, tip, points, contract, open = {}, dealer = 0, missing = {}, turned, fallen = "" }) {
+/** The code of a hand that is given with the names of its cards. `missing` has the suits that Jef, Maria and Lowie no longer
+ *  have: { 1: "hd" }. */
+export function codeOf({ trump, table = "", hand, allowed, tip, reason, points, contract, open = {}, dealer = 0, missing = {}, turned, fallen = "" }) {
   let bits = "";
   const put = (value, size) => (bits += value.toString(2).padStart(size, "0"));
   const putCards = (names) => {
@@ -23,14 +23,9 @@ export function codeOf({ trump, table = "", hand, plays, tip, points, contract, 
   put(played.length, 2);
   for (const each of played) put(card(each), 6);
   putCards(hand);
-  const allowed = Object.entries(plays).sort(([a], [b]) => card(a) - card(b));
-  for (const each of held) put(allowed.some(([name]) => card(name) === each) ? 1 : 0, 1);
+  for (const each of held) put(cards(allowed).includes(each) ? 1 : 0, 1);
   put(held.indexOf(card(tip)), 4);
-  for (const [, play] of allowed) {
-    const [reason, result] = play.split(" ");
-    put(REASONS.indexOf(reason), 5);
-    put(RESULTS.indexOf(result), 2);
-  }
+  put(REASONS.indexOf(reason), 5);
   for (const seat of [1, 2, 3]) for (const suit of "shcd") put((missing[seat] ?? "").includes(suit) ? 1 : 0, 1);
   const opened = [];
   if (contract) {

@@ -20,11 +20,7 @@ export const REASONS = [
   "save_high", "lead_safe", "partner_to_come",
 ] as const;
 export const CONTRACTS = ["together", "alone", "abondance", "miserie", "open_miserie", "solo", "solo_slim", "troel"] as const;
-/** How an allowed card does next to the tip: clearly worse or about as well when the app plays the deal out many times, or
- *  just the same, because nobody else has a card between the two. These numbers never change either. */
-export const RESULTS = ["worse", "close", "same"] as const;
 export type Reason = (typeof REASONS)[number];
-export type Result = (typeof RESULTS)[number];
 type ContractType = (typeof CONTRACTS)[number];
 
 /** Who sent the hand sits at 0. The others follow clockwise: Jef, Maria and Lowie. */
@@ -49,9 +45,11 @@ export interface Hand {
   table: { seat: Seat; card: Card }[];
   /** From low to high, by number. */
   cards: Card[];
-  /** The allowed cards, with why somebody would play each of them. */
-  allowed: Map<Card, { reason: Reason; result: Result }>;
+  /** The cards that the rules allow here, in the same order. */
+  allowed: Card[];
+  /** What the app would play, and why. */
   tip: Card;
+  reason: Reason;
   /** What everybody at the table knows by now. */
   dealer: Seat;
   /** The cards of the tricks before this one, from low to high by number. */
@@ -110,15 +108,14 @@ export function handIn(hash: string): Hand | null {
   const trump = number(3);
   const played = Array.from({ length: number(2) }, () => number(6));
   const cards = cardsIn();
-  const allowed = cards.filter(() => number(1) === 1);
-  const tip = cards[number(4)];
   const hand: Hand = {
     trump: trump === SUITS.length ? null : trump,
     // The sender is next, so whoever played last sits right before them.
     table: played.map((card, i) => ({ seat: (4 - played.length + i) as Seat, card })),
     cards,
-    allowed: new Map(allowed.map((card) => [card, { reason: REASONS[number(5)], result: RESULTS[number(2)] }])),
-    tip,
+    allowed: cards.filter(() => number(1) === 1),
+    tip: cards[number(4)],
+    reason: REASONS[number(5)],
     missing: SEATS.slice(1).map((seat) => ({ seat, suits: SUITS.map((_, suit) => suit).filter(() => number(1) === 1) })).filter(({ suits }) => suits.length),
     dealer: 0,
     fallen: [],
@@ -191,22 +188,19 @@ const RULES: Record<ContractType, { players: readonly number[]; targets: readonl
  * which cards manillen allows, and nobody can tell from a code who won which trick.
  */
 function isPossible(hand: Hand): boolean {
-  const { table, cards, allowed, tip, fallen, points, contract } = hand;
+  const { table, cards, allowed, tip, reason, fallen, points, contract } = hand;
   const shown = shownIn(hand);
   if (new Set(shown).size !== shown.length || shown.some((card) => !(card < DECK))) return false;
   if (fallen.length !== 4 * tricksBefore(hand) || !canBeMissing(hand) || !canLead(hand)) return false;
-  const plays = [...allowed].map(([card, play]) => ({ card, ...play }));
-  if (plays.some(({ reason, result }) => !reason || !result)) return false;
-  // Only a card of the same suit can do the same as the tip.
-  if (allowed.get(tip)?.result !== "same" || plays.some(({ card, result }) => result === "same" && suitOf(card) !== suitOf(tip))) return false;
+  if (!reason || !allowed.includes(tip)) return false;
   // Whoever has the suit that was led has to follow it, in both games.
   const following = cards.filter((card) => table.length > 0 && suitOf(card) === suitOf(table[0].card));
   // The partner in a troel opens with the ace or the heart that made them partner, which is their highest trump.
   const opensTroel = contract?.type === "troel" && !table.length && !tricksBefore(hand);
   const playable = opensTroel ? cards.filter((card) => suitOf(card) === hand.trump).slice(-1) : following.length ? following : cards;
-  if (!plays.every(({ card }) => playable.includes(card))) return false;
+  if (!allowed.every((card) => playable.includes(card))) return false;
   // Only whoever follows in manillen can be asked for more.
-  if ((contract || !table.length) && allowed.size !== playable.length) return false;
+  if ((contract || !table.length) && allowed.length !== playable.length) return false;
   if (contract) return isPossibleInWiezen(hand, contract);
   return shown.every((card) => rankOf(card) >= LOWEST_IN_MANILLEN) && points?.[0]! + points?.[1]! === fallen.reduce((sum, card) => sum + pointsOf(card), 0);
 }
