@@ -141,7 +141,7 @@ test("a reason that is not true of the cards gives no hand, so the page never sa
   const withNine = { hand: "Qh Kc Qc 9c 9d", allowed: "Kc Qc 9c", tip: "9c" };
   assert.deepEqual(which(partner, withNine), ["leave_to_partner", "spare"], "the nine has no points to risk");
   const safe = { trump: "d", missing: { 1: "d", 2: "h", 3: "sc" } };
-  assert.deepEqual(which(partner, safe), ["feed_partner", "leave_to_partner", "risk_points", "spare"], "nobody can go over the ten");
+  assert.deepEqual(which(partner, safe), ["feed_partner", "leave_to_partner", "spare"], "nobody can go over the ten");
   assert.deepEqual(which(partner, { ...safe, ...withNine }), ["leave_to_partner", "spare"], "and none to give");
   assert.deepEqual(which(partner, { ...safe, table: "Ac 8h" }), ["leave_to_partner", "risk_points", "spare"], "Jef may have the ten");
   assert.deepEqual(which(partner, { table: "9c 8h" }), ["go_over", "spare"], "the king takes the trick from Maria");
@@ -150,6 +150,7 @@ test("a reason that is not true of the cards gives no hand, so the page never sa
   assert.deepEqual(which(partner, against), ["spare", "partner_to_come"], "a king is not little");
   assert.deepEqual(which(partner, { ...against, tip: "Jc" }), ["give_little", "cheapest", "spare", "partner_to_come"], "no allowed card is worth less");
   assert.deepEqual(which(partner, { ...against, ...withNine }), ["give_little", "cheapest", "spare"], "the nine has no points to risk");
+  assert.deepEqual(which(partner, { ...against, trump: "d", missing: { 2: "hd", 3: "s" } }), ["spare"], "Maria has no trump to go over the ten");
   assert.deepEqual(which(partner, { ...against, table: "8c Tc", tip: "Jc" }), ["give_little", "cheapest", "spare"], "Maria has played");
   assert.deepEqual(which("manillen, you have to trump"), ["go_over", "spare"]);
   assert.deepEqual(which("manillen without trump, three on the table"), ["win_trick", "go_over", "spare"]);
