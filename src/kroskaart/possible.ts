@@ -3,7 +3,10 @@ import {
   ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
   type Card, type Contract, type ContractType, type Hand, type Seat,
 } from "./hand.ts";
-import { beats, canBeTrumped, higherToCome, highestOf, isOurs } from "./trick.ts";
+import { beats, canBeTrumped, higherToCome, highestOf, isHigh, isOurs, strength } from "./trick.ts";
+
+/** What a card counts at most in manillen when the app calls it little. */
+const LITTLE = 1;
 
 /** How many play a contract and how many tricks they need. Everybody can say miserie, each for themselves. */
 const RULES: Record<ContractType, { players: readonly number[]; targets: readonly number[] }> = {
@@ -87,42 +90,57 @@ function isPossibleInWiezen(hand: Hand, { type, declarers, target, tricks, calle
 
 /** Whether what the page says with the reason of the tip is true of these cards. */
 function isReasonTrue(hand: Hand): boolean {
-  const { reason, tip, table, allowed, contract } = hand;
+  const { reason, table, allowed, contract } = hand;
   if (reason === "no_choice" || allowed.length === 1) return reason === "no_choice" && allowed.length === 1;
-  const isMiserie = contract?.target === 0;
-  const plays = (seat: Seat) => isMiserie && contract.declarers.includes(seat) && !contract.tricks[seat];
-  if (["shed_high", "let_them_take"].includes(reason)) return isMiserie && (reason === "shed_high" || SEATS.slice(1).some(plays));
-  if (!table.length) return isLeadTrue(hand, isMiserie, plays(0));
-  const best = highestOf(hand);
-  const [takes, isPartner] = [beats(tip, best.card, hand), isOurs(best.seat, contract)];
+  // Which card is missed least is for the app to say.
+  if (reason === "spare") return true;
+  if (contract?.target === 0) return isTrueInMiserie(hand, contract);
+  return table.length ? isTrueOnTrick(hand) : isTrueForLead(hand);
+}
+
+function isTrueInMiserie(hand: Hand, { declarers, tricks }: Contract): boolean {
+  const { reason, tip, table, allowed } = hand;
+  const best = table.length ? highestOf(hand) : undefined;
+  const takes = (card: Card) => best !== undefined && beats(card, best.card, hand);
+  const plays = (seat: Seat) => declarers.includes(seat) && !tricks[seat];
+  const canTake = (seat: Seat) =>
+    seat === best?.seat || (seat < SEATS.length - table.length && mayHave(seat, hand).some((card) => beats(card, best?.card ?? tip, hand)));
   switch (reason) {
-    case "win_trick": return takes && table.length === SEATS.length - 1;
-    case "go_over": return takes;
-    case "leave_to_partner": return isPartner && !takes;
-    case "risk_points": return isPartner && !takes && !contract;
-    case "feed_partner": return isPartner && !takes && !contract && !higherToCome(best.card, hand).length && !canBeTrumped(best.card, hand);
-    case "give_little": return !isPartner && !takes && !contract;
-    case "cheapest": return !isPartner && !takes && !contract && allowed.every((card) => pointsOf(card) >= pointsOf(tip));
-    // The partner sits across, and is the second to play after the sender.
-    case "partner_to_come": return !isPartner && !takes && !contract && table.length < 2;
-    case "save_high": return !takes && !!contract && !isMiserie;
-    case "duck": return plays(0) && !takes;
-    case "cannot_duck": return plays(0) && allowed.every((card) => beats(card, best.card, hand));
-    default: return reason === "spare";
+    case "lead_safe": return plays(0) && !best && !isHigh(tip, hand);
+    case "duck": return plays(0) && !!best && !takes(tip);
+    case "cannot_duck": return plays(0) && allowed.every(takes);
+    case "let_them_take": return !takes(tip) && SEATS.slice(1).some((seat) => plays(seat) && canTake(seat));
+    default: return reason === "shed_high" && isHigh(tip, hand);
   }
 }
 
-function isLeadTrue(hand: Hand, isMiserie: boolean, isMine: boolean): boolean {
-  const { reason, tip, trump, contract } = hand;
+function isTrueOnTrick(hand: Hand): boolean {
+  const { reason, tip, table, allowed, contract } = hand;
+  const best = highestOf(hand);
+  if (beats(tip, best.card, hand)) return reason === "go_over" || (reason === "win_trick" && table.length === SEATS.length - 1);
+  const isPartner = isOurs(best.seat, contract);
+  const points = contract ? 0 : pointsOf(tip);
+  switch (reason) {
+    case "leave_to_partner": return isPartner;
+    case "risk_points": return isPartner && points > 0;
+    case "feed_partner": return isPartner && points > 0 && !higherToCome(best.card, hand).length && !canBeTrumped(best.card, hand);
+    case "give_little": return !isPartner && !contract && points <= LITTLE;
+    case "cheapest": return !isPartner && !contract && allowed.every((card) => pointsOf(card) >= points);
+    // The partner sits across, and is the second to play after the sender.
+    case "partner_to_come": return !isPartner && points > 0 && table.length < 2;
+    default: return reason === "save_high" && !!contract && !isHigh(tip, hand) && allowed.some((card) => isHigh(card, hand));
+  }
+}
+
+function isTrueForLead(hand: Hand): boolean {
+  const { reason, tip, cards, trump, contract } = hand;
   const higher = higherToCome(tip, hand);
   switch (reason) {
-    case "lead_master": return !isMiserie && !higher.length;
+    case "lead_master": return !higher.length;
     case "lead_trump": return suitOf(tip) === trump;
     // The page names that one card, and somebody of the other side may have it.
-    case "lead_high": return !isMiserie && higher.length === 1 && SEATS.some((seat) => !isOurs(seat, contract) && mayHave(seat, hand).includes(higher[0]));
-    case "lead_low":
-    case "lead_strong": return !isMiserie;
-    case "lead_safe": return isMine;
-    default: return reason === "spare";
+    case "lead_high": return higher.length === 1 && SEATS.some((seat) => !isOurs(seat, contract) && mayHave(seat, hand).includes(higher[0]));
+    case "lead_low": return cards.some((card) => strength(card, hand) > strength(tip, hand));
+    default: return reason === "lead_strong";
   }
 }

@@ -1,5 +1,8 @@
 // Turns from games that the rules and the computer players of KrosKaart played, with the names of the cards. The app has to
 // write the codes in kroskaart-codes.json for them.
+import { handIn } from "../src/kroskaart/code.ts";
+import { codeOf } from "./kroskaart-code.mjs";
+
 export const EXAMPLES = {
   "manillen, your partner holds the trick": { trump: "s", table: "Tc 8h", hand: "Qh Kc Qc Jc 9d", tip: "Kc", reason: "risk_points", allowed: "Kc Qc Jc", points: [20, 9], dealer: 2, missing: { 2: "h", 3: "sc" }, fallen: "As Ts 8s Ah Kh 7h Ad Kd Jd Td 8d 7d" },
   "manillen, you lead": { trump: "c", hand: "As 8h 7h Ac Qc Qd Jd Td", tip: "Qc", reason: "lead_trump", allowed: "As 8h 7h Ac Qc Qd Jd Td", points: [0, 0], dealer: 3 },
@@ -15,3 +18,7 @@ export const EXAMPLES = {
   "a troel": { trump: "c", table: "As 5s", hand: "8s 7s 4s 3s Th 6h 4h 2h Kc 9c 7d", tip: "3s", reason: "spare", allowed: "8s 7s 4s 3s", contract: { type: "troel", declarers: [1, 2], target: 8, tricks: [0, 1, 1, 0], caller: 2 }, dealer: 3, turned: "4c", fallen: "Ac Jc 6c 3c Jd 6d 5d 3d" },
   "a troel, you have to lead one card": { trump: "s", hand: "As Js 7s 6s 4s 3s 3h 2h Jc 8c 7c 9d 7d", tip: "As", reason: "no_choice", allowed: "As", contract: { type: "troel", declarers: [0, 2], target: 8, tricks: [0, 0, 0, 0], caller: 2 }, dealer: 1, turned: "9c" },
 };
+
+/** An example as the page reads it from its code, with some things about it changed. */
+export const changed = (name, change) => handIn(`#${codeOf({ ...EXAMPLES[name], ...change })}`);
+export const read = (name) => changed(name, {});
