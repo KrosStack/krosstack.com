@@ -1,0 +1,1 @@
+var e=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;function t(t){for(let n of t.querySelectorAll(`[data-android]`))n.hidden=e;for(let n of t.querySelectorAll(`[data-apple]`))n.hidden=!e}export{t};
