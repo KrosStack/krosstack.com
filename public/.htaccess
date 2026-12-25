@@ -14,13 +14,8 @@ Options -Indexes
 # The folders of these apps hold their privacy policy and have no page of their own yet, so the bare address of an app
 # opens its card on the homepage. Remove an app from the list when it gets a page.
 <IfModule mod_rewrite.c>
-  RewriteRule ^(kroscourt|kroskaart)/?$ https://krosstack.com/#$1 [R=302,NE,L]
-</IfModule>
-
-# Te Gjyshi is not on Google Play yet and has only its privacy policy here, which the app opens. Nothing else on the site
-# names the app, so its bare address opens the homepage. Remove this when the app gets a page.
-<IfModule mod_rewrite.c>
-  RewriteRule ^tegjyshi(/en)?/?$ https://krosstack.com/ [R=302,L]
+  RewriteRule ^(kroscourt|kroskaart|tegjyshi)/?$ https://krosstack.com/#$1 [R=302,NE,L]
+  RewriteRule ^tegjyshi/en/?$ https://krosstack.com/#tegjyshi [R=302,NE,L]
 </IfModule>
 
 # KrosWoord keeps sending links after the last puzzle in src/kroswoord/days.json. A day without a page opens /kroswoord/.

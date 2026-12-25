@@ -15,17 +15,24 @@ const htmlFiles = files.filter((file) => file.endsWith(".html"));
 const addressOf = (file) => `/${file.replace(/index\.html$/, "")}`;
 const fileAt = (address) => (address.endsWith("/") ? `${address}index.html` : address).slice(1);
 
-const APPS = { kroscourt: "KrosCourt", kroskaart: "KrosKaart", kroswoord: "KrosWoord" };
+const APPS = { kroscourt: "KrosCourt", kroskaart: "KrosKaart", kroswoord: "KrosWoord", krostheory: "Theorie Trainer B", tegjyshi: "Te Gjyshi" };
 const PACKAGES = {
   kroscourt: "com.krosstack.kroscourt",
   kroskaart: "be.krosstack.kroskaart",
   kroswoord: "be.krosstack.kroswoord",
+  krostheory: "be.krosstack.theorie",
+  tegjyshi: "be.krosstack.tegjyshi",
 };
 const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "/nl/privacy/" } };
-const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
-/** Te Gjyshi opens these from its settings. The app is not on Google Play yet, so nothing else leads there. */
+/** Te Gjyshi opens these from its settings. */
 const TEGJYSHI_POLICIES = { sq: "/tegjyshi/privacy/", en: "/tegjyshi/en/privacy/" };
 const THEORY_POLICY = "/krostheory/privacy/";
+/** Where a visitor reads the policy of an app: the part in their language, or the page in the language that they most likely know. */
+const POLICY_LINKS = {
+  en: { kroscourt: "/kroscourt/privacy/#en", kroskaart: "/kroskaart/privacy/#en", kroswoord: "/kroswoord/privacy/#en", krostheory: THEORY_POLICY, tegjyshi: TEGJYSHI_POLICIES.en },
+  nl: { kroscourt: "/kroscourt/privacy/#nl", kroskaart: "/kroskaart/privacy/#nl", kroswoord: "/kroswoord/privacy/#nl", krostheory: THEORY_POLICY, tegjyshi: TEGJYSHI_POLICIES.en },
+};
+const POLICIES = ["/kroscourt/privacy/", "/kroskaart/privacy/", "/kroswoord/privacy/", THEORY_POLICY, ...Object.values(TEGJYSHI_POLICIES)];
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
 const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
 const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8")).map(({ date }) => `/kroswoord/${date}/`);
@@ -35,7 +42,7 @@ const THEORY_PAGES = [...JSON.parse(readFileSync(new URL("../src/krostheory/ques
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...Object.values(TEGJYSHI_POLICIES), THEORY_POLICY, ...FOR_TESTERS, ...APP_PAGES, ...PUZZLES, ...THEORY_PAGES];
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, ...APP_PAGES, ...PUZZLES, ...THEORY_PAGES];
   assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
 });
 
@@ -83,21 +90,21 @@ test("the policy of every app can be opened from every page, in the page's langu
   for (const { locale, address } of everyPage) {
     const footer = read(fileAt(address)).split("<footer")[1];
     for (const [app, name] of Object.entries(APPS)) {
-      assert.match(footer, new RegExp(`<a href="/${app}/privacy/#${locale}"[^>]*>\\s*${name}`), `${name} on ${address}`);
+      assert.match(footer, new RegExp(`<a href="${POLICY_LINKS[locale][app]}"[^>]*>\\s*${name}`), `${name} on ${address}`);
     }
     assert.ok(footer.includes(`href="${PAGES.privacy[locale]}"`), `the site's own privacy page on ${address}`);
   }
   for (const [locale, address] of Object.entries(PAGES.home)) {
     for (const [app, name] of Object.entries(APPS)) {
       const card = read(fileAt(address)).match(new RegExp(`<article[^>]*id="${app}".*?</article>`, "s"))?.[0] ?? "";
-      assert.ok(card.includes(`href="/${app}/privacy/#${locale}"`), `the ${name} card on ${address}`);
+      assert.ok(card.includes(`href="${POLICY_LINKS[locale][app]}"`), `the ${name} card on ${address}`);
       const store = `href="https://play.google.com/store/apps/details?id=${PACKAGES[app]}"`;
       assert.ok(card.includes(store), `the ${name} card on ${address} opens its own page on Google Play`);
     }
   }
 });
 
-test("Te Gjyshi's policy is there in both of the app's languages, and no other page names the app before it is out", () => {
+test("Te Gjyshi's policy is there in both of the app's languages", () => {
   for (const [language, address] of Object.entries(TEGJYSHI_POLICIES)) {
     const html = read(fileAt(address));
     assert.match(html, new RegExp(`<html lang="${language}">`));
@@ -107,16 +114,12 @@ test("Te Gjyshi's policy is there in both of the app's languages, and no other p
       if (other !== language) assert.ok(html.includes(`<a href="${otherAddress}" lang="${other}"`), `${address} leads to ${other}`);
     }
   }
-  const naming = htmlFiles.filter((file) => /te ?gjyshi/i.test(read(file))).map(addressOf);
-  assert.deepEqual(naming.sort(), Object.values(TEGJYSHI_POLICIES).sort());
 });
 
-test("Theorie Trainer B has its policy, and only the app's own pages name it", () => {
+test("Theorie Trainer B has its policy, in Dutch like the app", () => {
   const html = read(fileAt(THEORY_POLICY));
   assert.match(html, /<html lang="nl">/);
   assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}${THEORY_POLICY}">`));
-  const naming = htmlFiles.filter((file) => /theorie trainer|krostheory/i.test(read(file))).map(addressOf);
-  assert.deepEqual(naming.sort(), [THEORY_POLICY, "/krostheory/", ...THEORY_PAGES].sort());
 });
 
 test("every page says who is behind the site", () => {
