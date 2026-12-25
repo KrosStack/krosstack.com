@@ -103,6 +103,13 @@ test("the bare address of an app opens its own page, or else its card on the hom
   }
 });
 
+test("Te Gjyshi's policy opens in both languages, and the bare address of the app opens the homepage", { skip }, async () => {
+  for (const path of ["/tegjyshi/", "/tegjyshi/en/"]) {
+    assert.equal((await get(`${path}privacy/`)).status, 200, path);
+    assert.deepEqual(await get(path), { status: 302, location: "https://krosstack.com/" }, path);
+  }
+});
+
 test("a shared puzzle opens, and a day without one opens KrosWoord's own page", { skip }, async () => {
   for (const path of ["/kroswoord/2026-12-24/", "/kroswoord/2026-12-24/preview.png"]) assert.equal((await get(path)).status, 200, path);
   assert.deepEqual(await get("/kroswoord/2099-01-01/"), { status: 302, location: "https://krosstack.com/kroswoord/" });
