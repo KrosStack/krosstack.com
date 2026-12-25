@@ -329,8 +329,9 @@ test("the page adds to a reason only what is true for the hand", () => {
   assert.equal(lineFor("give_little", "9c 7h", "7h", "d"), "Je beste kaarten hou je voor later.");
   assert.equal(lineFor("give_little", "9c 7h", "9c", "d"), "");
   assert.equal(lineFor("give_little", "9c", "9c", "d"), "", "the last card");
-  assert.equal(lineFor("lead_high", "Kc 7c", "Kc", "d", wiezen), "Wat je dan nog hebt, is meer waard.");
-  assert.equal(lineFor("lead_high", "Kc 7h", "Kc", "d", wiezen), "", "nothing left of that suit");
+  assert.equal(lineFor("lead_high", "Kc Qc", "Kc", "d", wiezen), "Wat je dan nog hebt, is meer waard.");
+  assert.equal(lineFor("lead_high", "Kc 7c", "Kc", "d", wiezen), "", "a 7 stays a low card");
+  assert.equal(lineFor("lead_high", "Kc Qh", "Kc", "d", wiezen), "", "nothing left of that suit");
   assert.equal(lineFor("lead_trump", "Qd Ah", "Qd", "d", wiezen), "Hoe minder troeven ze hebben, hoe veiliger je hoge kaarten.");
   assert.equal(lineFor("lead_trump", "Qd Ad 7h", "Qd", "d", wiezen), "", "nothing high left to protect");
   assert.equal(lineFor("lead_trump", "Qd Qh", "Qd", "d"), "", "nothing high left in manillen");

@@ -340,7 +340,7 @@ const SHEDS: readonly Reason[] = ["shed_high", "spare", "duck"];
 /** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
 const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
   lead_trump: (card, hand) => suitOf(card) !== hand.trump && isHigh(card, hand),
-  lead_high: (card, hand) => suitOf(card) === suitOf(hand.tip),
+  lead_high: (card, hand) => suitOf(card) === suitOf(hand.tip) && isHigh(card, hand),
   leave_to_partner: (card, hand) => isHigh(card, hand) && strength(card, hand) > strength(hand.tip, hand),
   give_little: (card, hand) => strength(card, hand) > strength(hand.tip, hand),
   shed_high: () => true,
