@@ -1,7 +1,8 @@
 // Lays the hand of the link on the table at /kroskaart/. The visitor chooses a card, sees what the app would play, and can
 // send the answer back. The hand stands behind the # of the link, so it never reaches the server.
 import { drawCard, drawSuit } from "../kroskaart/card";
-import { SEATS, SUITS, handIn, rankOf, suitOf, type Card, type Hand, type Seat } from "../kroskaart/hand";
+import { handIn } from "../kroskaart/code";
+import { SEATS, SUITS, rankOf, suitOf, type Card, type Hand, type Seat } from "../kroskaart/hand";
 import type { Language } from "../kroskaart/texts";
 import { inHandOrder, isOurs } from "../kroskaart/trick";
 import { wordsIn } from "../kroskaart/words";

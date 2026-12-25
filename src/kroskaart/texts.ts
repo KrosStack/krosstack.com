@@ -67,7 +67,7 @@ interface PageTexts {
   sureTrick: string;
   sureLater: string;
   aTrump: string;
-  goesLater: (card: string, others: string) => string;
+  somethingBelow: (card: string, others: string) => string;
   many: (count: number, suit: string) => string;
   nothingBelow: (card: string) => string;
   lastOfSuit: (card: string, suit: string) => string;
@@ -166,7 +166,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     sureTrick: "Die slag is zeker van jou.",
     sureLater: "Die slag is zeker van jou, nu of later.",
     aTrump: "een troef",
-    goesLater: (card, others) => `Later kan ${card} nog over ${others}.`,
+    somethingBelow: (card, others) => `Onder ${card} hebben de anderen nog ${others}.`,
     many: (count, suit) => `${count}\u00a0${suit}`,
     nothingBelow: (card) => `Onder ${card} hebben de anderen niets meer.`,
     lastOfSuit: (card, suit) => `${capital(card)} is je laatste ${suit}. Die kleur kan je daarna troeven.`,
@@ -273,7 +273,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     sureTrick: "That trick is certainly yours.",
     sureLater: "That trick is certainly yours, now or later.",
     aTrump: "a trump",
-    goesLater: (card, others) => `Later ${card} can still beat ${others}.`,
+    somethingBelow: (card, others) => `The others still have ${others} below ${card}.`,
     many: (count, suit) => `${count}\u00a0${suit}`,
     nothingBelow: (card) => `The others have nothing left below ${card}.`,
     lastOfSuit: (card, suit) => `${capital(card)} is the last of your ${suit}. After that you can trump them.`,
@@ -379,7 +379,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     sureTrick: "Ce pli est à vous, c’est sûr.",
     sureLater: "Ce pli est à vous, maintenant ou plus tard.",
     aTrump: "un atout",
-    goesLater: (card, others) => `Plus tard, ${card} pourra encore battre ${others}.`,
+    somethingBelow: (card, others) => `${capital(card)}\u00a0: les autres ont encore ${others} au-dessous.`,
     many: (count, suit) => `${count}\u00a0cartes à ${suit}`,
     nothingBelow: (card) => `${capital(card)}\u00a0: les autres n’ont plus rien au-dessous.`,
     lastOfSuit: (card, suit) => `${capital(card)} est votre dernière carte à ${suit}. Ensuite, vous pourrez couper cette couleur.`,

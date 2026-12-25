@@ -1,5 +1,6 @@
 // Writes the code of a hand as KrosKaart does, so that the tests can read it back. The website itself only reads codes.
-import { CONTRACTS, REASONS, checkOf } from "../src/kroskaart/hand.ts";
+import { checkOf } from "../src/kroskaart/code.ts";
+import { CONTRACTS, REASONS } from "../src/kroskaart/hand.ts";
 
 const DIGITS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 

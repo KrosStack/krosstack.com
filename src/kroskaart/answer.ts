@@ -3,7 +3,7 @@
 import { SEATS, mayHave, pointsOf, stillWith, suitOf, type Card, type Hand, type Reason } from "./hand.ts";
 import type { Names } from "./names.ts";
 import { capital } from "./texts.ts";
-import { beats, canBeTrumped, higherToCome, highestOf, isAsGood, isBetween, isHigh, isOpenlyBeaten, isOurs, leftIn, lowerLater, strength } from "./trick.ts";
+import { beats, canBeTrumped, higherToCome, highestOf, isAsGood, isBetween, isHigh, isOpenlyBeaten, isOurs, leftIn, lowerLater, lowerWithOthers, strength } from "./trick.ts";
 
 export interface Answer {
   title: string;
@@ -48,12 +48,12 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     return sentences(isNamed || hand.table.length ? texts.unbeaten(name) : "", hand.table.length ? "" : texts.sureTrick);
   }
 
-  /** What is true of a card, whatever the tip is: what it does in this trick, what it counts, or what it can still do later. */
+  /** What is true of a card, whatever the tip is: what it does in this trick, what it counts, or what the others still have under it. */
   function factsAbout(card: Card, hand: Hand): string {
     const best = hand.table.length ? highestOf(hand) : undefined;
     const counts = hand.contract ? "" : texts.counts(cardName(card), pointsOf(card));
     if (!best) return isTrump(card, hand) ? aboutTrumpLed(card, hand) : sentences(counts, reach(card, hand, !counts));
-    if (!beats(card, best.card, hand)) return sentences(counts, later(card, hand));
+    if (!beats(card, best.card, hand)) return sentences(counts, below(card, hand));
     const isPartner = isOurs(best.seat, hand.contract);
     const over = texts.goesOver(cardName(card), cardName(best.card), nameOf(best.seat), isPartner);
     if (!isLast(hand)) return sentences(over, reach(card, hand, false));
@@ -69,15 +69,15 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
   /** Some cards of one suit by name, or how many when they are many. */
   const listed = (cards: Card[]) => (cards.length > NAMED_AT_MOST ? texts.many(cards.length, suitName(suitOf(cards[0]))) : joined(cards.map(rankName)));
 
-  /** What a card could still do in a later trick, or what the hand can do without it. */
-  function later(card: Card, hand: Hand): string {
+  /** What the others still have under a card that does not take the trick, or what the hand can do without it. */
+  function below(card: Card, hand: Hand): string {
     const suit = suitOf(card);
     const others = hand.cards.filter((each) => each !== card);
     // When the others have none either, it is the highest one left, and `whyNot` speaks of that.
     const isLastOfSuit = !others.some((each) => suitOf(each) === suit);
     if (isLastOfSuit && others.some((each) => isTrump(each, hand))) return texts.lastOfSuit(cardName(card), suitName(suit));
-    const lower = lowerLater(card, hand);
-    return lower.length ? texts.goesLater(cardName(card), listed(lower)) : texts.nothingBelow(cardName(card));
+    const lower = lowerWithOthers(card, hand);
+    return lower.length ? texts.somethingBelow(cardName(card), listed(lower)) : texts.nothingBelow(cardName(card));
   }
 
   /** The app's reason for the tip. Where that is about other cards, the page says which. */
@@ -87,15 +87,8 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     if (reason === "go_over" && best) return texts.goingOver(cardName(best.card), nameOf(best.seat));
     if (reason === "leave_to_partner" && best) return isLast(hand) ? texts.partnerTakes(nameOf(best.seat)) : texts.partnerLeads(nameOf(best.seat), cardName(best.card));
     if (reason === "lead_strong") return reach(hand.tip, hand, false);
-    const drawn = reason === "lead_high" ? drawnOut(hand) : undefined;
-    return drawn === undefined ? words[`why_${reason}`] : texts.drawsOut(cardName(drawn));
-  }
-
-  /** The only card that is still higher than the tip, when the other side may have it. */
-  function drawnOut(hand: Hand): Card | undefined {
-    const higher = higherToCome(hand.tip, hand);
-    const isTheirs = SEATS.some((seat) => !isOurs(seat, hand.contract) && mayHave(seat, hand).includes(higher[0]));
-    return higher.length === 1 && isTheirs ? higher[0] : undefined;
+    if (reason === "lead_high") return texts.drawsOut(cardName(higherToCome(hand.tip, hand)[0]));
+    return words[`why_${reason}`];
   }
 
   /** What the page adds to that reason, when it is true for this hand. */
@@ -111,10 +104,9 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     return !stays || hand.cards.some((card) => card !== tip && stays(card, hand)) ? (texts.more[reason] ?? "") : "";
   }
 
-  /** Who has the card that a lead is to draw out, and what that is good for. */
+  /** Who has the only card that is still higher than the lead, and what it is good for when that falls. */
   function aboutDrawn(hand: Hand): string {
-    const drawn = drawnOut(hand);
-    if (drawn === undefined) return "";
+    const [drawn] = higherToCome(hand.tip, hand);
     const holder = SEATS.slice(1).find((seat) => stillWith(seat, hand).includes(drawn));
     const [highest, next] = leftIn(suitOf(drawn), hand).filter((card) => card !== hand.tip).reverse();
     const isNextMine = highest === drawn && hand.cards.includes(next);
@@ -148,7 +140,7 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
       if (!takes || above <= aboveCard || isOpenlyBeaten(card, hand)) return "";
       if (isSameSuit) return texts.winsLess(...names);
       // When nobody has a lower one, whoever follows goes over it, however few can.
-      return lowerLater(card, hand).length ? sentences(reach(tip, hand, true), reach(card, hand, true)) : "";
+      return lowerWithOthers(card, hand).length ? sentences(reach(tip, hand, true), reach(card, hand, true)) : "";
     }
     // Taking a trick from a partner says nothing by itself.
     if (best && takes && !wouldTake && !isOurs(best.seat, contract)) return table.length === 3 ? texts.wins(...names) : texts.highest(...names, nameOf(best.seat));
