@@ -11,10 +11,10 @@
 # A folder without a page of its own answers "forbidden" instead of listing its files.
 Options -Indexes
 
-# The folders of these apps hold their privacy policy and have no page of their own yet, so the bare address of an app
-# opens its card on the homepage. Remove an app from the list when it gets a page.
+# The folder of this app holds its privacy policy and has no page of its own yet, so the bare address opens its card on
+# the homepage. Remove the rule when it gets a page.
 <IfModule mod_rewrite.c>
-  RewriteRule ^(kroscourt|kroskaart)/?$ https://krosstack.com/#$1 [R=302,NE,L]
+  RewriteRule ^kroscourt/?$ https://krosstack.com/#kroscourt [R=302,NE,L]
 </IfModule>
 
 # The apps keep sending links after the last day in src/kroswoord/days.json and src/tegjyshi/hands.json. A day without a
