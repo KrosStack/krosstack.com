@@ -70,10 +70,10 @@
   background: #50575f;
   color: var(--white);
 }
-.rug {
+.petrol {
   --focus: var(--yellow);
   --dot: var(--white);
-  background: #8e182e;
+  background: #1d4c58;
   color: var(--white);
 }
 .blue {
