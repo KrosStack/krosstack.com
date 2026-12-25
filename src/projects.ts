@@ -81,7 +81,7 @@ export const SHOWCASES = {
   kroskaart: { devices: ["phone"], moments: ["menu", "bid", "play", "score"], first: "play" },
   kroswoord: { devices: ["phone"], moments: ["menu", "puzzle", "solved", "stats"], first: "puzzle", onlyIn: "nl" },
   krostheory: { devices: ["phone"], moments: ["question", "answer", "topics", "result"], first: "question", onlyIn: "nl" },
-  tegjyshi: { devices: ["phone"], moments: ["menu", "table", "dare", "better"], first: "table", onlyIn: "en" },
+  tegjyshi: { devices: ["phone"], moments: ["menu", "table", "dare", "better"], first: "menu", onlyIn: "en" },
 } as const satisfies Partial<Record<ProjectId, Showcase>>;
 export type ShowcaseId = keyof typeof SHOWCASES;
 

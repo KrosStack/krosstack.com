@@ -94,6 +94,10 @@ test("the policy of every app can be opened from every page, in the page's langu
     }
     assert.ok(footer.includes(`href="${PAGES.privacy[locale]}"`), `the site's own privacy page on ${address}`);
   }
+  for (const [locale, address] of Object.entries(PAGES.privacy)) {
+    const list = read(fileAt(address)).split("<footer")[0];
+    for (const [app, name] of Object.entries(APPS)) assert.ok(list.includes(`href="${POLICY_LINKS[locale][app]}"`), `${name} in the list on ${address}`);
+  }
   for (const [locale, address] of Object.entries(PAGES.home)) {
     for (const [app, name] of Object.entries(APPS)) {
       const card = read(fileAt(address)).match(new RegExp(`<article[^>]*id="${app}".*?</article>`, "s"))?.[0] ?? "";
