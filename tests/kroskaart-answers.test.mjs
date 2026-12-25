@@ -136,16 +136,16 @@ test("a low lead, and the highest card of a poor hand, get the sentence that the
   assert.equal(said({ ...low, hand: "Ks 2d" }, "en"), "Your only card in hearts. After that you can trump.");
   assert.equal(said({ ...low, hand: "Ks" }, "fr"), "À cœur, vous n’avez pas de haute carte à perdre.");
   const poor = { reason: "nothing_better", tip: "9h", hand: "8s" };
-  const best = "Je hoogste kaart maakt kans op de slag.";
-  assert.equal(said(poor), best);
+  const highest = "Een hogere kaart heb je niet.";
+  assert.equal(said(poor), highest);
   assert.equal(said({ ...poor, hand: "2d" }), "Je troef bewaar je voor later.");
-  assert.equal(said({ ...poor, tip: "9d", hand: "2d" }), best, "it is a trump itself");
+  assert.equal(said({ ...poor, tip: "9d", hand: "2d" }), highest, "it is a trump itself");
   const strong = { reason: "lead_strong", tip: "Qh", hand: "8s", fallen: "Ah" };
-  assert.equal(said(strong), best);
+  assert.equal(said(strong), highest);
   assert.equal(said({ ...strong, hand: "8s 2d" }), "Je enige harten. Daarna kan je troeven.");
   assert.equal(said({ ...strong, hand: "9h 2d" }), "Je troef bewaar je voor later.", "another heart stays");
-  assert.equal(said({ ...strong, hand: "9h 8s" }), best, "and no trump");
-  assert.equal(said({ ...strong, tip: "Qd", hand: "8s" }), best, "it is a trump itself");
+  assert.equal(said({ ...strong, hand: "9h 8s" }), highest, "and no trump");
+  assert.equal(said({ ...strong, tip: "Qd", hand: "8s" }), highest, "it is a trump itself");
   assert.equal(said({ reason: "lead_lone", tip: "Qh", hand: "Ks" }), "Je enige harten. Daarna gooi je iets anders weg.");
 });
 
