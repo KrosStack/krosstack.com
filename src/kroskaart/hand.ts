@@ -17,7 +17,7 @@ export const REASONS = [
   "lead_master", "lead_trump", "lead_low", "lead_high", "win_trick", "go_over", "feed_partner", "leave_to_partner",
   "give_little", "duck", "cannot_duck", "let_them_take", "shed_high", "risk_points", "cheapest", "spare", "no_choice",
   "save_high", "lead_safe", "partner_to_come", "lead_strong", "nothing_better", "lowest_over_partner", "harder_to_beat",
-  "take_lead", "cannot_win", "lead_lone",
+  "take_lead", "cannot_win", "lead_lone", "miserie_to_come",
 ] as const;
 export const CONTRACTS = ["together", "alone", "abondance", "miserie", "open_miserie", "solo", "solo_slim", "troel"] as const;
 export type Reason = (typeof REASONS)[number];

@@ -1,12 +1,14 @@
 // Whether a hand can come up in the game, and whether what the app says of it is true.
 import {
-  ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
+  ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, TEN, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
   type Card, type Contract, type ContractType, type Hand, type Seat,
 } from "./hand.ts";
 import { beats, bestLeft, higherWithOthers, highestOf, isHigh, isOurs, strength } from "./trick.ts";
 
 /** What a card counts at most in manillen when the app calls it little. */
 const LITTLE = 1;
+/** With nothing higher than this on the table, the app calls a trick in a miserie still low. */
+const SIX = TEN - 4;
 /** In manillen the partner sits across. */
 const PARTNER: Seat = 2;
 
@@ -108,12 +110,15 @@ function isTrueInMiserie(hand: Hand, { declarers, tricks }: Contract): boolean {
   const best = table.length ? highestOf(hand) : undefined;
   const takes = (card: Card) => best !== undefined && beats(card, best.card, hand);
   const plays = (seat: Seat) => declarers.includes(seat) && !tricks[seat];
-  const mayTake = (seat: Seat) => seat === best?.seat || mayGoOver(seat, best?.card ?? tip, hand);
+  const isUnder = best !== undefined && !takes(tip) && suitOf(tip) === suitOf(best.card);
+  const highest = best?.card ?? tip;
   switch (reason) {
     case "lead_safe": return plays(0) && !best && !isHigh(tip, hand);
     case "duck": return plays(0) && !!best && !takes(tip);
     case "cannot_duck": return plays(0) && allowed.every(takes);
-    case "let_them_take": return !takes(tip) && SEATS.slice(1).some((seat) => plays(seat) && mayTake(seat));
+    case "let_them_take": return isUnder && plays(best.seat);
+    case "miserie_to_come":
+      return (isUnder ? !plays(best.seat) : !best) && rankOf(highest) <= SIX && SEATS.slice(1).some((seat) => plays(seat) && mayGoOver(seat, highest, hand));
     default: return reason === "shed_high" && isHigh(tip, hand);
   }
 }

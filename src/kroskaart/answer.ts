@@ -102,17 +102,17 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     if (reason === "lead_low") return whyLow(hand);
     if (reason === "lead_high") return fill(words.why_lead_high, rankName(higherWithOthers(tip, hand)[0]), rankWord(bestLeft(tip, hand)!));
     if (reason === "lead_strong") return keepsTrump(hand) ? fill(words.why_lone, suit) : words.why_nothing_better;
-    if (reason === "let_them_take") return whyLet(hand);
+    if (reason === "let_them_take" || reason === "miserie_to_come") return whyLet(hand);
     if (reason === "cannot_win" && isOnlyOneOfSuit(hand)) return fill(words.why_cannot_win_lone, suit);
     // Some of these name the suit of the tip.
     return fill(words[`why_${reason}`], suit);
   }
 
-  /** To whom a trick is left in a miserie, by name when only one player can still make it. */
-  function whyLet({ contract, table }: Hand): string {
+  /** Who has the trick in a miserie or may have to take it, by name when only one player can still make the miserie. */
+  function whyLet({ contract, reason }: Hand): string {
     const playing = contract?.declarers.filter((seat) => !contract.tricks[seat]) ?? [];
-    if (playing.length !== 1) return words.why_let_them_take;
-    return fill(table.length ? words.why_let_take : words.why_let_go_over, nameOf(playing[0]));
+    const [forOne, forMore] = reason === "let_them_take" ? [words.why_let_take, words.why_let_them_take] : [words.why_let_go_over, words.why_let_them_go_over];
+    return playing.length === 1 ? fill(forOne, nameOf(playing[0])) : forMore;
   }
 
   /** Why a low card is led: for a high one of its suit, to trump that suit later, or because there is nothing high in it to lose. */
