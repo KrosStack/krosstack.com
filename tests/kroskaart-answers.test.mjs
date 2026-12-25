@@ -1,15 +1,13 @@
 // What the page of KrosKaart says after somebody chose a card.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { handIn } from "../src/kroskaart/code.ts";
 import { REASONS } from "../src/kroskaart/hand.ts";
 import { LANGUAGES } from "../src/kroskaart/texts.ts";
 import { wordsIn } from "../src/kroskaart/words.ts";
-import { card, cards, codeOf } from "./kroskaart-code.mjs";
-import { EXAMPLES } from "./kroskaart-examples.mjs";
+import { card, cards } from "./kroskaart-code.mjs";
+import { EXAMPLES, read } from "./kroskaart-examples.mjs";
 
 const examples = Object.entries(EXAMPLES);
-const read = (name) => handIn(`#${codeOf(EXAMPLES[name])}`);
 /** An answer with the spaces that anybody types. Some of the page's own do not break. */
 const typed = (said) => Object.fromEntries(Object.entries(said).map(([part, sentence]) => [part, sentence.replaceAll("\u00a0", " ")]));
 
@@ -53,6 +51,8 @@ test("the page adds to a reason only what is true for the hand", () => {
   assert.equal(lineFor("shed_high", "Kc 7c", "Kc", undefined, WIEZEN), "Later zit die misschien in de weg.");
   assert.equal(lineFor("shed_high", "Kc", "Kc", undefined, WIEZEN), "", "there is no later");
   assert.equal(lineFor("win_trick", "Ac 7c", "Ac", "c", WIEZEN), "Na jou speelt niemand meer.");
+  assert.equal(lineFor("lead_safe", "Js Qs Ks", "Ts", undefined, MISERIE), "Dan neemt iemand anders waarschijnlijk de slag.");
+  assert.equal(lineFor("lead_safe", "Js Qs Ks As", "Ts", undefined, MISERIE), "", "nobody has a higher spade");
 });
 
 test("a card that is to take the trick comes with what may still go over it", () => {

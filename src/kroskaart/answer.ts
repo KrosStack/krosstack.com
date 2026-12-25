@@ -100,6 +100,8 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
       const safest = safestFrom(hand, chosen);
       return safest === undefined ? "" : texts.noLongerTrumped(cardName(safest));
     }
+    // A low lead can be the highest that is left, and then nobody else takes the trick.
+    if (reason === "lead_safe" && !higherToCome(tip, hand).length) return "";
     const stays = STAYS[reason];
     return !stays || hand.cards.some((card) => card !== tip && stays(card, hand)) ? (texts.more[reason] ?? "") : "";
   }
