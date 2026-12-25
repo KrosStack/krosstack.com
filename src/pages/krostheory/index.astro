@@ -13,14 +13,14 @@ const question = QUESTIONS.find(({ id }) => id === "voorrang-001")!;
 
 <KrosTheory
   path="/krostheory/"
-  title={`${APP_NAMES.krostheory}: oefen voor je Belgische theorie-examen`}
+  title={`${APP_NAMES.krostheory}: oefen voor je theorie-examen in Vlaanderen`}
   description={`${QUESTIONS.length} vragen over de Belgische wegcode, met beeld en met de regel erbij.`}
   question={question}
   picture={situation(question)}
   shows={question.full}
 >
   <section class="pavement">
-    <p>Kreeg je een foto met een vraag? Antwoord gewoon in je chat. Hier kun je er zelf {QUESTIONS.length} proberen, voor je Belgische theorie-examen B.</p>
+    <p>Kreeg je een foto met een vraag? Antwoord gewoon in je chat. Hier kun je er zelf {QUESTIONS.length} proberen, voor je theorie-examen B in Vlaanderen.</p>
     <h1>{question.short}</h1>
   </section>
   <KrosTheoryLanes question={question} />
