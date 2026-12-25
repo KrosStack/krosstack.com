@@ -1,5 +1,5 @@
 // What anybody at the table can see of a trick: which card goes over which, what may still come, and which cards are alike.
-import { SEATS, TEN, deckOf, mayHave, pointsOf, rankOf, suitOf, type Card, type Contract, type Hand, type Seat } from "./hand.ts";
+import { SEATS, TEN, deckOf, mayHave, pointsOf, rankOf, stillWith, suitOf, type Card, type Contract, type Hand, type Seat } from "./hand.ts";
 
 const QUEEN = 10;
 
@@ -13,9 +13,23 @@ export const beats = (card: Card, other: Card, game: Game) =>
   suitOf(card) === suitOf(other) ? strength(card, game) > strength(other, game) : suitOf(card) === game.trump;
 /** The highest card on the table, and who played it. */
 export const highestOf = (hand: Hand) => hand.table.reduce((best, each) => (beats(each.card, best.card, hand) ? each : best));
-/** What may still come after the sender in this trick. */
-export const toCome = (hand: Hand) => SEATS.slice(1, SEATS.length - hand.table.length).flatMap((seat) => mayHave(seat, hand));
-export const canBeBeaten = (card: Card, hand: Hand) => toCome(hand).some((other) => beats(other, card, hand));
+
+/** What may still come on a card in this trick. Whoever is known to have the suit that was led has to follow it. */
+function toComeOn(card: Card, hand: Hand): Card[] {
+  const isLed = (other: Card) => suitOf(other) === suitOf(hand.table.length ? hand.table[0].card : card);
+  const cards = SEATS.slice(1, SEATS.length - hand.table.length).flatMap((seat) => {
+    const may = mayHave(seat, hand);
+    const has = hand.open.find((each) => each.seat === seat)?.cards ?? stillWith(seat, hand);
+    return has.some(isLed) ? may.filter(isLed) : may;
+  });
+  return [...new Set(cards)];
+}
+/** The cards of its suit that may still go over a card in this trick, from high to low. */
+export const higherToCome = (card: Card, hand: Hand) =>
+  toComeOn(card, hand).filter((other) => suitOf(other) === suitOf(card) && beats(other, card, hand)).sort((a, b) => strength(b, hand) - strength(a, hand));
+/** Whether somebody may still trump a card in this trick. */
+export const canBeTrumped = (card: Card, hand: Hand) => toComeOn(card, hand).some((other) => suitOf(other) !== suitOf(card) && beats(other, card, hand));
+
 /** Whether everybody can see that an open hand has to go over a card, because all that it has of that suit is higher. */
 export const isOpenlyBeaten = (card: Card, hand: Hand) =>
   hand.open.some(({ seat, cards }) => {
@@ -64,4 +78,10 @@ export function isOurs(seat: Seat, contract?: Contract): boolean {
   // In a miserie everybody who says it plays for themselves.
   if (contract.target === 0 && contract.declarers.includes(0)) return seat === 0;
   return contract.declarers.includes(seat) === contract.declarers.includes(0);
+}
+
+/** The cards from left to right as the app holds them: trump first in wiezen, and the ten on top in manillen. */
+export function inHandOrder(cards: readonly Card[], game: Game): Card[] {
+  const place = (card: Card) => (game.contract && suitOf(card) === game.trump ? -1 : suitOf(card));
+  return [...cards].sort((a, b) => place(a) - place(b) || strength(b, game) - strength(a, game));
 }

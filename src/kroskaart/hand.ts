@@ -9,7 +9,7 @@ export const suitOf = (card: Card) => Math.floor(card / 13);
 export const rankOf = (card: Card) => card % 13;
 
 export const TEN = 8;
-const ACE = 12;
+export const ACE = 12;
 /** What a card counts for in manillen: the ten 5, and from the ace down 4, 3, 2 and 1. */
 export const pointsOf = (card: Card) => (rankOf(card) === TEN ? 5 : Math.max(0, rankOf(card) - TEN));
 

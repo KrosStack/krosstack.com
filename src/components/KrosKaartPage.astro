@@ -8,7 +8,8 @@ import AppPageHead from "./AppPageHead.astro";
 import { STORE_PAGES, policyPath } from "../apps";
 import king from "../kroskaart/figure_king.webp?url";
 import queen from "../kroskaart/figure_queen.webp?url";
-import { LANGUAGES, homeOf, wordsIn, type Language } from "../kroskaart/texts";
+import { LANGUAGES, homeOf, type Language } from "../kroskaart/texts";
+import { wordsIn } from "../kroskaart/words";
 
 interface Props {
   language: Language;
@@ -65,6 +66,8 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
         </div>
         <div data-answer hidden>
           <h2 data-tip tabindex="-1"></h2>
+          <p data-facts></p>
+          <p class="title" data-would-play></p>
           <p data-why></p>
           <p data-more></p>
           <button type="button" data-share><span data-share-label>{texts.send}</span> <small><span>“<span data-message></span>”</span> <span>{texts.sendTo}</span></small></button>
@@ -77,6 +80,10 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
           <summary>{texts.fallen}</summary>
           <ul></ul>
           <p data-others></p>
+        </details>
+        <details class="rules" data-rules>
+          <summary></summary>
+          <dl></dl>
         </details>
         <p class="app" data-app hidden>
           <span><b>{texts.fromApp}</b> {texts.askYourself}</span>

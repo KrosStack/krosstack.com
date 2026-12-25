@@ -2,8 +2,9 @@
 // send the answer back. The hand stands behind the # of the link, so it never reaches the server.
 import { drawCard, drawSuit } from "../kroskaart/card";
 import { SEATS, SUITS, handIn, rankOf, suitOf, type Card, type Hand, type Seat } from "../kroskaart/hand";
-import { inHandOrder, wordsIn, type Language } from "../kroskaart/texts";
-import { isOurs } from "../kroskaart/trick";
+import type { Language } from "../kroskaart/texts";
+import { inHandOrder, isOurs } from "../kroskaart/trick";
+import { wordsIn } from "../kroskaart/words";
 import { showForDevice } from "./device";
 import { one } from "./dom";
 import { calm } from "./motion";
@@ -14,7 +15,7 @@ const FIGURES = import.meta.glob<string>("../kroskaart/courts/*.webp", { eager: 
 const IN_A_ROW = 6;
 const FLIGHT_MS = 260;
 
-const { words, texts, nameOf, indexOf, cardName, suitName, whoPlays, situation, trumpIs, trumpFrom, othersHave, demand, openHand, answerTo } = wordsIn(document.documentElement.lang as Language);
+const { words, texts, nameOf, indexOf, cardName, suitName, whoPlays, situation, trumpIs, trumpFrom, othersHave, demand, rulesOf, openHand, answerTo } = wordsIn(document.documentElement.lang as Language);
 const table = one(document, "[data-hand]");
 const poster = one(document, "[data-poster]");
 
@@ -77,6 +78,7 @@ function lay(hand: Hand): void {
   if (reason) write("[data-demand]", [reason, texts.whiteCards]);
   one(table, "[data-open]").append(...hand.open.map(({ seat, cards }) => openCards(seat, inHandOrder(cards, { contract: hand.contract, trump: null }))));
   layKnown(hand);
+  layRules(hand);
   layCards(hand);
   poster.hidden = true;
   table.hidden = false;
@@ -99,6 +101,19 @@ function layKnown(hand: Hand): void {
   }
   write("[data-others]", others);
   known.hidden = false;
+}
+
+/** The game in a few words, for a friend who was sent a hand and never played it. */
+function layRules(hand: Hand): void {
+  const rules = one(table, "[data-rules]");
+  one(rules, "summary").textContent = texts.unknownGame[hand.contract ? "wiezen" : "manillen"];
+  for (const [word, meaning] of rulesOf(hand)) {
+    const term = document.createElement("dt");
+    term.textContent = word;
+    const description = document.createElement("dd");
+    description.textContent = meaning;
+    one(rules, "dl").append(term, description);
+  }
 }
 
 /** The hand of somebody who plays an open miserie, small and complete. */
@@ -175,9 +190,13 @@ function play(button: HTMLElement, card: Card, hand: Hand): void {
   one(table, "[data-ask]").hidden = true;
   one(table, "[data-app]").hidden = false;
   const answer = one(table, "[data-answer]");
-  // A line does not break between a suit and its number.
-  const lines = answerTo(card, hand).map((line) => line.replace(/ (?=\d)/g, "\u00a0"));
-  [one(answer, "[data-tip]").textContent, one(answer, "[data-why]").textContent, one(answer, "[data-more]").textContent] = lines;
+  const { title, facts = "", wouldPlay = "", why, more } = answerTo(card, hand);
+  const lines = { "[data-tip]": title, "[data-facts]": facts, "[data-would-play]": wouldPlay, "[data-why]": why, "[data-more]": more };
+  for (const [place, line] of Object.entries(lines)) {
+    // A line does not break between a suit and its number.
+    one(answer, place).textContent = line.replace(/ (?=\d)/g, "\u00a0");
+    one(answer, place).hidden = !line;
+  }
   const message = texts.answer(cardName(card));
   one(answer, "[data-message]").textContent = message;
   prepareShare(one(answer, "[data-share]"), one(answer, "[data-by-hand]"), message, texts.copied);
