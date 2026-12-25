@@ -187,6 +187,13 @@ test("every page says that the app is not from the government, and a question al
   }
 });
 
+test("the page of the app says that it is about the Belgian exam, and every link to the app that it is for Belgium", () => {
+  const [head, body] = page(HOME).split("<body>");
+  for (const text of [/<title>[^<]*Belgische/, /<meta name="description" content="[^"]*Belgische/]) assert.match(head, text);
+  assert.match(body.split("<h1")[0], /Belgische theorie-examen/);
+  for (const address of EVERY_PAGE.filter((address) => !isQuestion(address))) assert.match(page(address), /voor Android<\/a>, alleen in België\./, address);
+});
+
 test("the pages keep nothing on the device and ask no other server for anything", () => {
   for (const address of EVERY_PAGE) {
     const question = address.replace(/[abc]\/$/, "");
