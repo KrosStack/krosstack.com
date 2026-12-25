@@ -25,5 +25,5 @@ export const STORE_PAGES: Record<AppId | "krostheory", string> = {
   krostheory: "https://play.google.com/store/apps/details?id=be.krosstack.theorie",
 };
 
-/** Pages of an app that belong in the sitemap. The pages for one shared link do not. /krostheory/ waits for its app, and gets its link to Google Play with it. */
-export const APP_PAGES = ["/kroswoord/", "/kroskaart/", "/kroskaart/en/", "/kroskaart/fr/"];
+/** Pages of an app that belong in the sitemap. The pages for one shared link do not. */
+export const APP_PAGES = ["/kroskaart/", "/kroskaart/en/", "/kroskaart/fr/", "/krostheory/", "/kroswoord/"];

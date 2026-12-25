@@ -23,16 +23,15 @@ const PACKAGES = {
 };
 const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "/nl/privacy/" } };
 const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
-/** The apps with a page of their own. */
-const APP_PAGES = ["/kroskaart/", "/kroskaart/en/", "/kroskaart/fr/", "/kroswoord/"];
 /** Te Gjyshi opens these from its settings. The app is not on Google Play yet, so nothing else leads there. */
 const TEGJYSHI_POLICIES = { sq: "/tegjyshi/privacy/", en: "/tegjyshi/en/privacy/" };
 const THEORY_POLICY = "/krostheory/privacy/";
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
 const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
 const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8")).map(({ date }) => `/kroswoord/${date}/`);
-/** The app sends people to these. It is not on Google Play yet, so nothing else leads there. */
-const THEORY_PAGES = ["/krostheory/", ...JSON.parse(readFileSync(new URL("../src/krostheory/questions.json", import.meta.url), "utf8")).flatMap(({ id }) => ["", "a/", "b/", "c/"].map((answer) => `/krostheory/${id}/${answer}`))];
+/** The pages of apps that search engines may show. */
+const APP_PAGES = ["/kroskaart/", "/kroskaart/en/", "/kroskaart/fr/", "/krostheory/", "/kroswoord/"];
+const THEORY_PAGES = [...JSON.parse(readFileSync(new URL("../src/krostheory/questions.json", import.meta.url), "utf8")).flatMap(({ id }) => ["", "a/", "b/", "c/"].map((answer) => `/krostheory/${id}/${answer}`))];
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
@@ -112,12 +111,12 @@ test("Te Gjyshi's policy is there in both of the app's languages, and no other p
   assert.deepEqual(naming.sort(), Object.values(TEGJYSHI_POLICIES).sort());
 });
 
-test("Theorie Trainer B has its policy, and only the app's own pages name it before it is out", () => {
+test("Theorie Trainer B has its policy, and only the app's own pages name it", () => {
   const html = read(fileAt(THEORY_POLICY));
   assert.match(html, /<html lang="nl">/);
   assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}${THEORY_POLICY}">`));
   const naming = htmlFiles.filter((file) => /theorie trainer|krostheory/i.test(read(file))).map(addressOf);
-  assert.deepEqual(naming.sort(), [THEORY_POLICY, ...THEORY_PAGES].sort());
+  assert.deepEqual(naming.sort(), [THEORY_POLICY, "/krostheory/", ...THEORY_PAGES].sort());
 });
 
 test("every page says who is behind the site", () => {
@@ -134,6 +133,7 @@ test("search engines get every public page, and not the pages behind a shared li
   const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...APP_PAGES].map((address) => SITE.url + address);
   assert.deepEqual(listed.sort(), expected.sort());
   for (const address of [...FOR_TESTERS, ...PUZZLES, ...THEORY_PAGES]) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
+  for (const address of APP_PAGES) assert.doesNotMatch(read(fileAt(address)), /noindex/, address);
 });
 
 test("AdMob finds the seller line it looks for", () => {
