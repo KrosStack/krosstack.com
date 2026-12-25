@@ -331,9 +331,17 @@ h2 {
 }
 
 .seat[data-seat="1"] .spot {
-  top: calc(50% - var(--high) / 2);
+  /* Below the two lines that tell where trump comes from. */
+  top: max(calc(50% - var(--high) / 2), 102px);
   left: calc(50% - var(--card) * 1.78);
   transform: rotate(-4deg);
+}
+
+@media (max-width: 340px) {
+  /* There those lines can be three. */
+  .seat[data-seat="1"] .spot {
+    top: 119px;
+  }
 }
 
 .seat[data-seat="3"] .spot {
