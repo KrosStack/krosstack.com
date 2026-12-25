@@ -1,6 +1,6 @@
 ---
 // /krostheory/ is the link that the app sends with a question that has no page of its own, and the page of the app
-// itself.
+// itself. It says Belgium first: the Netherlands have an exam with the same name and other rules.
 import { APP_NAMES } from "../../apps";
 import KrosTheoryAppLink from "../../components/KrosTheoryAppLink.astro";
 import KrosTheoryLanes from "../../components/KrosTheoryLanes.astro";
@@ -13,14 +13,14 @@ const question = QUESTIONS.find(({ id }) => id === "voorrang-001")!;
 
 <KrosTheory
   path="/krostheory/"
-  title={`${APP_NAMES.krostheory}: oefen voor je theorie-examen`}
-  description={`${QUESTIONS.length} vragen in je browser, met beeld en met de regel erbij.`}
+  title={`${APP_NAMES.krostheory}: oefen voor je Belgische theorie-examen`}
+  description={`${QUESTIONS.length} vragen over de Belgische wegcode, met beeld en met de regel erbij.`}
   question={question}
   picture={situation(question)}
   shows={question.full}
 >
   <section class="pavement">
-    <p>Kreeg je een foto met een vraag? Antwoord gewoon in je chat. Hier kun je er zelf {QUESTIONS.length} proberen, voor je theorie-examen B.</p>
+    <p>Kreeg je een foto met een vraag? Antwoord gewoon in je chat. Hier kun je er zelf {QUESTIONS.length} proberen, voor je Belgische theorie-examen B.</p>
     <h1>{question.short}</h1>
   </section>
   <KrosTheoryLanes question={question} />

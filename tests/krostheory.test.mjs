@@ -20,6 +20,7 @@ const main = (address) => page(address).split("<main")[1].split("</main>")[0];
 /** The picture that the page shows. */
 const sceneOf = (address) => readFileSync(join(DIST, main(address).match(/<img class="scene" src="([^"]*)"/)[1]));
 const pictureOf = (name) => readFileSync(new URL(`../src/krostheory/pictures/${name}.webp`, import.meta.url));
+const isQuestion = (address) => QUESTIONS.some((question) => addressOf(question) === address);
 const EVERY_PAGE = [HOME, ...QUESTIONS.flatMap((question) => ["", ...LETTERS.map((letter) => `${letter}/`)].map((answer) => addressOf(question) + answer))];
 const words = (html) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
@@ -178,18 +179,25 @@ test("one more question after each answer passes all of them", () => {
   assert.equal(seen.size, QUESTIONS.length);
 });
 
-test("every page says that the app is not from the government, and none leads to a store before the app is in it", () => {
+test("every page says that the app is not from the government, and a question alone sends nobody to a store", () => {
   for (const address of EVERY_PAGE) {
     const html = page(address);
     assert.ok(html.includes("Geen app van de overheid"), address);
-    assert.ok(!html.includes("play.google.com"), address);
+    assert.equal(html.split('href="https://play.google.com/store/apps/details?id=be.krosstack.theorie"').length - 1, isQuestion(address) ? 0 : 1, address);
   }
+});
+
+test("the page of the app says that it is about the Belgian exam, and every link to the app that it is for Belgium", () => {
+  const [head, body] = page(HOME).split("<body>");
+  for (const text of [/<title>[^<]*Belgische/, /<meta name="description" content="[^"]*Belgische/]) assert.match(head, text);
+  assert.match(body.split("<h1")[0], /Belgische theorie-examen/);
+  for (const address of EVERY_PAGE.filter((address) => !isQuestion(address))) assert.match(page(address), /voor Android<\/a>, alleen in België\./, address);
 });
 
 test("the pages keep nothing on the device and ask no other server for anything", () => {
   for (const address of EVERY_PAGE) {
-    const isAnswer = /\/[abc]\/$/.test(address);
-    assertKeepsNothing(address, isAnswer ? [".js", ".css"] : [".css"], { canonical: address.replace(/[abc]\/$/, ""), hosts: ["krosstack.com"] });
+    const question = address.replace(/[abc]\/$/, "");
+    assertKeepsNothing(address, question === address ? [".css"] : [".js", ".css"], { canonical: question, hosts: isQuestion(address) ? ["krosstack.com"] : ["krosstack.com", "play.google.com"] });
   }
   assert.ok(partsOf(`${addressOf(QUESTIONS[0])}b/`, [".js"]).join("\n").includes("dataset.share"), "the button to send the answer has its script");
 });
