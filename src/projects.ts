@@ -14,7 +14,7 @@ export type Moment =
   | ("menu" | "bid" | "play" | "score")
   | ("puzzle" | "solved" | "stats")
   | ("question" | "answer" | "topics")
-  | ("table" | "dare" | "better");
+  | ("table" | "hint" | "dare");
 
 /** Pictures of the same moments on one or two devices. The visitor swipes through the moments. */
 export interface Showcase {
@@ -29,7 +29,7 @@ export interface Project {
   name: string;
   /** Where the project can be opened. */
   link: string;
-  colour: "gold" | "lime" | "felt" | "amber" | "asphalt" | "rug" | "blue";
+  colour: "gold" | "lime" | "felt" | "amber" | "asphalt" | "petrol" | "blue";
   /** Two of these in a row share it. */
   half?: true;
   /** The app whose privacy policy belongs to this project. */
@@ -68,7 +68,7 @@ export const PROJECTS: Record<ProjectId, Project> = {
   tegjyshi: {
     name: APP_NAMES.tegjyshi,
     link: STORE_PAGES.tegjyshi,
-    colour: "rug",
+    colour: "petrol",
     half: true,
     app: "tegjyshi",
   },
@@ -81,7 +81,7 @@ export const SHOWCASES = {
   kroskaart: { devices: ["phone"], moments: ["menu", "bid", "play", "score"], first: "play" },
   kroswoord: { devices: ["phone"], moments: ["menu", "puzzle", "solved", "stats"], first: "puzzle", onlyIn: "nl" },
   krostheory: { devices: ["phone"], moments: ["question", "answer", "topics", "result"], first: "question", onlyIn: "nl" },
-  tegjyshi: { devices: ["phone"], moments: ["menu", "table", "dare", "better"], first: "menu", onlyIn: "en" },
+  tegjyshi: { devices: ["phone"], moments: ["menu", "table", "hint", "dare"], first: "menu", onlyIn: "en" },
 } as const satisfies Partial<Record<ProjectId, Showcase>>;
 export type ShowcaseId = keyof typeof SHOWCASES;
 
