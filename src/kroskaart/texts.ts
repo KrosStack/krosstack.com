@@ -187,7 +187,6 @@ export const TEXTS: Record<Language, PageTexts> = {
     betterGone: (tip, card) => `${capital(tip)} is hoger dan ${card}, dus die ben je liever kwijt.`,
     more: {
       win_trick: "Na jou speelt niemand meer.",
-      feed_partner: "Die tellen voor jullie samen.",
       leave_to_partner: "Hou je hoge kaarten voor een andere slag.",
       give_little: "Je beste kaarten hou je voor later.",
       duck: "In een miserie mag je er geen halen.",
@@ -291,7 +290,6 @@ export const TEXTS: Record<Language, PageTexts> = {
     betterGone: (tip, card) => `${capital(tip)} is higher than ${card}, so you would rather be rid of it.`,
     more: {
       win_trick: "Nobody plays after you.",
-      feed_partner: "They count for both of you.",
       leave_to_partner: "Keep your high cards for another trick.",
       give_little: "You keep your best cards for later.",
       duck: "In a misère you may not take any.",
@@ -394,7 +392,6 @@ export const TEXTS: Record<Language, PageTexts> = {
     betterGone: (tip, card) => `Entre ${tip} et ${card}, mieux vaut garder la plus petite carte.`,
     more: {
       win_trick: "Personne ne joue après vous.",
-      feed_partner: "Ils comptent pour vous deux.",
       leave_to_partner: "Gardez vos fortes cartes pour un autre pli.",
       give_little: "Vous gardez vos meilleures cartes pour plus tard.",
       duck: "En misère, il ne faut faire aucun pli.",

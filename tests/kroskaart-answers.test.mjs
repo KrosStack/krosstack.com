@@ -24,7 +24,7 @@ const WIEZEN = { type: "together", declarers: [0, 3], target: 8, tricks: [0, 1, 
 const MISERIE = { type: "miserie", declarers: [0], target: 0, tricks: [0, 0, 0, 0] };
 
 /** The page adds nothing to these. For lead_high it can tell who has the higher card, which nobody knows in this hand. */
-const WITHOUT_MORE = ["lead_low", "lead_high", "lead_strong", "nothing_better", "spare", "cannot_duck", "lowest_over_partner", "take_lead", "cannot_win", "lead_lone"];
+const WITHOUT_MORE = ["feed_partner", "lead_low", "lead_high", "lead_strong", "nothing_better", "spare", "cannot_duck", "lowest_over_partner", "take_lead", "cannot_win", "lead_lone"];
 
 test("every reason has its sentence, with every gap filled in", () => {
   // With the jack of diamonds as the tip, another diamond, higher cards and high cards of other suits stay in this hand.
