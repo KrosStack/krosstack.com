@@ -5,8 +5,8 @@ import { fill, type Names } from "./names.ts";
 import { isReasonTrue } from "./possible.ts";
 import { capital } from "./texts.ts";
 import {
-  beats, bestLeft, canBeTrumped, higherToCome, higherWithOthers, highestOf, isAsGood, isBetween, isHigh, isJackOrHigher, isOurs, isSurelyBeaten, leftIn, lowerLater,
-  lowerWithOthers, mayHaveToGoOver, strength, surelyGoesOver,
+  beats, bestLeft, canBeTrumped, canMakeMiserie, higherToCome, higherWithOthers, highestOf, isAsGood, isBetween, isHigh, isJackOrHigher, isOurs, isSurelyBeaten, leftIn,
+  lowerLater, lowerWithOthers, mayHaveToGoOver, strength, surelyGoesOver,
 } from "./trick.ts";
 
 export interface Answer {
@@ -163,13 +163,13 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     const [above, aboveCard] = [tip, card].map((each) => higherToCome(each, hand).length);
     const isSameSuit = suitOf(tip) === suitOf(card);
     if (contract?.target === 0) {
-      const isMine = contract.declarers.includes(0);
+      const isMine = canMakeMiserie(0, contract);
       const isHigher = strength(tip, hand) > strength(card, hand);
-      // Whoever plays the miserie wants no trick, and the others want them to have it.
-      if (best && wouldTake && !takes) return isMine || contract.declarers.includes(best.seat) ? texts.highest(names[1], names[0], nameOf(best.seat)) : "";
+      // Whoever can still make the miserie wants no trick, and the others want them to have it.
+      if (best && wouldTake && !takes) return isMine || canMakeMiserie(best.seat, contract) ? texts.highest(names[1], names[0], nameOf(best.seat)) : "";
       if (isHigher && isSameSuit) return isMine && takes === wouldTake ? texts.saferLater(...names) : "";
       if (isHigher) return SHEDS.includes(reason) ? texts.betterGone(...names) : "";
-      // Whoever has to go over the chosen card goes over the tip too.
+      // The chosen card does what it is for when somebody surely goes over it, so nothing speaks for the tip.
       if (!takes || above <= aboveCard || isSurelyBeaten(card, hand)) return "";
       if (isSameSuit) return texts.winsLess(...names);
       // When nobody has a lower one, whoever follows goes over it, however few can.

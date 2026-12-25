@@ -191,7 +191,9 @@ test("a trick in a miserie is left to a player by name when it can only be that 
   assert.equal(said({ ...toCome, contract: { ...both, tricks: [0, 1, 0, 0] } }), "Misschien moet Lowie erover.", "Jef already took a trick");
   assert.equal(said({ ...toCome, contract: both, table: "3h" }), "Misschien moet Jef erover.", "Lowie has played");
   assert.equal(said({ ...toCome, contract: both, open: [{ seat: 1, cards: cards("9h 3h") }] }), "Misschien moet Lowie erover.", "Jef can stay under it with the three");
-  assert.equal(said({ ...toCome, contract: { ...MISERIE, declarers: [1, 2] }, table: "6h", open: [{ seat: 1, cards: cards("9h 5h") }] }), "Misschien moet Maria erover.", "the six is the card to stay under");
+  assert.equal(said({ ...toCome, contract: both, fallen: "2h 3h", open: [{ seat: 2, cards: cards("Kh") }] }), "Misschien moeten ze erover.", "Lowie can stay under Maria's king when Jef has no hearts");
+  assert.equal(said({ ...toCome, contract: both, fallen: "2h 3h", turned: "9h", dealer: 1 }), "Misschien moet Lowie erover.", "Jef surely goes over it, and may says too little for him");
+  assert.equal(said({ ...toCome, contract: { ...MISERIE, declarers: [1, 2] }, table: "6h", turned: "5h", dealer: 2 }), "Misschien moet Jef erover.", "the six is the card to stay under, and Maria can with the five");
   assert.deepEqual(["en", "fr"].map((language) => said(toCome, language)), ["Jef may have to go over it.", "Jef devra peut-être monter."]);
   const surely = (jef, language = "nl", missing = {}) => said({ reason: "miserie_has_to", contract: both, open: [{ seat: 1, cards: cards(jef) }, { seat: 3, cards: cards("Th 8h") }], missing }, language);
   assert.deepEqual(["nl", "en", "fr"].map((language) => surely("9h 7h", language)), ["Jef moet erover.", "Jef has to go over it.", "Jef doit monter."], "after the nine of Jef, Lowie can stay under it");
@@ -404,6 +406,8 @@ test("in a miserie the last line is about staying under the others", () => {
   const defended = { ...MISERIE, declarers: [3] };
   assert.equal(third({ tip: "9h", reason: "duck", chosen: "5h", table: "Kh" }), "Met harten 9 hou je harten 5 nog, en die is later veiliger.");
   assert.equal(third({ tip: "9h", reason: "duck", chosen: "5h", table: "Kh", contract: defended }), "", "only for whoever plays the miserie");
+  assert.equal(third({ tip: "9h", reason: "duck", chosen: "5h", table: "Kh", contract: { ...MISERIE, tricks: [1, 0, 0, 0] } }), "", "with a trick that miserie is lost");
+  assert.equal(third({ tip: "9h", reason: "spare", chosen: "Kh", table: "Qh", contract: { ...defended, tricks: [0, 0, 0, 1] } }), "", "nobody has to leave Lowie the trick after that");
   assert.equal(third({ tip: "9h", reason: "duck", chosen: "Kh", table: "Qh" }), "Met hartenheer ligt jouw kaart het hoogst, met harten 9 die van Lowie.");
   assert.equal(third({ tip: "9h", reason: "let_them_take", chosen: "Kh", table: "Qh", contract: defended }), "Met hartenheer ligt jouw kaart het hoogst, met harten 9 die van Lowie.", "Lowie plays the miserie");
   assert.equal(third({ tip: "9h", reason: "let_them_take", chosen: "Kh", table: "Qh", contract: { ...MISERIE, declarers: [1] } }), "", "Lowie defends too");
