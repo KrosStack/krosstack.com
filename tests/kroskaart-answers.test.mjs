@@ -29,9 +29,11 @@ const WITHOUT_MORE = ["feed_partner", "lead_low", "lead_high", "lead_strong", "n
 test("every reason has its sentence, with every gap filled in", () => {
   // With the jack of diamonds as the tip, another diamond, higher cards and high cards of other suits stay in this hand.
   const lead = { ...read("manillen, you lead"), tip: card("Jd") };
+  const miserie = read("an open miserie of Jef");
   for (const language of LANGUAGES) {
     for (const reason of REASONS) {
-      const { why, more } = wordsIn(language).answerTo(lead.tip, { ...lead, reason });
+      const hand = ["let_them_take", "miserie_to_come"].includes(reason) ? miserie : lead;
+      const { why, more } = wordsIn(language).answerTo(hand.tip, { ...hand, reason });
       assert.match(why, /^[^%]+\.$/, `${language} ${reason}`);
       assert.doesNotMatch(why, /undefined|NaN/, `${language} ${reason}`);
       assert.match(more, WITHOUT_MORE.includes(reason) ? /^$/ : /^[^%]+\.$/, `${language} ${reason}`);
@@ -175,17 +177,20 @@ test("a card on a trick gets the sentence that the app picks for the hand", () =
   assert.equal(said({ ...spare, tip: "4d", hand: "2d", allowed: "4d 2d" }), "Die ben je het best kwijt.", "it is a trump itself");
 });
 
-test("a miserie is left to a player by name when only that one can still make it", () => {
+test("a trick in a miserie is left to a player by name when it can only be that one", () => {
   const said = (situation, language = "nl") => answer(language, { reason: "let_them_take", tip: "4h", chosen: "4h", contract: { ...MISERIE, declarers: [1] }, ...situation }).why;
   const both = { ...MISERIE, declarers: [1, 3] };
   const isJefs = { table: "9h 3h 2h" };
   assert.equal(said(isJefs), "Laat de slag aan Jef.");
-  assert.equal(said({ ...isJefs, contract: both }), "Laat de slag aan wie miserie speelt.");
-  assert.equal(said({ table: "9h", contract: { ...both, tricks: [0, 1, 0, 0] } }), "Laat de slag aan Lowie.", "Jef already took a trick");
+  assert.equal(said({ ...isJefs, contract: both }), "Laat de slag aan Jef.", "Lowie plays a miserie too, but does not have this trick");
+  assert.equal(said({ table: "3h 9h", contract: both }), "Laat de slag aan Lowie.");
   const toCome = { reason: "miserie_to_come" };
   assert.equal(said(toCome), "De slag is nog laag: misschien moet Jef erover.");
   assert.equal(said({ ...toCome, contract: both }), "De slag is nog laag: misschien moeten ze erover.");
   assert.equal(said({ ...toCome, contract: { ...both, tricks: [0, 1, 0, 0] } }), "De slag is nog laag: misschien moet Lowie erover.", "Jef already took a trick");
+  assert.equal(said({ ...toCome, contract: both, table: "3h" }), "De slag is nog laag: misschien moet Jef erover.", "Lowie has played");
+  assert.equal(said({ ...toCome, contract: both, open: [{ seat: 1, cards: cards("9h 3h") }] }), "De slag is nog laag: misschien moet Lowie erover.", "Jef can stay under it with the three");
+  assert.equal(said({ ...toCome, contract: { ...MISERIE, declarers: [1, 2] }, table: "6h", open: [{ seat: 1, cards: cards("9h 5h") }] }), "De slag is nog laag: misschien moet Maria erover.", "the six is the card to stay under");
   assert.deepEqual(["en", "fr"].map((language) => said(toCome, language)), ["The trick is still low: Jef may have to go over it.", "Le pli est encore bas : Jef devra peut-être monter."]);
 });
 

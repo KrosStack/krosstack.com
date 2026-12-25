@@ -11,7 +11,7 @@ const page = fileURLToPath(new URL("../src/kroskaart/", import.meta.url));
 const LANGUAGES = { nl: "values-nl", en: "values", fr: "values-fr" };
 const SEVERAL_PLAY = ["miserie", "open_miserie"];
 /** For these reasons the app has no sentence of their own name. */
-const BORROWS = ["lead_strong", "miserie_to_come"];
+const BORROWS = ["lead_strong", "let_them_take", "miserie_to_come"];
 const KEYS = [
   "manillen", "wiezen", "manillen_pitch", "wiezen_pitch", "share_question", "picture_teams", "open_hand",
   "you", "and", "ask_lead_with", "ask_follow", "ask_higher", "ask_trump", "ask_trump_higher", "ask_discard", "trump_word", "trump_is", "no_trump", "suit_spades", "suit_hearts", "suit_clubs", "suit_diamonds",

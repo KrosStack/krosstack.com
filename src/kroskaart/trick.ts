@@ -16,13 +16,25 @@ export const beats = (card: Card, other: Card, game: Game) =>
 /** The highest card on the table, and who played it. */
 export const highestOf = (hand: Hand) => hand.table.reduce((best, each) => (beats(each.card, best.card, hand) ? each : best));
 
+/** Whether somebody still has to play in this trick, and may go over a card then. */
+export const mayGoOver = (seat: Seat, card: Card, hand: Hand) => seat < SEATS.length - hand.table.length && mayHave(seat, hand).some((other) => beats(other, card, hand));
+
+/** Whether somebody plays a miserie and has no trick yet. */
+export const canMakeMiserie = (seat: Seat, contract?: Contract) => contract?.target === 0 && contract.declarers.includes(seat) && !contract.tricks[seat];
+
+/** The cards that everybody can see that another player has. */
+const seenWith = (seat: Seat, hand: Hand) => hand.open.find((each) => each.seat === seat)?.cards ?? stillWith(seat, hand);
+
+/** Who may have to go over a card in a miserie that they can still make. Whoever is seen to have a lower one can stay under it. */
+export const mayHaveToGoOver = (card: Card, hand: Hand) =>
+  SEATS.slice(1).filter((seat) => canMakeMiserie(seat, hand.contract) && mayGoOver(seat, card, hand) && !seenWith(seat, hand).some((other) => beats(card, other, hand)));
+
 /** What may still come on a card in this trick. Whoever is known to have the suit that was led has to follow it. */
 function toComeOn(card: Card, hand: Hand): Card[] {
   const isLed = (other: Card) => suitOf(other) === suitOf(hand.table.length ? hand.table[0].card : card);
   const cards = SEATS.slice(1, SEATS.length - hand.table.length).flatMap((seat) => {
     const may = mayHave(seat, hand);
-    const has = hand.open.find((each) => each.seat === seat)?.cards ?? stillWith(seat, hand);
-    return has.some(isLed) ? may.filter(isLed) : may;
+    return seenWith(seat, hand).some(isLed) ? may.filter(isLed) : may;
   });
   return [...new Set(cards)];
 }

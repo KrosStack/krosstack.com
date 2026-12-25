@@ -3,7 +3,7 @@ import {
   ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, TEN, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
   type Card, type Contract, type ContractType, type Hand, type Seat,
 } from "./hand.ts";
-import { beats, bestLeft, higherWithOthers, highestOf, isHigh, isOurs, strength } from "./trick.ts";
+import { beats, bestLeft, canMakeMiserie, higherWithOthers, highestOf, isHigh, isOurs, mayGoOver, mayHaveToGoOver, strength } from "./trick.ts";
 
 /** What a card counts at most in manillen when the app calls it little. */
 const LITTLE = 1;
@@ -102,14 +102,11 @@ export function isReasonTrue(hand: Hand): boolean {
   return table.length ? isTrueOnTrick(hand) : isTrueForLead(hand);
 }
 
-/** Whether somebody still has to play in this trick, and may go over a card then. */
-const mayGoOver = (seat: Seat, card: Card, hand: Hand) => seat < SEATS.length - hand.table.length && mayHave(seat, hand).some((other) => beats(other, card, hand));
-
-function isTrueInMiserie(hand: Hand, { declarers, tricks }: Contract): boolean {
+function isTrueInMiserie(hand: Hand, contract: Contract): boolean {
   const { reason, tip, table, allowed } = hand;
   const best = table.length ? highestOf(hand) : undefined;
   const takes = (card: Card) => best !== undefined && beats(card, best.card, hand);
-  const plays = (seat: Seat) => declarers.includes(seat) && !tricks[seat];
+  const plays = (seat: Seat) => canMakeMiserie(seat, contract);
   const isUnder = best !== undefined && !takes(tip) && suitOf(tip) === suitOf(best.card);
   const highest = best?.card ?? tip;
   switch (reason) {
@@ -117,8 +114,7 @@ function isTrueInMiserie(hand: Hand, { declarers, tricks }: Contract): boolean {
     case "duck": return plays(0) && !!best && !takes(tip);
     case "cannot_duck": return plays(0) && allowed.every(takes);
     case "let_them_take": return isUnder && plays(best.seat);
-    case "miserie_to_come":
-      return (isUnder ? !plays(best.seat) : !best) && rankOf(highest) <= SIX && SEATS.slice(1).some((seat) => plays(seat) && mayGoOver(seat, highest, hand));
+    case "miserie_to_come": return (isUnder ? !plays(best.seat) : !best) && rankOf(highest) <= SIX && mayHaveToGoOver(highest, hand).length > 0;
     default: return reason === "shed_high" && isHigh(tip, hand);
   }
 }
