@@ -1,0 +1,30 @@
+---
+// The page behind a link shared from KrosTheory: /krostheory/voorrang-001/ asks that question. Its answers lead to pages
+// of their own, so neither this page nor its source knows which one is right.
+import type { GetStaticPaths } from "astro";
+import KrosTheoryLanes from "../../../components/KrosTheoryLanes.astro";
+import KrosTheory from "../../../layouts/KrosTheory.astro";
+import { QUESTIONS, descriptionOf, pathOfQuestion, situation, type Question } from "../../../krostheory/questions";
+
+export const getStaticPaths = (() => QUESTIONS.map((question) => ({ params: { id: question.id }, props: { question } }))) satisfies GetStaticPaths;
+
+interface Props {
+  question: Question;
+}
+
+const { question } = Astro.props;
+---
+
+<KrosTheory
+  path={pathOfQuestion(question)}
+  title={question.short}
+  description={descriptionOf(question)}
+  question={question}
+  picture={situation(question)}
+  shows={question.full}
+>
+  <section class="pavement">
+    <h1>{question.short}</h1>
+  </section>
+  <KrosTheoryLanes question={question} />
+</KrosTheory>

@@ -110,14 +110,14 @@ test("Te Gjyshi's policy opens in both languages, and the bare address of the ap
   }
 });
 
-test("the policy of Theorie Trainer B opens, and the bare address of the app opens the homepage", { skip }, async () => {
-  assert.equal((await get("/krostheory/privacy/")).status, 200);
-  assert.deepEqual(await get("/krostheory/"), { status: 302, location: "https://krosstack.com/" });
-});
-
 test("a shared puzzle opens, and a day without one opens KrosWoord's own page", { skip }, async () => {
   for (const path of ["/kroswoord/2026-12-24/", "/kroswoord/2026-12-24/preview.png"]) assert.equal((await get(path)).status, 200, path);
   assert.deepEqual(await get("/kroswoord/2099-01-01/"), { status: 302, location: "https://krosstack.com/kroswoord/" });
+});
+
+test("a shared question opens with its answers, and one without a page opens KrosTheory's own page", { skip }, async () => {
+  for (const path of ["/krostheory/", "/krostheory/privacy/", "/krostheory/voorrang-001/", "/krostheory/voorrang-001/b/", "/krostheory/voorrang-001/preview.jpg"]) assert.equal((await get(path)).status, 200, path);
+  assert.deepEqual(await get("/krostheory/bestuurder-002/"), { status: 302, location: "https://krosstack.com/krostheory/" });
 });
 
 test("www. goes to the same page without it", { skip }, async () => {

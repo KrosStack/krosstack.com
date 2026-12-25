@@ -1,0 +1,55 @@
+---
+// What follows on an answer: /krostheory/voorrang-001/b/ says whether B was right, shows how it ends and gives the rule.
+import type { GetStaticPaths } from "astro";
+import { APP_NAMES, STORE_PAGES } from "../../../apps";
+import KrosTheoryLanes from "../../../components/KrosTheoryLanes.astro";
+import KrosTheory from "../../../layouts/KrosTheory.astro";
+import { LETTERS, QUESTIONS, after, descriptionOf, outcome, pathOfQuestion, type Question } from "../../../krostheory/questions";
+import { SITE } from "../../../site";
+
+export const getStaticPaths = (() =>
+  QUESTIONS.flatMap((question) => LETTERS.map((letter, chosen) => ({ params: { id: question.id, letter }, props: { question, chosen } })))) satisfies GetStaticPaths;
+
+interface Props {
+  question: Question;
+  chosen: number;
+}
+
+const { question, chosen } = Astro.props;
+const verdict = chosen === question.right ? "Juist" : "Fout";
+const letter = LETTERS[chosen].toUpperCase();
+/** Goes back to who asked, so it says what was chosen. */
+const reply = `${letter}: ${question.answers[chosen]}. ${verdict}!`;
+const message = `${reply}\n${new URL(pathOfQuestion(question), SITE.url).href}`;
+---
+
+<KrosTheory
+  path={pathOfQuestion(question)}
+  title={question.short}
+  description={descriptionOf(question)}
+  question={question}
+  picture={outcome(question)}
+  shows={`Zo loopt het af. ${question.full}`}
+  isAnswered
+>
+  <section class="pavement">
+    <h1>{question.short}</h1>
+  </section>
+  <KrosTheoryLanes question={question} chosen={chosen} />
+  <section class="pavement rule">
+    <p>{question.explanation}</p>
+    <p class="source">{question.source}</p>
+  </section>
+  <div class="ways">
+    <button type="button" class="way paint" data-share={message} hidden><span data-share-label>Stuur je antwoord terug</span> <small>“<span data-reply>{reply}</span>” Je kiest zelf naar wie.</small></button>
+    <div class="by-hand" data-by-hand hidden>
+      Delen lukt niet in deze browser. Kopieer dit:
+      <pre></pre>
+    </div>
+    <a class="way signpost" href={pathOfQuestion(after(question))}>Nog een vraag <small>{QUESTIONS.length} vragen, gratis</small></a>
+    <p class="app">Proefexamens staan in de app. <a href={STORE_PAGES.krostheory}>{APP_NAMES.krostheory} voor Android</a></p>
+  </div>
+  <script>
+    import "../../../scripts/krostheory";
+  </script>
+</KrosTheory>

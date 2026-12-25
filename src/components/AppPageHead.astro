@@ -1,0 +1,44 @@
+---
+// What chats, search engines and browsers read about the page of an app. Its picture stands next to the page, and a chat
+// shows it with the link.
+import { SITE } from "../site";
+
+interface Props {
+  /** The app's name. */
+  name: string;
+  path: string;
+  title: string;
+  description: string;
+  /** What a chat says, when that is not the same. */
+  chat?: { title: string; description: string };
+  /** As Open Graph writes it. */
+  locale?: string;
+  /** The address of the picture may be given from the page. */
+  picture: { file: string; type: "image/png" | "image/jpeg"; width: number; height: number; alt: string };
+  /** Whether search engines may list the page. */
+  isListed: boolean;
+}
+
+const { name, path, title, description, chat = { title, description }, locale = "nl_BE", picture, isListed } = Astro.props;
+const address = new URL(path, SITE.url).href;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{!isListed && <meta name="robots" content="noindex" />}
+<link rel="canonical" href={address} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={name} />
+<meta property="og:locale" content={locale} />
+<meta property="og:title" content={chat.title} />
+<meta property="og:description" content={chat.description} />
+<meta property="og:url" content={address} />
+<meta property="og:image" content={new URL(picture.file, address).href} />
+<meta property="og:image:type" content={picture.type} />
+<meta property="og:image:width" content={String(picture.width)} />
+<meta property="og:image:height" content={String(picture.height)} />
+<meta property="og:image:alt" content={picture.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />

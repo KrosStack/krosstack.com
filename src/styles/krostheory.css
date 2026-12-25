@@ -1,0 +1,404 @@
+/* KrosTheory's pages, in the three materials of the app: asphalt is what you can take, pavement is what you read, and
+   one block of white paint is the way forward. A road looks the same by day and by night. */
+@font-face {
+  font-family: "Road Letters";
+  /* Capitals and digits only, drawn by the app itself. */
+  src: url("../krostheory/road-letters.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex";
+  src: url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex";
+  src: url("@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+:root {
+  color-scheme: light;
+  --asphalt: #50575f;
+  --paint: #fafaf5;
+  --wornPaint: #cdd1d3;
+  --pavement: #deded7;
+  --joint: #c4c5be;
+  --kerb: #f1f1ec;
+  --ink: #20262c;
+  --quietInk: #565d64;
+  --right: #1f7a43;
+  --wrong: #c2272d;
+  --signBlue: #1558a6;
+  --edge: max(20px, env(safe-area-inset-left));
+}
+
+body {
+  background: var(--asphalt);
+  color: var(--paint);
+  font: 500 17px/1.32 "Plex", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: inherit;
+}
+
+b,
+.way {
+  font-family: "Road Letters", "Plex", sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+:focus-visible {
+  outline: 3px solid var(--paint);
+  outline-offset: -6px;
+}
+
+/* --- The name sign -------------------------------------------------------------------------------------------------- */
+
+header {
+  padding: 10px 12px;
+}
+
+.sign {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 7px 14px 6px;
+  border: 2.5px solid #fff;
+  border-radius: 8px;
+  background: var(--signBlue);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 400;
+  text-decoration: none;
+}
+.sign b {
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+/* --- What you see and what you read ----------------------------------------------------------------------------------- */
+
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  view-transition-name: scene;
+}
+
+/* The kerb along the top is a gradient, so that it can show the joints between its stones. */
+.pavement {
+  padding: 21px var(--edge) 17px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 66px, var(--joint) 66px 67px) top / 100% 6px no-repeat,
+    linear-gradient(var(--kerb) 6px, var(--joint) 6px 7px, var(--pavement) 7px);
+  color: var(--ink);
+}
+h1 {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.pavement p {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.pavement p + h1 {
+  margin-top: 14px;
+}
+.pavement .source {
+  margin-top: 6px;
+  color: var(--quietInk);
+  font-size: 15px;
+}
+
+/* --- The answers as lanes --------------------------------------------------------------------------------------------- */
+
+.lanes {
+  padding: 0;
+  list-style: none;
+  view-transition-name: lanes;
+}
+.lane {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 11px var(--edge);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lane b {
+  font-size: 28px;
+  line-height: 1.1;
+}
+.lane .letter {
+  flex: none;
+  width: 22px;
+}
+.lane .answer {
+  flex: 1;
+}
+.lane .mark {
+  font-size: 21px;
+}
+.sentences li + li {
+  background: repeating-linear-gradient(90deg, var(--paint) 0 16px, transparent 16px 28px) top / 100% 2.5px no-repeat;
+}
+.sentences li + li .lane {
+  background-clip: padding-box;
+  border-top: 2.5px solid transparent;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.numbers li {
+  display: grid;
+}
+.numbers li + li {
+  background: repeating-linear-gradient(180deg, var(--paint) 0 16px, transparent 16px 28px) left 14px / 2.5px 100% no-repeat;
+}
+.numbers .lane {
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: 148px;
+  padding: 16px 4px;
+  text-align: center;
+}
+.numbers li + li .lane {
+  background-clip: padding-box;
+  border-left: 2.5px solid transparent;
+}
+.numbers .answer {
+  flex: none;
+  order: -1;
+  font-size: 15px;
+  font-weight: 400;
+}
+.numbers .answer b {
+  display: block;
+  font-size: 56px;
+  line-height: 60px;
+}
+.numbers .letter {
+  width: auto;
+  font-size: 21px;
+}
+/* The word takes the place of the letter, as in the app. */
+.numbers .right .letter,
+.numbers .wrong .letter {
+  display: none;
+}
+
+.lane.right {
+  background-color: var(--right);
+}
+.lane.wrong {
+  background-color: var(--wrong);
+}
+.lane.passed {
+  color: var(--wornPaint);
+}
+a.lane:active {
+  background-color: rgb(250 250 245 / 0.18);
+}
+@media (hover: hover) {
+  a.lane:hover {
+    background-color: rgb(250 250 245 / 0.18);
+  }
+}
+
+/* --- The way forward ------------------------------------------------------------------------------------------------- */
+
+.way {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px var(--edge);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 25px;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.way small {
+  display: block;
+  margin-top: 5px;
+  font: 400 15px/1.35 "Plex", system-ui, sans-serif;
+  text-transform: none;
+}
+/* A white plate, as the ones that hang below a sign. */
+.way.paint {
+  flex-direction: column;
+  width: calc(100% - 2 * var(--edge));
+  min-height: 78px;
+  margin: 18px var(--edge) 0;
+  border-radius: 8px;
+  background: var(--paint);
+  box-shadow: inset 0 0 0 2.5px var(--paint), inset 0 0 0 5px var(--ink);
+  color: var(--ink);
+}
+.way.paint:active {
+  background: var(--kerb);
+}
+/* Blue with a pointed end, as the signs that lead to the other roads of the app. */
+.way.signpost {
+  --point: 30px;
+  --arrow: polygon(0 0, calc(100% - var(--point)) 0, 100% 50%, calc(100% - var(--point)) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  width: auto;
+  min-height: 74px;
+  margin: 18px var(--edge) 0;
+  padding: 10px 40px 10px 20px;
+  background: #fff;
+  clip-path: var(--arrow);
+  color: #fff;
+}
+.way.signpost::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2.5px 5px 2.5px 2.5px;
+  background: var(--signBlue);
+  clip-path: var(--arrow);
+}
+.way.signpost:active::before {
+  background: #4a7dba;
+}
+.app {
+  padding: 16px var(--edge) 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+.by-hand {
+  margin: 14px var(--edge) 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--paint);
+  color: var(--ink);
+  font-weight: 400;
+}
+.by-hand pre {
+  margin-top: 8px;
+  font: inherit;
+  font-weight: 500;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+footer {
+  max-width: 720px;
+  padding: 26px var(--edge) max(28px, env(safe-area-inset-bottom));
+  color: var(--wornPaint);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+footer p + p {
+  margin-top: 8px;
+}
+
+/* --- After an answer: the reason has to be on the first screen of a phone too ------------------------------------------ */
+
+.answered .scene {
+  /* As wide as the screen, and never less than nine tenths of its height, because cars stand close to the edge. */
+  max-height: max(40vh, 67.5vw);
+  max-height: max(40svh, 67.5vw);
+  object-fit: cover;
+}
+.answered .lane {
+  min-height: 50px;
+  padding-block: 7px;
+}
+.answered .numbers .lane {
+  gap: 4px;
+  min-height: 118px;
+}
+.answered .pavement {
+  padding-block: 17px 12px;
+}
+
+/* --- Wide, or a phone on its side: the situation stays in view beside the answers -------------------------------------- */
+
+@media (min-width: 820px), (min-width: 600px) and (max-height: 480px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1240px);
+    justify-content: center;
+    padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+  }
+  header {
+    padding: 18px 0;
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+    align-items: start;
+  }
+  .scene,
+  .answered .scene {
+    position: sticky;
+    top: 0;
+    max-height: none;
+  }
+  .side {
+    --edge: 24px;
+    align-self: stretch;
+    border-left: 6px solid var(--kerb);
+  }
+  .side > .pavement:first-child {
+    padding-top: 17px;
+    background: var(--pavement);
+  }
+  footer {
+    padding-inline: 0;
+  }
+}
+@media (min-width: 600px) and (max-height: 480px) {
+  header {
+    padding: 8px 0;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

@@ -1,0 +1,27 @@
+---
+// /krostheory/ is the link that the app sends with a question that has no page of its own, and the page of the app
+// itself.
+import { APP_NAMES, STORE_PAGES } from "../../apps";
+import KrosTheoryLanes from "../../components/KrosTheoryLanes.astro";
+import KrosTheory from "../../layouts/KrosTheory.astro";
+import { QUESTIONS, situation } from "../../krostheory/questions";
+
+/** The question that the app opens with. */
+const question = QUESTIONS.find(({ id }) => id === "voorrang-001")!;
+---
+
+<KrosTheory
+  path="/krostheory/"
+  title={`${APP_NAMES.krostheory}: oefen voor je theorie-examen`}
+  description={`${QUESTIONS.length} vragen in je browser, met beeld en met de regel erbij.`}
+  question={question}
+  picture={situation(question)}
+  shows={question.full}
+>
+  <section class="pavement">
+    <p>Kreeg je een foto met een vraag? Antwoord gewoon in je chat. Hier kun je er zelf {QUESTIONS.length} proberen, voor je theorie-examen B.</p>
+    <h1>{question.short}</h1>
+  </section>
+  <KrosTheoryLanes question={question} />
+  <p class="app">Proefexamens staan in de app. <a href={STORE_PAGES.krostheory}>{APP_NAMES.krostheory} voor Android</a></p>
+</KrosTheory>
