@@ -117,7 +117,7 @@ test("a shared puzzle opens, and a day without one opens KrosWoord's own page", 
 
 test("a shared question opens with its answers, and one without a page opens KrosTheory's own page", { skip }, async () => {
   for (const path of ["/krostheory/", "/krostheory/privacy/", "/krostheory/voorrang-001/", "/krostheory/voorrang-001/b/", "/krostheory/voorrang-001/preview.jpg"]) assert.equal((await get(path)).status, 200, path);
-  assert.deepEqual(await get("/krostheory/bestuurder-002/"), { status: 302, location: "https://krosstack.com/krostheory/" });
+  for (const path of ["/krostheory/bestuurder-002/", "/Krostheory", "/KROSTHEORY/", "/krostheory/VOORRANG-001/"]) assert.deepEqual(await get(path), { status: 302, location: "https://krosstack.com/krostheory/" }, path);
 });
 
 test("www. goes to the same page without it", { skip }, async () => {

@@ -15,6 +15,10 @@ const questions = JSON.parse(readFileSync(join(folder, "questions.json"), "utf8"
   return { id, short, full, answers, right, explanation, source };
 });
 
+// People keep the links to a question, so its page stays.
+const gone = JSON.parse(readFileSync(join(target, "questions.json"), "utf8")).filter(({ id }) => !questions.some((question) => question.id === id));
+if (gone.length) throw new Error(`These questions have a page and are not in the export: ${gone.map(({ id }) => id).join(", ")}`);
+
 // All of them first, so that an export with a picture missing changes nothing here.
 const files = [];
 for (const { id } of questions) {

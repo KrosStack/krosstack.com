@@ -20,6 +20,7 @@ const main = (address) => page(address).split("<main")[1].split("</main>")[0];
 /** The picture that the page shows. */
 const sceneOf = (address) => readFileSync(join(DIST, main(address).match(/<img class="scene" src="([^"]*)"/)[1]));
 const pictureOf = (name) => readFileSync(new URL(`../src/krostheory/pictures/${name}.webp`, import.meta.url));
+const EVERY_PAGE = [HOME, ...QUESTIONS.flatMap((question) => ["", ...LETTERS.map((letter) => `${letter}/`)].map((answer) => addressOf(question) + answer))];
 const words = (html) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
 test("every question is whole", () => {
@@ -43,6 +44,17 @@ test("the page of a question asks it and gives nothing of the answer", () => {
     assert.ok(sceneOf(addressOf(question)).equals(pictureOf(question.id)), `${question.id}: the picture without the answer`);
     assert.doesNotMatch(main(addressOf(question)), /juist|fout|class="lane (?!open)/i, question.id);
   }
+});
+
+test("the pages of the questions differ only in what they ask, so nothing in one of them marks the answer", () => {
+  /** The page without its own question, answers and pictures. Numbers stand beside each other, and their words apart from them. */
+  const shape = (question) => {
+    const own = [question.full, question.short, question.answers.join(" · "), question.id, ...question.answers].reduce((html, text) => html.replaceAll(text, "…"), page(addressOf(question)));
+    return own.replace(/…\.[\w-]+\.webp/g, "….webp").replace(/<b>[\d,]+<\/b> [^<]+/g, "…");
+  };
+  const shapes = new Map(QUESTIONS.map((question) => [shape(question), question.id]));
+  const kinds = [...shapes.keys()].map((html) => html.match(/class="lanes (\w+)"/)[1]);
+  assert.deepEqual(kinds.sort(), ["numbers", "sentences"], [...shapes.values()].join(", "));
 });
 
 test("a chat gets the question, the three answers and the situation, also from the address of an answer", async () => {
@@ -87,7 +99,7 @@ test("the page of an answer says whether it was right, and gives the rule", () =
       const theirs = [...html.matchAll(/<li class="chosen">[\s\S]*?class="letter">(\w)</g)].map((match) => match[1]);
       assert.deepEqual(theirs, [letter.toUpperCase()], `${question.id} ${letter}: the lane whose letter goes into the reply`);
       assert.ok(sceneOf(`${addressOf(question)}${letter}/`).equals(pictureOf(`${question.id}-answer`)), `${question.id} ${letter}: how it ends`);
-      assert.ok(html.includes(question.explanation), `${question.id} ${letter}`);
+      for (const text of [question.explanation, question.source]) assert.ok(html.includes(text), `${question.id} ${letter}: ${text}`);
       const sent = html.match(/data-share="([\s\S]*?)" hidden/)[1];
       assert.ok(sent.startsWith(`${letter.toUpperCase()}: `) && sent.includes(chosen === question.right ? "Juist!" : "Fout!"), sent);
       assert.ok(sent.endsWith(`https://krosstack.com${addressOf(question)}`), "the link asks the question and shows no answer");
@@ -166,19 +178,18 @@ test("one more question after each answer passes all of them", () => {
   assert.equal(seen.size, QUESTIONS.length);
 });
 
-test("every page says that the app is not from the government, and a question alone sends nobody to a store", () => {
-  for (const address of [HOME, ...QUESTIONS.flatMap((question) => ["", ...LETTERS.map((letter) => `${letter}/`)].map((answer) => addressOf(question) + answer))]) {
+test("every page says that the app is not from the government, and none leads to a store before the app is in it", () => {
+  for (const address of EVERY_PAGE) {
     const html = page(address);
     assert.ok(html.includes("Geen app van de overheid"), address);
-    const isQuestion = QUESTIONS.some((question) => addressOf(question) === address);
-    assert.equal(html.split("play.google.com/store/apps/details?id=be.krosstack.theorie").length - 1, isQuestion ? 0 : 1, address);
+    assert.ok(!html.includes("play.google.com"), address);
   }
 });
 
 test("the pages keep nothing on the device and ask no other server for anything", () => {
-  const [question] = QUESTIONS;
-  assertKeepsNothing(HOME, [".css"]);
-  assertKeepsNothing(addressOf(question), [".css"], { hosts: ["krosstack.com"] });
-  assertKeepsNothing(`${addressOf(question)}b/`, [".js", ".css"], { canonical: addressOf(question) });
-  assert.ok(partsOf(`${addressOf(question)}b/`, [".js"]).join("\n").includes("dataset.share"), "the button to send the answer has its script");
+  for (const address of EVERY_PAGE) {
+    const isAnswer = /\/[abc]\/$/.test(address);
+    assertKeepsNothing(address, isAnswer ? [".js", ".css"] : [".css"], { canonical: address.replace(/[abc]\/$/, ""), hosts: ["krosstack.com"] });
+  }
+  assert.ok(partsOf(`${addressOf(QUESTIONS[0])}b/`, [".js"]).join("\n").includes("dataset.share"), "the button to send the answer has its script");
 });

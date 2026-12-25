@@ -30,9 +30,10 @@ Options -Indexes
   RewriteRule ^kroswoord/\d{4}-\d\d-\d\d(/.*)?$ https://krosstack.com/kroswoord/ [R=302,L]
 </IfModule>
 
-# Only the free questions with a picture have a page in src/krostheory/questions.json. Another one opens /krostheory/.
+# Only the free questions with a picture have a page in src/krostheory/questions.json. Another one opens /krostheory/, and so
+# does an address in capitals: the app writes krosstack.com/krostheory on a picture, and people type that over.
 <IfModule mod_rewrite.c>
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^krostheory/[a-z]+-\d{3}(/.*)?$ https://krosstack.com/krostheory/ [R=302,L]
+  RewriteRule ^krostheory(/([a-z]+-\d{3}(/.*)?)?)?$ https://krosstack.com/krostheory/ [NC,R=302,L]
 </IfModule>

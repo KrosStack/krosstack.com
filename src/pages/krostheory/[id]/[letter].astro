@@ -1,7 +1,7 @@
 ---
 // What follows on an answer: /krostheory/voorrang-001/b/ says whether B was right, shows how it ends and gives the rule.
 import type { GetStaticPaths } from "astro";
-import { APP_NAMES, STORE_PAGES } from "../../../apps";
+import KrosTheoryAppLink from "../../../components/KrosTheoryAppLink.astro";
 import KrosTheoryLanes from "../../../components/KrosTheoryLanes.astro";
 import KrosTheory from "../../../layouts/KrosTheory.astro";
 import { LETTERS, QUESTIONS, after, descriptionOf, outcome, pathOfQuestion, type Question } from "../../../krostheory/questions";
@@ -47,7 +47,7 @@ const message = `${reply}\n${new URL(pathOfQuestion(question), SITE.url).href}`;
       <pre></pre>
     </div>
     <a class="way signpost" href={pathOfQuestion(after(question))}>Nog een vraag <small>{QUESTIONS.length} vragen, gratis</small></a>
-    <p class="app">Proefexamens staan in de app. <a href={STORE_PAGES.krostheory}>{APP_NAMES.krostheory} voor Android</a></p>
+    <KrosTheoryAppLink />
   </div>
   <script>
     import "../../../scripts/krostheory";

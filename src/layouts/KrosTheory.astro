@@ -4,7 +4,7 @@
 import "../styles/krostheory.css";
 import type { ImageMetadata } from "astro";
 import plex from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?url";
-import { APP_NAMES } from "../apps";
+import { APP_NAMES, APP_PAGES } from "../apps";
 import AppPageFooter from "../components/AppPageFooter.astro";
 import AppPageHead from "../components/AppPageHead.astro";
 import { PREVIEW } from "../krostheory/preview";
@@ -20,12 +20,11 @@ interface Props {
   picture: ImageMetadata;
   /** What the picture shows, for who does not see it. */
   shows: string;
-  isListed?: boolean;
   /** After an answer the picture makes room for the rule. */
   isAnswered?: boolean;
 }
 
-const { path, title, description, question, picture, shows, isListed = false, isAnswered = false } = Astro.props;
+const { path, title, description, question, picture, shows, isAnswered = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -36,7 +35,7 @@ const { path, title, description, question, picture, shows, isListed = false, is
       {path}
       {title}
       {description}
-      {isListed}
+      isListed={APP_PAGES.includes(path)}
       picture={{ file: `${pathOfQuestion(question)}preview.jpg`, type: "image/jpeg", ...PREVIEW, alt: "De situatie van de vraag, van boven gezien" }}
     />
     <meta name="theme-color" content="#50575f" />
