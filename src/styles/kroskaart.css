@@ -600,6 +600,7 @@ h2 {
 
 .rules dd {
   margin: 0 0 8px;
+  text-wrap: pretty;
 }
 
 .title {
@@ -613,6 +614,7 @@ h2 {
 .ask p,
 .hand h2,
 .hand header p,
+.trump p,
 [data-more],
 .title,
 .hand button,

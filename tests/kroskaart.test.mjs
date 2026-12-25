@@ -316,7 +316,14 @@ test("a friend who does not know the game can read what it is, in the words that
   assert.match(meaning("manillen, you lead", "Van hoog naar laag"), /^10, aas, heer, dame, boer, 9, 8, 7\.$/);
   assert.match(meaning("wiezen, against two", "Van hoog naar laag"), /^Aas, heer, dame, boer, 10/);
   assert.match(meaning("manillen, you lead", "Punten"), /10.*5.*aas.*4.*heer.*3.*dame.*2.*boer.*1/);
-  assert.notEqual(meaning("a miserie of the sender", "Wie wint?"), meaning("wiezen, against two", "Wie wint?"), "in a miserie nobody wants a trick");
+  assert.match(meaning("a miserie of the sender", "Wie wint?"), /geen enkele slag/);
+  const goal = (name, language, contract) => wordsIn(language).rulesOf(changed(name, contract ? { contract: { ...EXAMPLES[name].contract, ...contract } } : {})).at(-1)[1].split(". ")[0];
+  assert.equal(goal("wiezen, against two", "nl"), "Maria en Lowie moeten minstens 8 van de 13 slagen halen");
+  assert.equal(goal("wiezen, with a partner", "en"), "You and Jef have to take at least 8 of the 13 tricks");
+  assert.equal(goal("wiezen, against two", "fr"), "Maria et Lowie doivent faire au moins 8 des 13 plis");
+  assert.equal(goal("wiezen, thirteen cards and you lead alone", "nl", { type: "solo", target: 13 }), "Jij moet alle 13 slagen halen", "the top of the page has no number for a solo");
+  assert.equal(goal("wiezen, thirteen cards and you lead alone", "fr", { type: "solo", target: 13 }), "Vous devez faire les 13 plis");
+  assert.equal(goal("wiezen, against two", "en", { type: "alone", declarers: [1], target: 5 }), "Jef has to take at least 5 of the 13 tricks");
   for (const language of Object.keys(PAGES)) for (const [name] of examples) for (const [word, sentence] of said(name, language)) {
     assert.match(word, /^\p{Lu}[^.%]+$/u, `${language} ${name}`);
     assert.match(sentence, /^[\p{Lu}\d][^%]+\.$/u, `${language} ${name}`);

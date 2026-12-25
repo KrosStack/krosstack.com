@@ -85,14 +85,20 @@ export function situationIn({ words, texts, nameOf, joined, suitName, cardName, 
     return `${allowed.length < held(trump) ? words.ask_trump_higher : words.ask_trump}.`;
   }
 
+  function goalOf({ target, declarers }: Contract): string {
+    const isYou = declarers.includes(0);
+    const names = [...(isYou ? [words.you] : []), ...declarers.filter((seat) => seat !== 0).map(nameOf)];
+    return target ? texts.goalIs(joined(names), target, isYou, names.length > 1) : texts.goalOfMiserie;
+  }
+
   /** What a friend has to know who was never taught this game: each word with its meaning. */
   function rulesOf({ contract, trump }: Hand): [string, string][] {
-    const { rules, trickIs, trumpIs: ruleOfTrump, orderIs, pointsAre, goalIs } = texts;
+    const { rules, trickIs, trumpIs: ruleOfTrump, orderIs, pointsAre } = texts;
     return [
       [rules.trick, trickIs],
       ...(trump === null ? [] : [[rules.trump, ruleOfTrump(suitName(trump))] as [string, string]]),
       [rules.order, orderIs[contract ? "wiezen" : "manillen"]],
-      contract ? [rules.goal, goalIs[contract.target ? "tricks" : "miserie"]] : [rules.points, pointsAre],
+      contract ? [rules.goal, goalOf(contract)] : [rules.points, pointsAre],
     ];
   }
 

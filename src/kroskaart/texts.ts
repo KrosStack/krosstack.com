@@ -104,7 +104,9 @@ interface PageTexts {
   trumpIs: (suit: string) => string;
   orderIs: Record<"manillen" | "wiezen", string>;
   pointsAre: string;
-  goalIs: Record<"tricks" | "miserie", string>;
+  /** Names whoever plays, and how many tricks they need: a solo has no number at the top of the page. */
+  goalIs: (names: string, tricks: number, isYou: boolean, isMany: boolean) => string;
+  goalOfMiserie: string;
   answer: (card: string) => string;
   send: string;
   sendTo: string;
@@ -206,10 +208,9 @@ export const TEXTS: Record<Language, PageTexts> = {
     trumpIs: (suit) => `${capital(suit)} gaat hier over elke andere kleur.`,
     orderIs: { manillen: "10, aas, heer, dame, boer, 9, 8, 7.", wiezen: "Aas, heer, dame, boer, 10, en zo verder tot 2." },
     pointsAre: "Een 10 telt 5, een aas 4, een heer 3, een dame 2 en een boer 1. Wie de slag haalt, krijgt wat erin ligt. De meeste punten winnen.",
-    goalIs: {
-      tricks: "Wie speelt, moet samen of alleen zoveel slagen halen als er bovenaan staat. De anderen proberen dat te beletten.",
-      miserie: "Wie miserie speelt, mag geen enkele slag halen. De anderen proberen er een te geven. Er is geen troef.",
-    },
+    goalIs: (names, tricks, _, isMany) =>
+      `${names} ${isMany ? "moeten" : "moet"} ${tricks === 13 ? "alle 13" : `minstens ${tricks} van de 13`} slagen halen. De anderen proberen dat te beletten.`,
+    goalOfMiserie: "Wie miserie speelt, mag geen enkele slag halen. De anderen proberen er een te geven. Er is geen troef.",
     answer: (card) => `Ik zou ${card} spelen.`,
     send: "Stuur je antwoord terug",
     sendTo: "Alleen die zin gaat mee.",
@@ -309,10 +310,8 @@ export const TEXTS: Record<Language, PageTexts> = {
     trumpIs: (suit) => `Here ${suit} beat every other suit.`,
     orderIs: { manillen: "10, ace, king, queen, jack, 9, 8, 7.", wiezen: "Ace, king, queen, jack, 10, and so on down to 2." },
     pointsAre: "A 10 counts 5, an ace 4, a king 3, a queen 2 and a jack 1. Whoever takes the trick gets what is in it. The most points win.",
-    goalIs: {
-      tricks: "Whoever plays, together or alone, has to take as many tricks as it says at the top. The others try to stop that.",
-      miserie: "Whoever plays misère may not take a single trick. The others try to give them one. There is no trump.",
-    },
+    goalIs: (names, tricks, isYou, isMany) => `${names} ${isYou || isMany ? "have" : "has"} to take ${tricks === 13 ? "all 13" : `at least ${tricks} of the 13`} tricks. The others try to stop that.`,
+    goalOfMiserie: "Whoever plays misère may not take a single trick. The others try to give them one. There is no trump.",
     answer: (card) => `I would play ${card}.`,
     send: "Send your answer back",
     sendTo: "Only that sentence is sent.",
@@ -378,7 +377,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     heldBy: (name) => `C’est ${name} qui l’a.`,
     thenHighest: (card, suit) => `Une fois cette carte tombée, ${card} sera la plus haute à ${suit}.`,
     noLongerTrumped: (card) => `Qui n’en a plus ne peut pas couper ${card}.`,
-    partnerLeads: (name, card) => `${name}, votre partenaire, est maître avec ${card}.`,
+    partnerLeads: (name, card) => `${name}, votre partenaire, tient le pli avec ${card}.`,
     partnerTakes: (name) => `Le pli est déjà à ${name}, votre partenaire.`,
     harderToBeat: (tip, card) => `${capital(tip)} est plus difficile à battre que ${card}.`,
     saferLater: (tip, card) => `Avec ${tip}, vous gardez ${card}, qui risque moins par la suite.`,
@@ -388,7 +387,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     highest: (card, other, whose) => `Avec ${card}, votre carte est la plus haute, avec ${other}, c’est celle de ${whose}.`,
     trumpKept: (tip, card) => `${capital(card)} est un atout. Avec ${tip}, vous le gardez.`,
     highestKept: (tip, card, suit) => `Après ce pli, ${card} sera la plus haute carte à ${suit}. Avec ${tip}, vous la gardez.`,
-    master: (tip, card) => `Personne n’a plus haut que ${tip}, mais bien plus haut que ${card}.`,
+    master: (tip, card) => `Personne n’a plus haut que ${tip}, mais on peut encore battre ${card}.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} compte ${tipPoints}\u00a0${tipPoints > 1 ? "points" : "point"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `Entre ${tip} et ${card}, mieux vaut garder la plus petite carte.`,
     more: {
@@ -412,10 +411,9 @@ export const TEXTS: Record<Language, PageTexts> = {
     trumpIs: (suit) => `Ici, ${suit} bat toutes les autres couleurs.`,
     orderIs: { manillen: "10, as, roi, dame, valet, 9, 8, 7.", wiezen: "As, roi, dame, valet, 10, et ainsi de suite jusqu’au 2." },
     pointsAre: "Un 10 compte 5, un as 4, un roi 3, une dame 2 et un valet 1. Qui prend le pli prend ses points. Le plus de points gagne.",
-    goalIs: {
-      tricks: "Qui joue, à deux ou seul, doit faire le nombre de plis indiqué en haut. Les autres essaient de l’en empêcher.",
-      miserie: "Qui joue misère ne peut faire aucun pli. Les autres essaient de lui en donner un. Il n’y a pas d’atout.",
-    },
+    goalIs: (names, tricks, isYou, isMany) =>
+      `${names} ${isYou ? "devez" : isMany ? "doivent" : "doit"} faire ${tricks === 13 ? "les 13" : `au moins ${tricks} des 13`} plis. Les autres essaient de l’empêcher.`,
+    goalOfMiserie: "Qui joue misère ne peut faire aucun pli. Les autres essaient de lui en donner un. Il n’y a pas d’atout.",
     answer: (card) => `Je jouerais ${card}.`,
     send: "Renvoyer votre réponse",
     sendTo: "Seule cette phrase est envoyée.",

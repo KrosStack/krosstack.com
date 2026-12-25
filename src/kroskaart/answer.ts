@@ -74,6 +74,7 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     const name = isNamed ? cardName(card) : undefined;
     const suit = suitOf(card);
     const others = hand.cards.filter((each) => each !== card);
+    // When the others have none either, it is the highest one left, and `whyNot` speaks of that.
     const isLastOfSuit = !others.some((each) => suitOf(each) === suit);
     if (isLastOfSuit && others.some((each) => isTrump(each, hand))) return texts.lastOfSuit(cardName(card), suitName(suit));
     const lower = lowerWithOthers(card, hand);
