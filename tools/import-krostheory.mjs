@@ -15,12 +15,15 @@ const questions = JSON.parse(readFileSync(join(folder, "questions.json"), "utf8"
   return { id, short, full, answers, right, explanation, source };
 });
 
-rmSync(pictures, { recursive: true, force: true });
-mkdirSync(pictures, { recursive: true });
+// All of them first, so that an export with a picture missing changes nothing here.
+const files = [];
 for (const { id } of questions) {
   for (const name of [id, `${id}-answer`]) {
-    await sharp(join(folder, `${name}.png`)).webp({ lossless: true, effort: 6 }).toFile(join(pictures, `${name}.webp`));
+    files.push([`${name}.webp`, await sharp(join(folder, `${name}.png`)).webp({ lossless: true, effort: 6 }).toBuffer()]);
   }
 }
+rmSync(pictures, { recursive: true, force: true });
+mkdirSync(pictures, { recursive: true });
+for (const [name, picture] of files) writeFileSync(join(pictures, name), picture);
 writeFileSync(join(target, "questions.json"), `${JSON.stringify(questions, null, 2)}\n`);
 console.log(`${questions.length} questions`);
