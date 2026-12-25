@@ -6,10 +6,33 @@ import { test } from "node:test";
 
 /** The languages of each policy that describes limited ads. */
 const POLICIES = { kroswoord: ["nl", "en"] };
-/** Who runs the ads, what somebody sees after a refusal, what is stored without consent, and what a reader can do about it. */
+/** What somebody has to find in each language, in the order of the policy. The legal basis of limited ads and the right to object to it are one piece, as both words also stand elsewhere. */
 const SENTENCES = {
-  nl: [/Google regelt de (reclame|advertenties) in de app\./, /dan (kun|kan) je nog beperkte (reclame|advertenties) zien\./, /Google kan ook zonder je toestemming gegevens op je toestel bewaren en lezen/, /Je hebt het recht om daar bezwaar tegen te maken\./],
-  en: [/Google runs the ads in the app\./, /you may still see limited ads\./, /Google may also store and read data on your device without your consent/, /You have the right to object to this\./],
+  nl: {
+    "who runs the ads": /Google regelt de (reclame|advertenties) in de app\./,
+    "what the advertising ID is for": /reclame-id van Android, een code die je toestel herkent<\/td><td>Reclame tonen, meten en op jou afstemmen, fraude tegengaan</,
+    // Google Play does not allow this one to serve ads.
+    "what the app set ID is for": /app set-id, een code die de apps van KrosStack op je toestel herkent<\/td><td>Statistiek, fraude tegengaan</,
+    "personal ads only with consent": /Waar de app je toestemming vraagt, gebeurt dat alleen als je die geeft\./,
+    "where the data goes": /buiten de Europese Economische Ruimte worden verwerkt\./,
+    "ads after a refusal": /dan (kun|kan) je nog beperkte (reclame|advertenties) zien\..*(Die is|Die zijn) niet op jou afgestemd\./,
+    "the ad on the device": /De (reclame|advertentie) zelf kan dan tijdelijk op je toestel bewaard worden\./,
+    "storage without consent": /Google kan ook zonder je toestemming gegevens op je toestel bewaren en lezen om fraude/,
+    "the basis of ads with consent": /is je toestemming, waar de app die vraagt \(artikel 6\.1\.a AVG\)\./,
+    "the basis of limited ads": /Beperkte (reclame steunt|advertenties steunen) op ons gerechtvaardigd belang [^.]*\(artikel 6\.1\.f AVG\)\. [^.]*\. Je hebt het recht om daar bezwaar tegen te maken\./,
+  },
+  en: {
+    "who runs the ads": /Google runs the ads in the app\./,
+    "what the advertising ID is for": /Android advertising ID, a code that recognises your device<\/td><td>Showing, measuring and personalising ads, fraud prevention</,
+    "what the app set ID is for": /app set ID, a code that recognises the apps of KrosStack on your device<\/td><td>Analytics, fraud prevention</,
+    "personal ads only with consent": /Where the app asks for your consent, that only happens if you give it\./,
+    "where the data goes": /may be processed outside the European Economic Area\./,
+    "ads after a refusal": /you may still see limited ads\..*They are not personalised\./,
+    "the ad on the device": /The ad itself may then be kept on your device for a while\./,
+    "storage without consent": /Google may also store and read data on your device without your consent to detect fraud/,
+    "the basis of ads with consent": /is your consent, where the app asks for it \(article 6\.1\.a GDPR\)\./,
+    "the basis of limited ads": /Limited ads rely on our legitimate interest [^.]*\(article 6\.1\.f GDPR\)\. [^.]*\. You have the right to object to this\./,
+  },
 };
 const UPDATED = { nl: "Laatst bijgewerkt op", en: "Last updated on" };
 
@@ -28,11 +51,12 @@ function dateIn(section, language) {
 
 for (const [app, languages] of Object.entries(POLICIES)) {
   test(`the policy of ${app} says the same about ads in every language`, () => {
+    const subjects = languages.map((language) => Object.keys(SENTENCES[language]));
+    assert.deepEqual(subjects, subjects.map(() => subjects[0]));
     for (const language of languages) {
       const section = sectionOf(app, language);
       assert.ok(section, `${language} is there`);
-      for (const sentence of SENTENCES[language]) assert.match(section, sentence, language);
-      for (const article of ["6.1.a", "6.1.f"]) assert.ok(section.includes(article), `${language} names article ${article}`);
+      for (const [subject, sentence] of Object.entries(SENTENCES[language])) assert.match(section, sentence, `${language}: ${subject}`);
       assert.ok(section.includes(`href="https://support.google.com/admob/answer/10105530?hl=${language}"`), `${language} links to Google's explanation of limited ads`);
     }
   });
