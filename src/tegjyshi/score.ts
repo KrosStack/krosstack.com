@@ -26,6 +26,12 @@ export function pointsIn(hash: string, game: Game): number | null {
   return points >= fewest && points <= most ? points : null;
 }
 
+/** The address of a page without the points behind its #, and without what an app has added to it. */
+export function withoutPoints(address: string): string {
+  const { origin, pathname } = new URL(address);
+  return origin + pathname;
+}
+
 const PLACES = {
   sq: ["Mbeta në fund.", "Zura vendin e tretë.", "Zura vendin e dytë.", "Zura vendin e parë."],
   en: ["I came last.", "I came third.", "I came second.", "I came first."],

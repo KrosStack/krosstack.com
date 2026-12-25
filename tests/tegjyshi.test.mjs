@@ -1,12 +1,12 @@
 // Te Gjyshi on the website: the hands that come from the app, and the built pages in dist/ (run `npm run build` first).
 // A shared link must show the same cards as the app, and the same last day.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import sharp from "sharp";
-import { pointsIn, scoreText } from "../src/tegjyshi/score.ts";
+import { pointsIn, scoreText, withoutPoints } from "../src/tegjyshi/score.ts";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
 const HANDS = JSON.parse(readFileSync(new URL("../src/tegjyshi/hands.json", import.meta.url), "utf8"));
@@ -22,6 +22,9 @@ const PINNED = [
   ["katesh", "3s 4s 9s 10s Js 7h 8h Kh 3c 8c 5d Jd Kd"],
   ["five_hundred", "4s Js 8h 4c 9c 10c 7d 8d"],
 ];
+/** From left to right in the app: these games by value, the other two by suit. */
+const BY_VALUE = { murlan: "3 4 5 6 7 8 9 10 J Q K A 2 bj rj", xing: "2 3 4 5 6 7 8 9 10 J Q K A", spathi: "A 2 3 4 5 6 7 8 9 10 J Q K" };
+const SUITS = "shcd";
 const SHARED = "2026-12-23";
 const page = (language, date) => readFileSync(join(DIST, HOMES[language], date, "index.html"), "utf8");
 const sorted = (cards) => cards.split(" ").sort();
@@ -32,6 +35,16 @@ test("the five days that the app pins have the same cards here", () => {
     HANDS.slice(from, from + PINNED.length).map(({ game, cards }) => [game, sorted(cards)]),
     PINNED.map(([game, cards]) => [game, sorted(cards)]),
   );
+});
+
+test("the cards of a hand lie in the order of the app", () => {
+  for (const { date, game, cards } of HANDS) {
+    const all = cards.split(" ");
+    const places = all.map((card) => (BY_VALUE[game] ? BY_VALUE[game].split(" ").indexOf(card.length === 2 && card.endsWith("j") ? card : card.slice(0, -1)) : SUITS.indexOf(card.at(-1))));
+    assert.ok(!places.includes(-1), `${date}: ${cards}`);
+    assert.deepEqual(places, places.toSorted((a, b) => a - b), `${date}, ${game}: ${cards}`);
+  }
+  assert.equal(HANDS.find(({ date }) => date === "2026-12-30").cards, "As 5s Qs Qh");
 });
 
 test("there is a whole hand for every day", () => {
@@ -65,6 +78,11 @@ test("the page says that the hand is played in the app, and that it is free", ()
   assert.match(page("en", SHARED), /You play it in the app, for free\./);
 });
 
+test("the goal is that of the one deal that a hand of the day is", () => {
+  assert.match(page("en", "2026-12-26"), /5 katësh: stay away from the pig, the king of spades\./);
+  assert.match(page("sq", "2026-12-27"), /Pesëqindësh: shtro treshe e rreshta\./);
+});
+
 test("the dare is asked while the hand can be played, and no longer after that", () => {
   const html = page("en", SHARED);
   for (const [state, hidden, words] of [["open", "", "<span>Can you beat me</span> <span>at murlan\\?</span>"], ["over", " hidden", "This hand is over"], ["open", "", "with these cards"], ["over", " hidden", "See today’s hand"]]) {
@@ -93,6 +111,21 @@ test("a link can only change the points to others that the game can give", () =>
   for (const [game, range] of Object.entries(played)) assert.deepEqual(range.map((points) => pointsIn(`#${points}`, game)), range, game);
   assert.deepEqual([pointsIn("#6", "spathi"), pointsIn("#-49", "katesh"), pointsIn("#17", "katesh"), pointsIn("#267", "xing")], [null, null, null, null]);
   for (const hash of ["", "#", "#012", "#+12", "#-0", "#1e1", "#12 ", "#1.5", "#9999", "#%31", "#12&x", "#<b>12</b>", "#١٢"]) assert.equal(pointsIn(hash, "xing"), null, hash);
+});
+
+test("a hand that somebody sends on goes without the points of the one who sent it", () => {
+  for (const extra of ["#12", "?fbclid=1#-8", ""]) assert.equal(withoutPoints(`https://krosstack.com/tegjyshi/2026-12-23/${extra}`), "https://krosstack.com/tegjyshi/2026-12-23/");
+  assert.match(partsOf("en", SHARED)[0], /navigator\.share\(\{text:[^,]+,url:(?!location)/);
+});
+
+test("Android may open the link of a hand in the app, and no other page", () => {
+  const [{ relation, target }, ...others] = JSON.parse(readFileSync(join(DIST, ".well-known", "assetlinks.json"), "utf8"));
+  assert.deepEqual([relation, target.namespace, target.package_name, others], [["delegate_permission/common.handle_all_urls"], "android_app", "be.krosstack.tegjyshi", []]);
+  // One key for Android 8 to 16, and one for Android 17.
+  assert.equal(new Set(target.sha256_cert_fingerprints).size, 2);
+  for (const key of target.sha256_cert_fingerprints) assert.match(key, /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+  // The app takes every address below its two homes that begins with a 2.
+  for (const home of Object.values(HOMES)) for (const name of readdirSync(join(DIST, home)).filter((each) => each.startsWith("2"))) assert.match(name, /^\d{4}-\d\d-\d\d$/, home);
 });
 
 test("the page has a place for the points, and says how to find a hand of an earlier day", () => {

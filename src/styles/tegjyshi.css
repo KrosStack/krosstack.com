@@ -266,6 +266,14 @@ footer p + p {
   }
 }
 
+/* A phone so narrow that the longest name of a game would not fit beside the leaf. */
+@media (max-width: 359px) {
+  .leaf {
+    margin: -16px 2px -16px -14px;
+    transform: rotate(-2.5deg) scale(0.68);
+  }
+}
+
 /* Room for the words next to the cards, on a computer and on a phone that lies on its side. */
 @media (min-width: 720px) {
   .room {

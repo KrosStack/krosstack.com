@@ -1,7 +1,7 @@
 // What the page of a shared hand cannot know when it is built: which day it is for the visitor, on what device, and how
 // many points the sender made.
 import { GAMES } from "../tegjyshi/games";
-import { pointsIn, scoreText } from "../tegjyshi/score";
+import { pointsIn, scoreText, withoutPoints } from "../tegjyshi/score";
 
 /** No clock on earth is further ahead of UTC. */
 const FURTHEST_AHEAD_MS = 14 * 60 * 60 * 1000;
@@ -29,12 +29,19 @@ for (const part of main.querySelectorAll<HTMLElement>("[data-open], [data-over]"
 main.classList.toggle("over", isOver);
 
 const score = main.querySelector<HTMLElement>("[data-score]");
-const points = pointsIn(location.hash, game);
-if (score && points !== null) score.textContent = scoreText(points, game, document.documentElement.lang === "en" ? "en" : "sq");
+const pointless = score?.textContent ?? "";
+const showPoints = () => {
+  const points = pointsIn(location.hash, game);
+  if (score) score.textContent = points === null ? pointless : scoreText(points, game, document.documentElement.lang === "en" ? "en" : "sq");
+};
+showPoints();
+// Another link to the same day, opened in the same tab, only changes what is behind the #.
+addEventListener("hashchange", showPoints);
 
 const send = main.querySelector<HTMLElement>("[data-send]");
 send?.addEventListener("click", () => {
-  navigator.share({ text: send.dataset.send, url: location.href }).catch((problem: unknown) => {
+  // Whoever sends the hand on did not make the points of the one who sent it to them.
+  navigator.share({ text: send.dataset.send, url: withoutPoints(location.href) }).catch((problem: unknown) => {
     // Whoever closes the list of apps has changed their mind. In any other case the button is of no use here.
     send.hidden = !(problem instanceof DOMException && problem.name === "AbortError");
   });

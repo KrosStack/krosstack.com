@@ -93,7 +93,7 @@ async function picture({ game, cards, title, label: words, leaf: day }: Scene): 
     ${line({ text: words, x: width / 2, baseline: BORDER_TOP + BORDER_HEIGHT / 2 + 21, size: 58, fill: CHALK, isCentred: true })}
     <g transform="translate(0 ${BORDER_TOP + BORDER_HEIGHT})">${fringe(width, FRINGE, 8)}</g>
     ${day ?? ""}${line({ text: title, ...place, baseline: BORDER_TOP / 2 + size * 0.36, size, fill: CHALK })}
-    <g transform="translate(${CARDS_MARGIN} ${CARDS_TOP})">${hand.svg}</g></svg>`;
+    <g transform="translate(${CARDS_MARGIN} ${CARDS_TOP + (height - CARDS_TOP - hand.height) / 2})">${hand.svg}</g></svg>`;
   return sharp(Buffer.from(svg)).jpeg({ quality: 62, mozjpeg: true }).toBuffer();
 }
 

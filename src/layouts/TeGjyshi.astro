@@ -68,7 +68,7 @@ const rug = `:root{--ground:${WOOL[ground]};--edge:${WOOL[edge]};--border:url("$
     <slot />
     <footer>
       <p>
-        {texts.madeBy} <a href={pathOf("home", "en")}>{SITE.name}</a>, {texts.soleTrader} {SITE.owner}, {SITE.street}, {SITE.postalCode} {SITE.city}, {texts.belgium}.{" "}
+        {texts.madeBy} <a href={pathOf("home", "en")}>{SITE.name}</a>, {texts.soleTrader(SITE.owner)}, {SITE.street}, {SITE.postalCode} {SITE.city}, {texts.belgium}.{" "}
         <a href={mailHref}>{SITE.email}</a>, {SITE.vat}.
       </p>
       <p>

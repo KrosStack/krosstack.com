@@ -93,6 +93,8 @@ interface Rug {
   border: Border;
   /** The width of one figure, where a piece holds more than one. */
   figure?: number;
+  /** How many stitches of a small figure lie across the edge of a piece, on either side. */
+  across?: number;
 }
 
 export const RUGS: Record<Game, Rug> = {
@@ -104,6 +106,7 @@ export const RUGS: Record<Game, Rug> = {
       .repeat(diamond([8, "red"], [6, "black"], [5, "white"], [3, "red"], [1, "white"]), 9)
       .repeat(diamond([3, "blue"], [1, "white"]), 3, 10)
       .repeat(diamond([3, "blue"], [1, "white"]), 15, 10),
+    across: 4,
   },
   /** Petrol with crossed bands, after the aprons of Zym and Has. */
   xing: {
@@ -136,8 +139,8 @@ const rgb = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at,
 /** How many stitches the words in the middle of a border cover: at least `least`, and up to the edge of a figure on both
     sides. A piece lies in the middle as well. */
 export function underWords(game: Game, least: number): number {
-  const { border, figure = border.width } = RUGS[game];
-  return border.width + 2 * figure * Math.max(0, Math.ceil((least - border.width) / (2 * figure)));
+  const { border, figure = border.width, across = 0 } = RUGS[game];
+  return border.width + 2 * figure * Math.max(0, Math.ceil((least - border.width) / (2 * figure))) + 2 * across;
 }
 
 /** The border piece of a game as it lies in front of the person, one pixel for every stitch, the white line on top. */

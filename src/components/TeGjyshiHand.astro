@@ -28,9 +28,10 @@ const until = texts.until(`${end.day} ${texts.months[end.month - 1]}`);
 const laid = onCloth(cards, (court) => COURTS[court]);
 const spoken = cards.map((card) => cardName(read(card), texts)).join(", ");
 const home = homeOf(language);
+const title = `${texts.handOfTheDay}: ${name}, ${itsDay}`;
 ---
 
-<TeGjyshi language={language} date={date} title={`${texts.handOfTheDay}: ${name}, ${itsDay}`} description={`${until} ${texts.sameForAll} ${NAME}, ${texts.forAndroid}`} game={game} picture={spoken}>
+<TeGjyshi language={language} date={date} title={title} description={`${until} ${texts.sameForAll} ${NAME}, ${texts.forAndroid}`} game={game} picture={spoken}>
   <main data-date={date} data-last={last} data-home={home} data-game={game}>
     <div class="rug">
       <div class="room">
@@ -56,7 +57,7 @@ const home = homeOf(language);
         </p>
         <a class="button" href={STORE_PAGES.tegjyshi} data-open data-android>{texts.getTheApp} <small>{texts.onGooglePlay}</small></a>
         <p class="later" data-open data-android>{texts.turnBack(itsDay)}</p>
-        <button class="button" type="button" data-open data-apple data-send={`${texts.canYou} ${texts.inGame(name)} ${texts.withThese}? ${until}`} hidden>{texts.sendOn}</button>
+        <button class="button" type="button" data-open data-apple data-send={`${title}. ${until}`} hidden>{texts.sendOn}</button>
         <a class="button" href={home} data-over hidden>{texts.today}</a>
       </div>
     </div>

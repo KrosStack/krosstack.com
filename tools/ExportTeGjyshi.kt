@@ -13,7 +13,8 @@ private fun hand(kind: GameKind, day: Long): List<Card> {
     return when (kind) {
         GameKind.MURLAN -> Murlan.start(MurlanRules(), chance).deal.hands[0].sortedBy(Combo::strength)
         GameKind.XING -> Xing.start(XingRules(), chance).deal.hands[0].sortedBy { it.rank }
-        GameKind.SPATHI -> Spathi.start(SpathiRules(), chance).deal.hands[0].sortedBy { it.rank }
+        // An ace is worth one in spathi.
+        GameKind.SPATHI -> Spathi.start(SpathiRules(), chance).deal.hands[0].sortedBy { if (it.rank == Rank.ACE) -1 else it.rank.ordinal }
         GameKind.KATESH -> Katesh.start(KateshRules(), chance).deal.hands[0].toList()
         GameKind.FIVE_HUNDRED -> FiveHundred.start(FiveHundredRules(), chance).deal.hands[0].toList()
     }

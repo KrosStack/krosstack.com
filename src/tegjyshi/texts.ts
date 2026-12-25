@@ -45,7 +45,7 @@ interface Texts {
   jokers: { red: string; black: string };
   about: string;
   madeBy: string;
-  soleTrader: string;
+  soleTrader: (owner: string) => string;
   belgium: string;
   nothingKept: string;
   privacy: string;
@@ -64,8 +64,8 @@ export const TEXTS: Record<Language, Texts> = {
       murlan: "Mbaroji letrat para të tjerëve.",
       xing: "Merre tavolinën me letrën e njëjtë.",
       spathi: "Merr letra me të njëjtën vlerë ose me shumën.",
-      katesh: "Ruaju nga derri, pastaj shtro shtatat.",
-      five_hundred: "Shtro treshe e rreshta deri në 500.",
+      katesh: "Ruaju nga derri, mbreti maç.",
+      five_hundred: "Shtro treshe e rreshta.",
     },
     sameForAll: "Të njëjtat letra për të gjithë.",
     until: (day) => `Ke kohë deri më ${day}.`,
@@ -87,7 +87,8 @@ export const TEXTS: Record<Language, Texts> = {
     jokers: { red: "xhol i kuq", black: "xhol i zi" },
     about: "Murlan, xing, spathi, 5 katësh dhe pesëqindësh. Çdo ditë, të njëjtat letra për të gjithë.",
     madeBy: "Te Gjyshi është bërë nga",
-    soleTrader: "biznes individual i",
+    // An Albanian name takes a -t when something is of that person.
+    soleTrader: (owner) => `biznes individual i ${owner}t`,
     belgium: "Belgjikë",
     nothingKept: "Këtu nuk ka as cookies, as reklama.",
     privacy: "Privatësia e kësaj faqeje",
@@ -104,8 +105,8 @@ export const TEXTS: Record<Language, Texts> = {
       murlan: "Get rid of your cards before the others do.",
       xing: "Take the pile with a matching card.",
       spathi: "Take cards of the same value or that add up to it.",
-      katesh: "Stay away from the pig, then lay out the sevens.",
-      five_hundred: "Lay down sets and runs, up to 500.",
+      katesh: "Stay away from the pig, the king of spades.",
+      five_hundred: "Lay down sets and runs.",
     },
     sameForAll: "The same cards for everyone.",
     until: (day) => `You have until ${day}.`,
@@ -127,7 +128,7 @@ export const TEXTS: Record<Language, Texts> = {
     jokers: { red: "red joker", black: "black joker" },
     about: "Murlan, xing, spathi, 5 katësh and pesëqindësh. Every day, the same cards for everyone.",
     madeBy: "Te Gjyshi is made by",
-    soleTrader: "sole trader",
+    soleTrader: (owner) => `sole trader ${owner}`,
     belgium: "Belgium",
     nothingKept: "There are no cookies and no ads here.",
     privacy: "Privacy of this website",
