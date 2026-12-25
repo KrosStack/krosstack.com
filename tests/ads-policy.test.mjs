@@ -9,23 +9,25 @@ const POLICIES = { kroswoord: ["nl", "en"] };
 /** What somebody has to find in each language, in the order of the policy. The legal basis of limited ads and the right to object to it are one piece, as both words also stand elsewhere. */
 const SENTENCES = {
   nl: {
-    "who runs the ads": /Google regelt de (reclame|advertenties) in de app\./,
+    "who runs the ads": /Google regelt de reclame in de app\./,
     "what the advertising ID is for": /reclame-id van Android, een code die je toestel herkent<\/td><td>Reclame tonen, meten en op jou afstemmen, fraude tegengaan</,
     // Google Play does not allow this one to serve ads.
     "what the app set ID is for": /app set-id, een code die de apps van KrosStack op je toestel herkent<\/td><td>Statistiek, fraude tegengaan</,
-    "personal ads only with consent": /Waar de app je toestemming vraagt, gebeurt dat alleen als je die geeft\./,
+    "codes of an account": /andere codes, die horen bij een account waarmee je op je toestel bent aangemeld</,
+    "personal ads only with consent": /gebruiken gegevens zoals de reclame-id ook om reclame op jou af te stemmen\. Waar de app je toestemming vraagt, gebeurt dat alleen als je die geeft\./,
     "where the data goes": /buiten de Europese Economische Ruimte worden verwerkt\./,
-    "ads after a refusal": /dan (kun|kan) je nog beperkte (reclame|advertenties) zien\..*(Die is|Die zijn) niet op jou afgestemd\./,
-    "the ad on the device": /De (reclame|advertentie) zelf kan dan tijdelijk op je toestel bewaard worden\./,
+    "ads after a refusal": /dan kun je nog beperkte reclame zien\..*Die is niet op jou afgestemd\./,
+    "the ad on the device": /De reclame zelf kan dan tijdelijk op je toestel bewaard worden\./,
     "storage without consent": /Google kan ook zonder je toestemming gegevens op je toestel bewaren en lezen om fraude/,
     "the basis of ads with consent": /is je toestemming, waar de app die vraagt \(artikel 6\.1\.a AVG\)\./,
-    "the basis of limited ads": /Beperkte (reclame steunt|advertenties steunen) op ons gerechtvaardigd belang [^.]*\(artikel 6\.1\.f AVG\)\. [^.]*\. Je hebt het recht om daar bezwaar tegen te maken\./,
+    "the basis of limited ads": /Beperkte reclame steunt op ons gerechtvaardigd belang [^.]*\(artikel 6\.1\.f AVG\)\. [^.]*\. Je hebt het recht om daar bezwaar tegen te maken\./,
   },
   en: {
     "who runs the ads": /Google runs the ads in the app\./,
     "what the advertising ID is for": /Android advertising ID, a code that recognises your device<\/td><td>Showing, measuring and personalising ads, fraud prevention</,
     "what the app set ID is for": /app set ID, a code that recognises the apps of KrosStack on your device<\/td><td>Analytics, fraud prevention</,
-    "personal ads only with consent": /Where the app asks for your consent, that only happens if you give it\./,
+    "codes of an account": /other codes, which belong to an account that is signed in on your device</,
+    "personal ads only with consent": /use data such as the advertising ID to personalise ads\. Where the app asks for your consent, that only happens if you give it\./,
     "where the data goes": /may be processed outside the European Economic Area\./,
     "ads after a refusal": /you may still see limited ads\..*They are not personalised\./,
     "the ad on the device": /The ad itself may then be kept on your device for a while\./,
