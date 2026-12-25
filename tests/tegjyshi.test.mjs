@@ -22,9 +22,11 @@ const PINNED = [
   ["katesh", "3s 4s 9s 10s Js 7h 8h Kh 3c 8c 5d Jd Kd"],
   ["five_hundred", "4s Js 8h 4c 9c 10c 7d 8d"],
 ];
-/** From left to right in the app: these games by value, the other two by suit. */
-const BY_VALUE = { murlan: "3 4 5 6 7 8 9 10 J Q K A 2 bj rj", xing: "2 3 4 5 6 7 8 9 10 J Q K A", spathi: "A 2 3 4 5 6 7 8 9 10 J Q K" };
-const SUITS = "shcd";
+const RANKS = "2 3 4 5 6 7 8 9 10 J Q K A";
+/** From left to right in the app: these games by value, the other two by suit and then by value. */
+const BY_VALUE = { murlan: "3 4 5 6 7 8 9 10 J Q K A 2 bj rj", xing: RANKS, spathi: "A 2 3 4 5 6 7 8 9 10 J Q K" };
+const BY_SUIT = [..."shcd"].flatMap((suit) => RANKS.split(" ").map((rank) => rank + suit));
+const valueOf = (card) => (/^[rb]j$/.test(card) ? card : card.slice(0, -1));
 const SHARED = "2026-12-23";
 const page = (language, date) => readFileSync(join(DIST, HOMES[language], date, "index.html"), "utf8");
 const sorted = (cards) => cards.split(" ").sort();
@@ -40,7 +42,7 @@ test("the five days that the app pins have the same cards here", () => {
 test("the cards of a hand lie in the order of the app", () => {
   for (const { date, game, cards } of HANDS) {
     const all = cards.split(" ");
-    const places = all.map((card) => (BY_VALUE[game] ? BY_VALUE[game].split(" ").indexOf(card.length === 2 && card.endsWith("j") ? card : card.slice(0, -1)) : SUITS.indexOf(card.at(-1))));
+    const places = all.map((card) => (BY_VALUE[game] ? BY_VALUE[game].split(" ").indexOf(valueOf(card)) : BY_SUIT.indexOf(card)));
     assert.ok(!places.includes(-1), `${date}: ${cards}`);
     assert.deepEqual(places, places.toSorted((a, b) => a - b), `${date}, ${game}: ${cards}`);
   }
@@ -79,7 +81,8 @@ test("the page says that the hand is played in the app, and that it is free", ()
 });
 
 test("the goal is that of the one deal that a hand of the day is", () => {
-  assert.match(page("en", "2026-12-26"), /5 katësh: stay away from the pig, the king of spades\./);
+  assert.match(page("en", "2026-12-26"), /5 katësh: the pig −16, queens −4, hearts −2, every trick \+2\./);
+  assert.match(page("sq", "2026-12-26"), /5 katësh: derri −16, çupat −4, kupat −2, çdo dorë \+2\./);
   assert.match(page("sq", "2026-12-27"), /Pesëqindësh: shtro treshe e rreshta\./);
 });
 
