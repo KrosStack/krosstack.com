@@ -29,10 +29,21 @@ const seenWith = (seat: Seat, hand: Hand) => hand.open.find((each) => each.seat 
 export const toPlay = ({ table }: Hand) => SEATS.slice(1, SEATS.length - table.length);
 
 /** The first player who still has to play and whose open hand has cards of the suit, and only higher ones. */
-const openOver = (card: Card, hand: Hand) =>
-  toPlay(hand).find((seat) => {
-    const following = hand.open.find((each) => each.seat === seat)?.cards.filter((other) => suitOf(other) === suitOf(card)) ?? [];
-    return following.length > 0 && following.every((other) => beats(other, card, hand));
+const openOver = (card: Card, hand: Hand) => toPlay(hand).find((seat) => hasToGoOver(openIn(seat, suitOf(card), hand), card, hand));
+/** The cards of a suit in the open hand of a player. */
+const openIn = (seat: Seat, suit: number, { open }: Hand) => open.find((each) => each.seat === seat)?.cards.filter((card) => suitOf(card) === suit) ?? [];
+/** Whether somebody who can follow with these cards has none that stays under it. */
+const hasToGoOver = (following: Card[], card: Card, hand: Hand) => following.length > 0 && following.every((other) => beats(other, card, hand));
+
+/**
+ * The last miserie player whose open hand shows that they go over a card, whatever the others do: nobody who plays in between
+ * can have a card that their lowest one stays under.
+ */
+export const surelyGoesOver = (card: Card, hand: Hand) =>
+  toPlay(hand).findLast((seat, place, toCome) => {
+    const following = openIn(seat, suitOf(card), hand);
+    const isOver = (other: Card) => following.some((own) => beats(other, own, hand));
+    return canMakeMiserie(seat, hand.contract) && hasToGoOver(following, card, hand) && !toCome.slice(0, place).some((between) => mayHave(between, hand).some(isOver));
   });
 
 /** Whether everybody can see that an open hand has to go over a card, because all that it has of that suit is higher. */

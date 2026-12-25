@@ -6,7 +6,7 @@ import { isReasonTrue } from "./possible.ts";
 import { capital } from "./texts.ts";
 import {
   beats, bestLeft, canBeTrumped, higherToCome, higherWithOthers, highestOf, isAsGood, isBetween, isHigh, isJackOrHigher, isOpenlyBeaten, isOurs, leftIn, lowerLater,
-  lowerWithOthers, mayHaveToGoOver, strength,
+  lowerWithOthers, mayHaveToGoOver, strength, surelyGoesOver,
 } from "./trick.ts";
 
 export interface Answer {
@@ -103,6 +103,8 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     if (reason === "lead_high") return fill(words.why_lead_high, rankName(higherWithOthers(tip, hand)[0]), rankWord(bestLeft(tip, hand)!));
     if (reason === "lead_strong") return keepsTrump(hand) ? fill(words.why_lone, suit) : words.why_nothing_better;
     if (reason === "let_them_take") return fill(words.why_let_take, nameOf(highestOf(hand).seat));
+    if (reason === "unexplained") return "";
+    if (reason === "miserie_has_to") return fill(words.why_has_to_go_over, nameOf(surelyGoesOver(best?.card ?? tip, hand)!));
     if (reason === "miserie_to_come") {
       const [first, ...others] = mayHaveToGoOver(best?.card ?? tip, hand);
       return others.length ? words.why_let_them_go_over : fill(words.why_let_go_over, nameOf(first));

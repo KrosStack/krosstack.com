@@ -3,11 +3,11 @@ import {
   ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, TEN, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
   type Card, type Contract, type ContractType, type Hand, type Seat,
 } from "./hand.ts";
-import { beats, bestLeft, canMakeMiserie, higherWithOthers, highestOf, isHigh, isOpenlyBeaten, isOurs, mayGoOver, mayHaveToGoOver, strength, toPlay } from "./trick.ts";
+import { beats, bestLeft, canMakeMiserie, higherWithOthers, highestOf, isHigh, isOpenlyBeaten, isOurs, mayGoOver, mayHaveToGoOver, strength, surelyGoesOver, toPlay } from "./trick.ts";
 
 /** What a card counts at most in manillen when the app calls it little. */
 const LITTLE = 1;
-/** With nothing higher than this on the table, the app calls a trick in a miserie still low. */
+/** With nothing higher than this on the table, the app says that somebody in a miserie may have to go over it. */
 const SIX = TEN - 4;
 /** In manillen the partner sits across. */
 const PARTNER: Seat = 2;
@@ -116,6 +116,9 @@ function isTrueInMiserie(hand: Hand, contract: Contract): boolean {
     case "cannot_duck": return plays(0) && allowed.every(takes);
     case "let_them_take": return isTheirs;
     case "miserie_to_come": return (isUnder ? !isTheirs : !best) && rankOf(highest) <= SIX && mayHaveToGoOver(highest, hand).length > 0;
+    case "miserie_has_to": return (isUnder || !best) && surelyGoesOver(highest, hand) !== undefined;
+    // With this the app only shows its card, because nothing on the table says why.
+    case "unexplained": return !plays(0);
     default: return reason === "shed_high" && isHigh(tip, hand);
   }
 }
