@@ -136,7 +136,7 @@ function isTrueOnTrick(hand: Hand): boolean {
     case "take_lead": return isOver && isPartner && !mayLose(tip);
     case "leave_to_partner": return !isOver && isPartner;
     // Points can also go along on a card that goes over the partner's.
-    case "risk_points": return isPartner && points > 0 && mayLose(best.card);
+    case "risk_points": return isPartner && points > 0 && mayLose(isOver ? tip : best.card);
     case "feed_partner": return isPartner && points > 0 && !mayLose(best.card);
     case "give_little": return !isOver && !isPartner && !contract && points <= LITTLE;
     case "cheapest": return !isOver && !isPartner && !contract && allowed.every((card) => pointsOf(card) >= points);
@@ -156,6 +156,8 @@ function isTrueForLead(hand: Hand): boolean {
   const { reason, tip, cards, trump, contract } = hand;
   const higher = higherWithOthers(tip, hand);
   const isHighest = cards.every((card) => strength(card, hand) <= strength(tip, hand));
+  // A nine that nobody can beat any more is better than a king with the ace over it.
+  const isSurest = !cards.some((card) => suitOf(card) !== trump && higherWithOthers(card, hand).length < higher.length);
   const kept = bestLeft(tip, hand);
   switch (reason) {
     case "lead_master": return !higher.length;
@@ -164,10 +166,10 @@ function isTrueForLead(hand: Hand): boolean {
     case "lead_high":
       return higher.length === 1 && kept !== undefined && higherWithOthers(kept, hand).length === 1 &&
         SEATS.some((seat) => !isOurs(seat, contract) && mayHave(seat, hand).includes(higher[0]));
-    case "lead_low": return !isHighest;
+    case "lead_low": return !isHighest || !isSurest;
     case "lead_lone": return kept === undefined && !cards.some((card) => suitOf(card) === trump);
-    // The highest card of the hand. With the first the others have one over it, and with the last more.
-    case "lead_strong": return isHighest && higher.length === 1;
-    default: return reason === "nothing_better" && isHighest && higher.length > 1;
+    // The best card of the hand. With the first the others have one over it, and with the last more.
+    case "lead_strong": return isHighest && isSurest && higher.length === 1;
+    default: return reason === "nothing_better" && isHighest && isSurest && higher.length > 1;
   }
 }
