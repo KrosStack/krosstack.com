@@ -194,6 +194,10 @@ test("a reason for a lead is about the card that is led", () => {
   const poor = { hand: "9s 8s 7s 9h 8h 7h Jd 9d", allowed: "9s 8s 7s 9h 8h 7h Jd 9d" };
   assert.deepEqual(which(lead, { ...poor, tip: "Jd" }), ["spare", "nothing_better"], "it is the best of the hand, and four diamonds are higher");
   assert.deepEqual(which(lead, { ...poor, tip: "9s" }), ["lead_low", "spare"], "the jack is better");
+  const beside = { hand: "Ah 9h 9s 8c 8d 7d", allowed: "Ah 9h 9s 8c 8d 7d", fallen: "As Ks Qs Js Ts 8h 7h 7c", points: [15, 0], tip: "Ah" };
+  assert.deepEqual(which(lead, beside), ["spare", "lead_strong"], "the ace is the highest, although nobody can beat the nine of spades any more");
+  const king = { ...beside, hand: "Kh 8h 9s 8c 8d 7d", allowed: "Kh 8h 9s 8c 8d 7d", fallen: "As Ks Qs Js Ts 9h 7h 7c", tip: "Kh" };
+  assert.deepEqual(which(lead, king), ["spare", "nothing_better"], "and so is the king, with two cards over it");
   const highest = { hand: "Kh Qh 9h 7s 4s 2s Kd 9d 6d", allowed: "Kh Qh 9h 7s 4s 2s Kd 9d 6d", tip: "Kh", table: "", fallen: "As 9s 8s 6s 2h Jh 8h 7h 5h 4h 6h 3h Qc 8c 6c 3c", turned: "3h" };
   const holder = (seat) => which("wiezen, with a partner", { ...highest, missing: Object.fromEntries([1, 2, 3].filter((each) => each !== seat).map((each) => [each, "h"])) }).includes("lead_high");
   assert.deepEqual([1, 2, 3].map(holder), [false, true, true], "nobody draws the ace out of the hand of Jef, a partner");
