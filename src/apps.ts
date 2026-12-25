@@ -16,3 +16,12 @@ export function policyPath(app: AppId): string {
 export function policyLink(app: AppId, locale: Locale): string {
   return `${policyPath(app)}#${locale}`;
 }
+
+export const STORE_PAGES: Record<AppId, string> = {
+  kroscourt: "https://play.google.com/store/apps/details?id=com.krosstack.kroscourt",
+  kroskaart: "https://play.google.com/store/apps/details?id=be.krosstack.kroskaart",
+  kroswoord: "https://play.google.com/store/apps/details?id=be.krosstack.kroswoord",
+};
+
+/** Pages of an app that belong in the sitemap. The pages for one shared link do not. */
+export const APP_PAGES = ["/kroswoord/"];

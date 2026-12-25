@@ -1,0 +1,47 @@
+---
+// /kroswoord/ opens the puzzle of today, in the day of the visitor's own clock, as the app does. What stands on it is
+// for chats and search engines, for a browser without JavaScript and for the days after the last puzzle in days.json.
+import Paving from "../../components/Paving.astro";
+import KrosWoord from "../../layouts/KrosWoord.astro";
+import { STORE_PAGES } from "../../apps";
+import { DAYS } from "../../kroswoord/days";
+import { WIDE_TOWN, house, town, viewAt } from "../../kroswoord/house";
+import { VARIABLES } from "../../kroswoord/palette";
+import { SIGN, SIGN_NUMBER, SIGN_WEEKDAY } from "../../kroswoord/preview";
+
+const words = SIGN.map((word) => word.length);
+const view = viewAt(words, words.length);
+const [first, last] = [DAYS[0].date, DAYS[DAYS.length - 1].date];
+---
+
+<KrosWoord
+  path="/kroswoord/"
+  title="KrosWoord: elke dag een nieuw huis"
+  description="Vijf woorden per dag, telkens met één letter erbij. Speel dat van vandaag in je browser."
+  picture="Een trapgevel met KROS en WOORD in de ramen"
+  weekday={SIGN_WEEKDAY}
+  isListed
+>
+  <script slot="head" is:inline define:vars={{ first, last }}>
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+    if (today >= first && today <= last) location.replace(`/kroswoord/${today}/`);
+  </script>
+  <main>
+    <div class="sky">
+      <header><h1>KrosWoord</h1></header>
+      <svg class="scene" viewBox={view.join(" ")} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g transform={`translate(0 ${view[1] + view[3]})`} set:html={town(VARIABLES, WIDE_TOWN)} />
+        <g set:html={house(VARIABLES, words, SIGN_NUMBER, SIGN)} />
+      </svg>
+    </div>
+    <div class="street">
+      <Paving />
+      <section class="end">
+        <p class="next">Elke dag een nieuw huis van vijf woorden, telkens met één letter erbij.</p>
+        <a class="main" href={STORE_PAGES.kroswoord}>Gratis op Google Play</a>
+        <noscript><p class="next">Zet JavaScript aan om hier te spelen.</p></noscript>
+      </section>
+    </div>
+  </main>
+</KrosWoord>
