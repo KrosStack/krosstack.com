@@ -37,12 +37,14 @@ const POLICIES = ["/kroscourt/privacy/", "/kroskaart/privacy/", "/kroswoord/priv
 const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
 const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8")).map(({ date }) => `/kroswoord/${date}/`);
 /** The pages of apps that search engines may show. */
-const APP_PAGES = ["/krostheory/", "/kroswoord/"];
+const TEGJYSHI = ["/tegjyshi/", "/tegjyshi/en/"];
+const APP_PAGES = ["/krostheory/", "/kroswoord/", ...TEGJYSHI];
 const THEORY_PAGES = [...JSON.parse(readFileSync(new URL("../src/krostheory/questions.json", import.meta.url), "utf8")).flatMap(({ id }) => ["", "a/", "b/", "c/"].map((answer) => `/krostheory/${id}/${answer}`))];
+const HANDS = JSON.parse(readFileSync(new URL("../src/tegjyshi/hands.json", import.meta.url), "utf8")).flatMap(({ date }) => TEGJYSHI.map((home) => `${home}${date}/`));
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, ...APP_PAGES, ...PUZZLES, ...THEORY_PAGES];
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, ...APP_PAGES, ...PUZZLES, ...THEORY_PAGES, ...HANDS];
   assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
 });
 
@@ -78,9 +80,9 @@ test("each page names itself and the same page in the other language", () => {
   }
 });
 
-test("only / (the device's language), /kroswoord/ (today's puzzle) and a puzzle of a day to come send visitors on", () => {
+test("only / (the device's language), the pages that open today and a puzzle or hand of a day to come send visitors on", () => {
   const sendsOn = (file) => /\blocation(?:\.href)?=[^=]|\blocation\.(?:replace|assign)\(/.test(read(file));
-  assert.deepEqual(htmlFiles.filter(sendsOn).map(addressOf).sort(), ["/", "/kroswoord/"]);
+  assert.deepEqual(htmlFiles.filter(sendsOn).map(addressOf).sort(), ["/", "/kroswoord/", ...TEGJYSHI, ...HANDS].sort());
   const scripts = files.filter((file) => file.endsWith(".js") && sendsOn(file)).map((file) => file.split("/").at(-1));
   const loading = htmlFiles.filter((file) => scripts.some((script) => read(file).includes(script)));
   assert.deepEqual(loading.map(addressOf).sort(), PUZZLES.toSorted());
@@ -139,7 +141,7 @@ test("search engines get every public page, and not the pages behind a shared li
   const listed = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
   const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...APP_PAGES].map((address) => SITE.url + address);
   assert.deepEqual(listed.sort(), expected.sort());
-  for (const address of [...FOR_TESTERS, ...PUZZLES, ...THEORY_PAGES]) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
+  for (const address of [...FOR_TESTERS, ...PUZZLES, ...THEORY_PAGES, ...HANDS]) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
   for (const address of APP_PAGES) assert.doesNotMatch(read(fileAt(address)), /noindex/, address);
 });
 

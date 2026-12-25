@@ -1,0 +1,14 @@
+---
+// A shared hand of Te Gjyshi, such as /tegjyshi/2026-12-23/. The app sends these addresses, so they must keep working.
+import type { GetStaticPaths } from "astro";
+import TeGjyshiHand from "../../../components/TeGjyshiHand.astro";
+import { handPaths, type Hand } from "../../../tegjyshi/hands";
+
+export const getStaticPaths = handPaths satisfies GetStaticPaths;
+
+interface Props {
+  hand: Hand;
+}
+---
+
+<TeGjyshiHand hand={Astro.props.hand} language="sq" />
