@@ -25,6 +25,7 @@ const site: Locale = language === "fr" ? "en" : language;
 ---
 
 <footer>
+  <slot />
   <p>
     {name} {texts.madeBy} <a href={pathOf("home", site)}>{SITE.name}</a>, {texts.soleTrader} {SITE.owner},{" "}
     {SITE.street}, {SITE.postalCode} {SITE.city}, {texts.country}. <a href={mailHref}>{SITE.email}</a>, {SITE.vat}.

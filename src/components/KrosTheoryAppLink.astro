@@ -1,0 +1,6 @@
+---
+// The way to the app. Google Play has no page for it before it is out, and then this says nothing.
+import { APP_NAMES, APP_PAGES, STORE_PAGES } from "../apps";
+---
+
+{APP_PAGES.includes("/krostheory/") && <p class="app">Proefexamens staan in de app. <a href={STORE_PAGES.krostheory}>{APP_NAMES.krostheory} voor Android</a></p>}
