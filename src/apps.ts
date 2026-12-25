@@ -43,4 +43,4 @@ export const STORE_PAGES: Record<AppId, string> = {
 };
 
 /** Pages of an app that belong in the sitemap. The pages for one shared link do not. */
-export const APP_PAGES = ["/krostheory/", "/kroswoord/"];
+export const APP_PAGES = ["/krostheory/", "/kroswoord/", "/tegjyshi/", "/tegjyshi/en/"];

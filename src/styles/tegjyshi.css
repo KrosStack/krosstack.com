@@ -1,0 +1,362 @@
+/* The pages of Te Gjyshi. Everything is wool except what lies on the table: that is paper. --ground, --edge, --border,
+   --piece, --rows, --wool and --fringe come from the rug of the game, see layouts/TeGjyshi.astro. */
+@import "@fontsource/sofia-sans-extra-condensed/latin-800.css";
+@import "@fontsource/sofia-sans-extra-condensed/latin-700.css";
+@import "@fontsource/sofia-sans-condensed/latin-500.css";
+@import "@fontsource/sofia-sans-condensed/latin-700.css";
+
+:root {
+  --stitch: 3px;
+  /* Weaving is a little flatter than it is wide. */
+  --row: 2.5px;
+  --threads: var(--wool) 0 0 / calc(32 * var(--stitch)) calc(32 * var(--row));
+  --black: #1a1828;
+  --chalk: #f6f3ea;
+  --paper: #fefefa;
+  --red: #c4161c;
+  --sign: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--threads), var(--black);
+  color: var(--chalk);
+  font: 500 18px/24px "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #ffd04f;
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+main {
+  flex: 1;
+}
+
+.rug {
+  background:
+    var(--threads),
+    linear-gradient(var(--edge), var(--edge)) 0 0 / 100% calc(3 * var(--row)) no-repeat,
+    linear-gradient(var(--edge), var(--edge)) 0 0 / calc(3 * var(--stitch)) 100% no-repeat,
+    linear-gradient(var(--edge), var(--edge)) 100% 0 / calc(3 * var(--stitch)) 100% no-repeat,
+    var(--ground);
+}
+
+.room {
+  display: flex;
+  align-items: center;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 22px 24px 18px;
+}
+
+/* A leaf from a calendar that hangs on the wall. */
+.leaf {
+  flex: none;
+  width: 100px;
+  margin-right: 20px;
+  padding: 20px 0 8px;
+  background:
+    radial-gradient(circle, var(--black) 3.2px, transparent 3.8px) 0 0 / calc(100% / 6) 15px repeat-x,
+    linear-gradient(var(--red), var(--red)) 0 0 / 100% 17px no-repeat,
+    var(--paper);
+  background-clip: border-box;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.4);
+  color: #5b5e66;
+  font: 700 20px/20px var(--sign);
+  text-align: center;
+  transform: rotate(-2.5deg);
+}
+
+.leaf b {
+  display: block;
+  color: var(--red);
+  font-size: 78px;
+  font-weight: 800;
+  line-height: 72px;
+}
+
+h1 {
+  font: 800 clamp(34px, 11vw, 52px) / 1.04 var(--sign);
+  text-wrap: balance;
+}
+
+/* The game stands on a line of its own, so that a long name never breaks the question in an odd place. */
+h1 span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.title {
+  margin: 24px auto;
+  font-size: clamp(64px, 22vw, 104px);
+}
+
+.border {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: calc(var(--rows) * var(--row));
+  background:
+    var(--threads),
+    var(--border) 50% 0 / calc(var(--piece) * var(--stitch)) 100% repeat-x;
+  image-rendering: pixelated;
+}
+
+/* Over whole pieces of the pattern, so that no figure is cut. */
+.border p {
+  width: calc(var(--words) * var(--stitch));
+  background: var(--threads), var(--black);
+  font: 700 30px / calc((var(--rows) - 1) * var(--row)) var(--sign);
+  text-align: center;
+}
+
+.fringe {
+  height: 16px;
+  background: var(--fringe) 50% 0 repeat-x;
+}
+
+/* What lies in front of the rug: the cards, and next to or below them what there is to know. */
+.table {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+}
+
+.hand {
+  display: block;
+  width: 100%;
+}
+
+/* A hand that nobody can play any more. */
+.over .hand {
+  opacity: 0.45;
+}
+
+.words {
+  padding: 12px 8px 0;
+}
+
+h2 {
+  margin-bottom: 4px;
+  font: 700 30px/32px var(--sign);
+}
+
+.later {
+  margin-top: 14px;
+  color: #cfcbdb;
+  font-size: 17px;
+  line-height: 23px;
+}
+
+.app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-top: 12px;
+}
+
+/* The name is dyed into the wool: the threads run through the letters. */
+.app b {
+  background: var(--threads), #f0e8d6;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: 800 30px/32px var(--sign);
+  text-transform: uppercase;
+}
+
+.button {
+  display: block;
+  position: relative;
+  width: 100%;
+  margin: 10px 0 4px;
+  padding: 16px 12px;
+  border: 0;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, #b62030 0 4px, transparent 4px 7.5px) 8px 4px / calc(100% - 16px) 1.5px no-repeat,
+    repeating-linear-gradient(90deg, #b62030 0 4px, transparent 4px 7.5px) 8px calc(100% - 4px) / calc(100% - 16px) 1.5px no-repeat,
+    #f8f1df;
+  box-shadow: 0 4px #a89879;
+  color: #17181a;
+  font: 700 26px/28px var(--sign);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:active {
+  box-shadow: 0 1px #a89879;
+  transform: translateY(3px);
+}
+
+.button small {
+  font: 500 18px/28px "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+}
+
+footer {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 26px 24px max(24px, env(safe-area-inset-bottom));
+  color: #a6a1b6;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+footer p + p {
+  margin-top: 8px;
+}
+
+/* A phone so low that the button would fall off the screen. */
+@media (max-height: 620px) and (max-width: 719px) {
+  .room {
+    padding-block: 14px 8px;
+  }
+
+  .leaf {
+    margin: -16px 2px -16px -14px;
+    transform: rotate(-2.5deg) scale(0.68);
+  }
+
+  .table {
+    padding-top: 6px;
+  }
+
+  .hand {
+    max-height: 168px;
+  }
+
+  .words,
+  .app {
+    padding-top: 8px;
+    margin-top: 0;
+  }
+
+  .app b {
+    font-size: 25px;
+  }
+}
+
+/* Room for the words next to the cards, on a computer and on a phone that lies on its side. */
+@media (min-width: 720px) {
+  .room {
+    max-width: 1120px;
+  }
+
+  .table {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    max-width: 1120px;
+    padding: 24px 24px 0;
+  }
+
+  .words {
+    padding: 0 0 0 32px;
+  }
+
+  footer {
+    max-width: 1120px;
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 640px) {
+  :root {
+    --stitch: 4.5px;
+    --row: 3.75px;
+  }
+
+  body {
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  h1 {
+    font-size: 76px;
+  }
+
+  .border p {
+    font-size: 45px;
+  }
+
+  .fringe {
+    height: 24px;
+    background-size: auto 24px;
+  }
+
+  .table {
+    padding-top: 52px;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+    font-size: 40px;
+    line-height: 44px;
+  }
+
+  .app {
+    margin-top: 24px;
+  }
+
+  .button {
+    padding-block: 20px;
+    font-size: 30px;
+  }
+
+  .button small {
+    font-size: 21px;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 480px) {
+  .room {
+    padding-block: 12px 4px;
+  }
+
+  /* As high as the question next to it. */
+  .leaf {
+    margin: -40px -16px -40px -18px;
+    transform: rotate(-2.5deg) scale(0.44);
+  }
+
+  h1 {
+    font-size: 40px;
+  }
+
+  .table {
+    padding-top: 8px;
+  }
+
+  .hand {
+    max-height: calc(100svh - 150px);
+  }
+}

@@ -1,0 +1,79 @@
+---
+// Every page of Te Gjyshi: what chats and browsers read about it, the rug it lies on and who is behind it.
+import "../styles/tegjyshi.css";
+import extraCondensed from "@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-800-normal.woff2?url";
+import wool from "../tegjyshi/wool.webp?url";
+import { pathOf } from "../locales";
+import { SITE, mailHref } from "../site";
+import type { Game } from "../tegjyshi/games";
+import { BORDER_ROWS, RUGS, WOOL, borderPiece, underWords } from "../tegjyshi/loom";
+import { PREVIEW, fringe } from "../tegjyshi/preview";
+import { LANGUAGES, NAME, TEXTS, homeOf, type Language } from "../tegjyshi/texts";
+
+interface Props {
+  language: Language;
+  /** The day of the hand. The page of today's hand has none, and is the one that search engines may list. */
+  date?: string;
+  title: string;
+  description: string;
+  game: Game;
+  /** What is on the preview, which stands next to the page as preview.jpg. */
+  picture: string;
+}
+
+/** The fringe repeats after so many threads. */
+const FRINGE = { width: 144, height: 16, gap: 3.6 };
+/** The words on the border take so many stitches. */
+const WORDS = 54;
+
+const { language, date, title, description, game, picture } = Astro.props;
+const texts = TEXTS[language];
+const addressIn = (other: Language) => new URL(date ? `${homeOf(other)}${date}/` : homeOf(other), SITE.url).href;
+const address = addressIn(language);
+const { ground, edge } = RUGS[game];
+const border = await borderPiece(game);
+const ends = `<svg xmlns="http://www.w3.org/2000/svg" width="${FRINGE.width}" height="${FRINGE.height}">${fringe(FRINGE.width, FRINGE.height, FRINGE.gap)}</svg>`;
+const rug = `:root{--ground:${WOOL[ground]};--edge:${WOOL[edge]};--border:url("${border.url}");--piece:${border.width};--words:${underWords(game, WORDS)};--rows:${BORDER_ROWS};--wool:url("${wool}");--fringe:url("data:image/svg+xml,${encodeURIComponent(ends)}")}`;
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {date && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={WOOL[edge]} />
+    <link rel="canonical" href={address} />
+    {LANGUAGES.map((other) => <link rel="alternate" hreflang={other} href={addressIn(other)} />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={NAME} />
+    <meta property="og:locale" content={texts.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={`${address}preview.jpg`} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(PREVIEW.width)} />
+    <meta property="og:image:height" content={String(PREVIEW.height)} />
+    <meta property="og:image:alt" content={picture} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={extraCondensed} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style is:inline set:html={rug}></style>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+    <footer>
+      <p>
+        {texts.madeBy} <a href={pathOf("home", "en")}>{SITE.name}</a>, {texts.soleTrader} {SITE.owner}, {SITE.street}, {SITE.postalCode} {SITE.city}, {texts.belgium}.{" "}
+        <a href={mailHref}>{SITE.email}</a>, {SITE.vat}.
+      </p>
+      <p>
+        {texts.nothingKept} <a href={pathOf("privacy", "en")}>{texts.privacy}</a>, <a href={`${homeOf(language)}privacy/`}>{texts.policy}</a>.
+      </p>
+    </footer>
+  </body>
+</html>
