@@ -5,7 +5,7 @@ import { fill, type Names } from "./names.ts";
 import { isReasonTrue } from "./possible.ts";
 import { capital } from "./texts.ts";
 import {
-  beats, bestLeft, canBeTrumped, higherToCome, higherWithOthers, highestOf, isAsGood, isBetween, isHigh, isJackOrHigher, isOpenlyBeaten, isOurs, leftIn, lowerLater,
+  beats, bestLeft, canBeTrumped, higherToCome, higherWithOthers, highestOf, isAsGood, isBetween, isHigh, isJackOrHigher, isOurs, isSurelyBeaten, leftIn, lowerLater,
   lowerWithOthers, mayHaveToGoOver, strength, surelyGoesOver,
 } from "./trick.ts";
 
@@ -169,8 +169,8 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
       if (best && wouldTake && !takes) return isMine || contract.declarers.includes(best.seat) ? texts.highest(names[1], names[0], nameOf(best.seat)) : "";
       if (isHigher && isSameSuit) return isMine && takes === wouldTake ? texts.saferLater(...names) : "";
       if (isHigher) return SHEDS.includes(reason) ? texts.betterGone(...names) : "";
-      // Somebody with an open hand may have to go over both.
-      if (!takes || above <= aboveCard || isOpenlyBeaten(card, hand)) return "";
+      // Whoever has to go over the chosen card goes over the tip too.
+      if (!takes || above <= aboveCard || isSurelyBeaten(card, hand)) return "";
       if (isSameSuit) return texts.winsLess(...names);
       // When nobody has a lower one, whoever follows goes over it, however few can.
       return lowerWithOthers(card, hand).length ? sentences(reach(tip, hand, true), reach(card, hand, true)) : "";

@@ -3,7 +3,7 @@ import {
   ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, TEN, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
   type Card, type Contract, type ContractType, type Hand, type Seat,
 } from "./hand.ts";
-import { beats, bestLeft, canMakeMiserie, higherWithOthers, highestOf, isHigh, isOpenlyBeaten, isOurs, mayGoOver, mayHaveToGoOver, strength, surelyGoesOver, toPlay } from "./trick.ts";
+import { beats, bestLeft, canMakeMiserie, higherWithOthers, highestOf, isHigh, isOurs, isSurelyBeaten, mayGoOver, mayHaveToGoOver, strength, surelyGoesOver, toPlay } from "./trick.ts";
 
 /** What a card counts at most in manillen when the app calls it little. */
 const LITTLE = 1;
@@ -109,7 +109,7 @@ function isTrueInMiserie(hand: Hand, contract: Contract): boolean {
   const plays = (seat: Seat) => canMakeMiserie(seat, contract);
   const isUnder = best !== undefined && !takes(tip) && suitOf(tip) === suitOf(best.card);
   const highest = best?.card ?? tip;
-  const isTheirs = isUnder && plays(best.seat) && !isOpenlyBeaten(best.card, hand);
+  const isTheirs = isUnder && plays(best.seat) && !isSurelyBeaten(best.card, hand);
   switch (reason) {
     case "lead_safe": return plays(0) && !best && !isHigh(tip, hand);
     case "duck": return plays(0) && !!best && !takes(tip);

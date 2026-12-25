@@ -28,37 +28,52 @@ const seenWith = (seat: Seat, hand: Hand) => hand.open.find((each) => each.seat 
 /** Who still has to play in this trick, in their turn. */
 export const toPlay = ({ table }: Hand) => SEATS.slice(1, SEATS.length - table.length);
 
-/** The first player who still has to play and whose open hand has cards of the suit, and only higher ones. */
-const openOver = (card: Card, hand: Hand) => toPlay(hand).find((seat) => hasToGoOver(openIn(seat, suitOf(card), hand), card, hand));
-/** The cards of a suit in the open hand of a player. */
-const openIn = (seat: Seat, suit: number, { open }: Hand) => open.find((each) => each.seat === seat)?.cards.filter((card) => suitOf(card) === suit) ?? [];
-/** Whether somebody who can follow with these cards has none that stays under it. */
-const hasToGoOver = (following: Card[], card: Card, hand: Hand) => following.length > 0 && following.every((other) => beats(other, card, hand));
+const isOpen = (seat: Seat, { open }: Hand) => open.some((each) => each.seat === seat);
+const isUnder = (card: Card, other: Card, hand: Hand) => suitOf(card) === suitOf(other) && beats(other, card, hand);
+/** The cards that these players certainly have between them, because nobody else can have them. */
+const surelyWith = (seats: Seat[], hand: Hand) => {
+  const elsewhere = SEATS.slice(1).filter((seat) => !seats.includes(seat)).flatMap((seat) => mayHave(seat, hand));
+  return seats.flatMap((seat) => mayHave(seat, hand)).filter((card) => !elsewhere.includes(card));
+};
+/** Whether at least one of these players certainly follows the suit of a card, and none of them can stay under it. */
+const oneHasToGoOver = (seats: Seat[], card: Card, hand: Hand) =>
+  surelyWith(seats, hand).some((other) => suitOf(other) === suitOf(card)) && !seats.some((seat) => mayHave(seat, hand).some((other) => isUnder(other, card, hand)));
+/** The lowest card over another one that these players can have. */
+const lowestOver = (seats: Seat[], card: Card, hand: Hand) =>
+  seats.flatMap((seat) => mayHave(seat, hand)).filter((other) => beats(other, card, hand)).reduce((lowest, other) => (isUnder(other, lowest, hand) ? other : lowest));
 
 /**
- * The last miserie player whose open hand shows that they go over a card, whatever the others do: nobody who plays in between
- * can have a card that their lowest one stays under.
+ * The lowest card that can be the highest once these players have played on a card. It is another one as soon as one of them has
+ * nothing under it, also when nobody can tell which one: a card that is in no other hand lies with either of them.
  */
-export const surelyGoesOver = (card: Card, hand: Hand) =>
-  toPlay(hand).findLast((seat, place, toCome) => {
-    const following = openIn(seat, suitOf(card), hand);
-    const isOver = (other: Card) => following.some((own) => beats(other, own, hand));
-    return canMakeMiserie(seat, hand.contract) && hasToGoOver(following, card, hand) && !toCome.slice(0, place).some((between) => mayHave(between, hand).some(isOver));
-  });
-
-/** Whether everybody can see that an open hand has to go over a card, because all that it has of that suit is higher. */
-export const isOpenlyBeaten = (card: Card, hand: Hand) => openOver(card, hand) !== undefined;
-
-/**
- * Who may have to go over a card in a miserie that they can still make. Whoever is seen to have a lower one can stay under it,
- * and so may whoever comes after an open hand that has to go over it.
- */
-export function mayHaveToGoOver(card: Card, hand: Hand): Seat[] {
-  const last = openOver(card, hand) ?? SEATS.length;
-  return toPlay(hand).filter(
-    (seat) => seat <= last && canMakeMiserie(seat, hand.contract) && mayGoOver(seat, card, hand) && !seenWith(seat, hand).some((other) => beats(card, other, hand)),
-  );
+function lowestAfter(seats: Seat[], card: Card, hand: Hand): Card {
+  const after = (some: Seat[], lowest: Card) => (oneHasToGoOver(some, lowest, hand) ? lowestOver(some, lowest, hand) : lowest);
+  const oneByOne = seats.reduce((lowest, seat) => after([seat], lowest), card);
+  return oneByOne === card ? after(seats, card) : oneByOne;
 }
+
+/** Whether everybody can see that somebody who still has to play goes over a card. */
+export const isSurelyBeaten = (card: Card, hand: Hand) => lowestAfter(toPlay(hand), card, hand) !== card;
+
+/** Who still has to play before somebody in this trick. */
+const before = (seat: Seat, hand: Hand) => toPlay(hand).filter((each) => each < seat);
+/** Whether a player goes over a card whatever the others do: nobody in between can have a card that their lowest one stays under. */
+const isSureToGoOver = (seat: Seat, card: Card, hand: Hand) =>
+  oneHasToGoOver([seat], card, hand) && !before(seat, hand).some((between) => mayGoOver(between, lowestOver([seat], card, hand), hand));
+const miseriesToCome = (hand: Hand) => toPlay(hand).filter((seat) => canMakeMiserie(seat, hand.contract));
+
+/** The last miserie player whose open hand shows that they go over a card. That a hidden hand has to takes counting, and is not said. */
+export const surelyGoesOver = (card: Card, hand: Hand) => miseriesToCome(hand).findLast((seat) => isOpen(seat, hand) && isSureToGoOver(seat, card, hand));
+
+/**
+ * The miserie players with a hidden hand for whom the cards in sight leave it open whether they go over a card. Whoever surely has
+ * a lower one does not have to. Nobody says "may" of an open hand: players read that as untrue when all its cards are higher.
+ */
+export const mayHaveToGoOver = (card: Card, hand: Hand): Seat[] =>
+  miseriesToCome(hand).filter((seat) => {
+    const lowest = lowestAfter(before(seat, hand), card, hand);
+    return !isOpen(seat, hand) && mayGoOver(seat, lowest, hand) && !surelyWith([seat], hand).some((other) => isUnder(other, lowest, hand)) && !isSureToGoOver(seat, card, hand);
+  });
 
 /** What may still come on a card in this trick. Whoever is known to have the suit that was led has to follow it. */
 function toComeOn(card: Card, hand: Hand): Card[] {
