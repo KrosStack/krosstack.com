@@ -39,9 +39,10 @@ const NAMED_AT_MOST = 3;
 const isTrump = (card: Card, { trump }: Hand) => suitOf(card) === trump;
 /** Whether a trump stays in the hand after a tip that is none. */
 const keepsTrump = (hand: Hand) => !isTrump(hand.tip, hand) && hand.cards.some((card) => isTrump(card, hand));
-/** Whether the app says of the tip that it saves a trump: one that could have gone on this trick, or been led from a poor hand. */
+const isOnlyOneOfSuit = (hand: Hand) => bestLeft(hand.tip, hand) === undefined;
+/** Whether the app says of the tip that it saves a trump: one that could have gone on this trick, or been led instead of the highest card. */
 const savesTrump = (hand: Hand) =>
-  hand.reason === "nothing_better" ? keepsTrump(hand)
+  hand.reason === "nothing_better" || (hand.reason === "lead_strong" && !isOnlyOneOfSuit(hand)) ? keepsTrump(hand)
   : hand.reason === "spare" && hand.table.length > 0 && !isTrump(hand.tip, hand) && hand.allowed.some((card) => isTrump(card, hand));
 const isLast = ({ table }: Hand) => table.length === SEATS.length - 1;
 
@@ -95,15 +96,14 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     const { reason, tip, table } = hand;
     const best = table.length ? highestOf(hand) : undefined;
     const suit = suitName(suitOf(tip));
-    const isOnlyOne = bestLeft(tip, hand) === undefined;
     if (savesTrump(hand)) return words.why_keep_trump;
     if (reason === "go_over" && best) return texts.goingOver(cardName(best.card), nameOf(best.seat));
     if (reason === "leave_to_partner" && best) return isLast(hand) ? texts.partnerTakes(nameOf(best.seat)) : texts.partnerLeads(nameOf(best.seat), cardName(best.card));
     if (reason === "lead_low") return whyLow(hand);
     if (reason === "lead_high") return fill(words.why_lead_high, rankName(higherWithOthers(tip, hand)[0]), rankWord(bestLeft(tip, hand)!));
-    if (reason === "lead_strong") return isOnlyOne && keepsTrump(hand) ? fill(words.why_lone, suit) : words.why_nothing_better;
+    if (reason === "lead_strong") return keepsTrump(hand) ? fill(words.why_lone, suit) : words.why_nothing_better;
     if (reason === "let_them_take") return whyLet(hand);
-    if (reason === "cannot_win" && isOnlyOne) return fill(words.why_cannot_win_lone, suit);
+    if (reason === "cannot_win" && isOnlyOneOfSuit(hand)) return fill(words.why_cannot_win_lone, suit);
     // Some of these name the suit of the tip.
     return fill(words[`why_${reason}`], suit);
   }
