@@ -69,14 +69,16 @@ export const surelyGoesOver = (card: Card, hand: Hand) => miseriesToCome(hand).f
 /**
  * The miserie players with a hidden hand for whom the cards in sight leave it open whether they go over a card. Whoever surely has
  * a lower one does not have to. Nobody says "may" of an open hand: players read that as untrue when all its cards are higher. The
- * same goes for two players of whom one surely goes over it, when only which one is unknown.
+ * same goes for several of them of whom one surely goes over it, when only which one is unknown. And "they" can only be all of them
+ * who still have to play, because nobody can tell which two of three are meant.
  */
 export function mayHaveToGoOver(card: Card, hand: Hand): Seat[] {
-  const seats = miseriesToCome(hand).filter((seat) => {
+  const toCome = miseriesToCome(hand);
+  const seats = toCome.filter((seat) => {
     const lowest = lowestAfter(before(seat, hand), card, hand);
     return !isOpen(seat, hand) && mayGoOver(seat, lowest, hand) && !surelyWith([seat], hand).some((other) => isUnder(other, lowest, hand)) && !oneIsSureToGoOver([seat], card, hand);
   });
-  return oneIsSureToGoOver(seats, card, hand) ? [] : seats;
+  return seats.length > 1 && (seats.length < toCome.length || oneIsSureToGoOver(seats, card, hand)) ? [] : seats;
 }
 
 /** What may still come on a card in this trick. Whoever is known to have the suit that was led has to follow it. */
