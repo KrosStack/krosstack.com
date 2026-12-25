@@ -23,13 +23,15 @@ const PACKAGES = {
 };
 const PAGES = { home: { en: "/", nl: "/nl/" }, privacy: { en: "/privacy/", nl: "/nl/privacy/" } };
 const POLICIES = Object.keys(APPS).map((app) => `/${app}/privacy/`);
+/** Theorie Trainer B opens this from its list of topics. The app is not on Google Play yet, so nothing else leads there. */
+const THEORY_POLICY = "/krostheory/privacy/";
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
 const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
 const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8")).map(({ date }) => `/kroswoord/${date}/`);
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, "/kroswoord/", ...PUZZLES];
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, THEORY_POLICY, ...FOR_TESTERS, "/kroswoord/", ...PUZZLES];
   assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
 });
 
@@ -89,6 +91,14 @@ test("the policy of every app can be opened from every page, in the page's langu
       assert.ok(card.includes(store), `the ${name} card on ${address} opens its own page on Google Play`);
     }
   }
+});
+
+test("Theorie Trainer B has its policy, and no other page names the app before it is out", () => {
+  const html = read(fileAt(THEORY_POLICY));
+  assert.match(html, /<html lang="nl">/);
+  assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}${THEORY_POLICY}">`));
+  const naming = htmlFiles.filter((file) => /theorie trainer|krostheory/i.test(read(file))).map(addressOf);
+  assert.deepEqual(naming, [THEORY_POLICY]);
 });
 
 test("every page says who is behind the site", () => {
