@@ -5,7 +5,7 @@ import "../styles/kroskaart.css";
 import jostBlack from "@fontsource/jost/files/jost-latin-900-normal.woff2?url";
 import AppPageFooter from "./AppPageFooter.astro";
 import AppPageHead from "./AppPageHead.astro";
-import { STORE_PAGES, policyPath } from "../apps";
+import { STORE_PAGES } from "../apps";
 import king from "../kroskaart/figure_king.webp?url";
 import queen from "../kroskaart/figure_queen.webp?url";
 import { LANGUAGES, homeOf, type Language } from "../kroskaart/texts";
@@ -116,7 +116,7 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
         <a data-android href={STORE_PAGES.kroskaart}>{texts.play}</a>
       </div>
     </main>
-    <AppPageFooter name="KrosKaart" policy={`${policyPath("kroskaart")}#${language}`} language={language} />
+    <AppPageFooter name="KrosKaart" policy={`/kroskaart/privacy/#${language}`} language={language} />
     <script>
       import "../scripts/kroskaart";
     </script>

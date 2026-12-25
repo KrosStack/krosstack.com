@@ -1,0 +1,68 @@
+---
+// The page behind a link shared from Te Gjyshi: the cards of that day in front of the rug of their game, until when they
+// can be played, and the way to the app. The page remembers nothing, and tells nobody who opened it. Parts for after the
+// last day are marked data-over, the others data-open; what only an iPhone or only another device gets is marked too. The
+// points of the sender stand behind the # of the link, so only the visitor's browser can write them, on the border.
+import TeGjyshi from "../layouts/TeGjyshi.astro";
+import { STORE_PAGES } from "../apps";
+import { onCloth, read } from "../tegjyshi/cards";
+import { COURTS } from "../tegjyshi/courts";
+import { dayAndMonth, lastDay, type Hand } from "../tegjyshi/hands";
+import { NAME, TEXTS, capitalised, cardName, gameName, homeOf, type Language } from "../tegjyshi/texts";
+
+interface Props {
+  hand: Hand;
+  language: Language;
+}
+
+const { hand, language } = Astro.props;
+const { date, game, cards } = hand;
+const texts = TEXTS[language];
+const name = gameName(game);
+const last = lastDay(date);
+const { day, month } = dayAndMonth(date);
+const itsDay = `${day} ${texts.months[month - 1]}`;
+const end = dayAndMonth(last);
+const goal = texts.goals[game];
+const until = texts.until(`${end.day} ${texts.months[end.month - 1]}`);
+const laid = onCloth(cards, (court) => COURTS[court]);
+const spoken = cards.map((card) => cardName(read(card), texts)).join(", ");
+const home = homeOf(language);
+const title = `${texts.handOfTheDay}: ${name}, ${itsDay}`;
+---
+
+<TeGjyshi language={language} date={date} title={title} description={`${until} ${texts.sameForAll} ${NAME}, ${texts.forAndroid}`} game={game} picture={spoken}>
+  <main data-date={date} data-last={last} data-home={home} data-game={game}>
+    <div class="rug">
+      <div class="room">
+        <p class="leaf"><b>{day}</b> {texts.months[month - 1]}</p>
+        <h1 data-open><span>{texts.canYou}</span> <span>{texts.inGame(name)}?</span></h1>
+        <h1 data-over hidden>{texts.isOver}</h1>
+      </div>
+      <div class="border"><p data-open data-score>{texts.withThese}</p></div>
+    </div>
+    <div class="fringe"></div>
+    <div class="table">
+      <svg class="hand" viewBox={`0 0 ${laid.width} ${laid.height.toFixed(1)}`} role="img" aria-label={`${texts.yourCards}: ${spoken}`} set:html={laid.svg} />
+      <div class="words">
+        <h2 data-open data-android>{until}</h2>
+        <h2 data-open data-apple hidden>{texts.onlyAndroid}</h2>
+        <p data-open>{capitalised(name)}: {goal.charAt(0).toLowerCase() + goal.slice(1)} <span data-open data-android>{texts.sameForAll}</span><span data-open data-apple hidden>{until}</span></p>
+        <h2 data-over hidden>{texts.newEveryDay}</h2>
+        <p class="app">
+          <b>{NAME}</b>
+          <span data-open data-android>{texts.inTheApp}</span>
+          <span data-open data-apple hidden>{texts.cardGames}</span>
+          <span data-over hidden>{texts.cardGames}</span>
+        </p>
+        <a class="button" href={STORE_PAGES.tegjyshi} data-open data-android>{texts.getTheApp} <small>{texts.onGooglePlay}</small></a>
+        <p class="later" data-open data-android>{texts.turnBack(itsDay)}</p>
+        <button class="button" type="button" data-open data-apple data-send={`${title}. ${until}`} hidden>{texts.sendOn}</button>
+        <a class="button" href={home} data-over hidden>{texts.today}</a>
+      </div>
+    </div>
+  </main>
+  <script>
+    import "../scripts/tegjyshi";
+  </script>
+</TeGjyshi>
