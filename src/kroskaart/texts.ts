@@ -74,9 +74,6 @@ interface PageTexts {
   or: (first: string, last: string) => string;
   /** The app's reasons with the cards they are about. Without those, readers took them for lines that fit any card. */
   goingOver: (other: string, whose: string) => string;
-  drawsOut: (others: string) => string;
-  heldBy: (name: string) => string;
-  thenHighest: (card: string, suit: string) => string;
   noLongerTrumped: (card: string) => string;
   partnerLeads: (name: string, card: string) => string;
   partnerTakes: (name: string) => string;
@@ -172,9 +169,6 @@ export const TEXTS: Record<Language, PageTexts> = {
     lastOfSuit: (card, suit) => `${capital(card)} is je laatste ${suit}. Die kleur kan je daarna troeven.`,
     or: (first, last) => `${first} of ${last}`,
     goingOver: (other, whose) => `Zo ga je over ${other} van ${whose}.`,
-    drawsOut: (others) => `Zo probeer je ${others} uit te lokken.`,
-    heldBy: (name) => `Die heeft ${name}.`,
-    thenHighest: (card, suit) => `Valt die, dan is ${card} de hoogste ${suit}.`,
     noLongerTrumped: (card) => `Eerst troef, dan ${card}: wie er geen meer heeft, kan die niet aftroeven.`,
     partnerLeads: (name, card) => `${name}, je maat, ligt voor met ${card}.`,
     partnerTakes: (name) => `De slag is al van ${name}, je maat.`,
@@ -196,7 +190,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       leave_to_partner: "Hou je hoge kaarten voor een andere slag.",
       give_little: "Je beste kaarten hou je voor later.",
       duck: "In een miserie mag je er geen halen.",
-      let_them_take: "Eén slag, en hun miserie is verloren.",
+      let_them_take: "Eén slag, en die miserie is verloren.",
       shed_high: "Later zit die misschien in de weg.",
       risk_points: "Wint je maat de slag, dan tellen die voor jullie samen.",
       cheapest: "Elke andere kaart die je mag spelen, is minstens evenveel punten waard.",
@@ -279,9 +273,6 @@ export const TEXTS: Record<Language, PageTexts> = {
     lastOfSuit: (card, suit) => `${capital(card)} is the last of your ${suit}. After that you can trump them.`,
     or: (first, last) => `${first} or ${last}`,
     goingOver: (other, whose) => `That beats ${other} that ${whose} played.`,
-    drawsOut: (others) => `It may draw out ${others}.`,
-    heldBy: (name) => `${name} has it.`,
-    thenHighest: (card, suit) => `Once it falls, ${card} is the highest card in ${suit}.`,
     noLongerTrumped: (card) => `Trumps first, then ${card}: whoever has none left cannot trump it.`,
     partnerLeads: (name, card) => `${name}, your partner, is ahead with ${card}.`,
     partnerTakes: (name) => `${name}, your partner, already has this trick.`,
@@ -385,9 +376,6 @@ export const TEXTS: Record<Language, PageTexts> = {
     lastOfSuit: (card, suit) => `${capital(card)} est votre dernière carte à ${suit}. Ensuite, vous pourrez couper cette couleur.`,
     or: (first, last) => `${first} ou ${last}`,
     goingOver: (other, whose) => `Vous battez ${other} de ${whose}.`,
-    drawsOut: (others) => `Vous essayez de faire sortir ${others}.`,
-    heldBy: (name) => `C’est ${name} qui l’a.`,
-    thenHighest: (card, suit) => `Une fois cette carte tombée, ${card} sera la plus haute à ${suit}.`,
     noLongerTrumped: (card) => `D’abord atout, puis ${card} : qui n’en a plus ne peut pas couper.`,
     partnerLeads: (name, card) => `${name}, votre partenaire, tient le pli avec ${card}.`,
     partnerTakes: (name) => `Le pli est déjà à ${name}, votre partenaire.`,
@@ -409,7 +397,7 @@ export const TEXTS: Record<Language, PageTexts> = {
       leave_to_partner: "Gardez vos fortes cartes pour un autre pli.",
       give_little: "Vous gardez vos meilleures cartes pour plus tard.",
       duck: "En misère, il ne faut faire aucun pli.",
-      let_them_take: "Un seul pli, et leur misère est perdue.",
+      let_them_take: "Un seul pli, et cette misère est perdue.",
       shed_high: "Plus tard, elle pourrait vous gêner.",
       risk_points: "Si votre partenaire gagne le pli, ils comptent pour vous deux.",
       cheapest: "Les autres cartes permises valent au moins autant de points.",

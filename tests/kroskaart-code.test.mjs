@@ -165,9 +165,13 @@ test("a reason that is not true of the cards gives no hand, so the page never sa
 test("a reason for a lead is about the card that is led", () => {
   const which = (name, change = {}) => REASONS.filter((reason) => changed(name, { ...change, reason }));
   const lead = "manillen, you lead";
-  assert.deepEqual(which(lead), ["lead_trump", "lead_low", "spare", "lead_strong"], "two trumps are higher than the queen");
-  assert.deepEqual(which(lead, { tip: "Ac" }), ["lead_trump", "lead_low", "lead_high", "spare", "lead_strong"], "only the ten is higher");
-  assert.deepEqual(which(lead, { tip: "Td" }), ["lead_master", "spare", "lead_strong"], "no card in the hand is better");
+  assert.deepEqual(which(lead), ["lead_trump", "lead_low", "spare"], "two trumps are higher than the queen");
+  assert.deepEqual(which(lead, { tip: "Ac" }), ["lead_trump", "lead_low", "spare", "lead_strong"], "only the ten is higher, and it is higher than the king too when that goes");
+  assert.deepEqual(which(lead, { tip: "Td" }), ["lead_master", "spare"], "no card in the hand is better");
+  assert.deepEqual(which(lead, { tip: "As" }), ["lead_low", "spare", "lead_strong"], "no other spade stays to be the highest after the ten");
+  const poor = { hand: "9s 8s 7s 9h 8h 7h Jd 9d", allowed: "9s 8s 7s 9h 8h 7h Jd 9d" };
+  assert.deepEqual(which(lead, { ...poor, tip: "Jd" }), ["spare", "nothing_better"], "it is the best of the hand, and four diamonds are higher");
+  assert.deepEqual(which(lead, { ...poor, tip: "9s" }), ["lead_low", "spare"], "the jack is better");
   const highest = { hand: "Kh Qh 9h 7s 4s 2s Kd 9d 6d", allowed: "Kh Qh 9h 7s 4s 2s Kd 9d 6d", tip: "Kh", table: "", fallen: "As 9s 8s 6s 2h Jh 8h 7h 5h 4h 6h 3h Qc 8c 6c 3c", turned: "3h" };
   const holder = (seat) => which("wiezen, with a partner", { ...highest, missing: Object.fromEntries([1, 2, 3].filter((each) => each !== seat).map((each) => [each, "h"])) }).includes("lead_high");
   assert.deepEqual([1, 2, 3].map(holder), [false, true, true], "nobody draws the ace out of the hand of Jef, a partner");

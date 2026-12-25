@@ -1,9 +1,13 @@
 // What the page says after somebody chose a card. It only judges a card with a reason that anybody can see in the cards, as
 // readers believed nothing else. About any other card it says what is true of it, and leaves the choice to the players.
 import { SEATS, mayHave, pointsOf, stillWith, suitOf, type Card, type Hand, type Reason } from "./hand.ts";
-import type { Names } from "./names.ts";
+import { fill, type Names } from "./names.ts";
+import { isReasonTrue } from "./possible.ts";
 import { capital } from "./texts.ts";
-import { beats, canBeTrumped, higherToCome, highestOf, isAsGood, isBetween, isHigh, isOpenlyBeaten, isOurs, leftIn, lowerLater, lowerWithOthers, strength } from "./trick.ts";
+import {
+  beats, bestLeft, canBeTrumped, higherToCome, higherWithOthers, highestOf, isAsGood, isBetween, isHigh, isJackOrHigher, isOpenlyBeaten, isOurs, leftIn, lowerLater,
+  lowerWithOthers, strength,
+} from "./trick.ts";
 
 export interface Answer {
   title: string;
@@ -20,8 +24,8 @@ const GAINS: readonly Reason[] = ["lead_master", "win_trick", "go_over", "feed_p
 const GIVES: readonly Reason[] = ["give_little", "cheapest"];
 /** With these a miserie is helped when a high card goes. */
 const SHEDS: readonly Reason[] = ["shed_high", "spare", "duck"];
-/** With these the page names the cards that the app's own sentence is about. */
-const NAMED: readonly Reason[] = ["lead_master", "lead_trump", "lead_high", "go_over"];
+/** With these the page adds more to the reason, also next to a card that is not the tip. */
+const WITH_MORE: readonly Reason[] = ["lead_master", "lead_trump", "lead_high", "go_over"];
 
 /** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
 const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
@@ -33,9 +37,11 @@ const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
 const NAMED_AT_MOST = 3;
 
 const isTrump = (card: Card, { trump }: Hand) => suitOf(card) === trump;
+/** Whether a trump stays in the hand after a tip that is none. */
+const keepsTrump = (hand: Hand) => !isTrump(hand.tip, hand) && hand.cards.some((card) => isTrump(card, hand));
 const isLast = ({ table }: Hand) => table.length === SEATS.length - 1;
 
-export function answersIn({ words, texts, nameOf, joined, either, suitName, cardName, rankName }: Names) {
+export function answersIn({ words, texts, nameOf, joined, either, suitName, cardName, rankName, rankWord }: Names) {
   const sentences = (...parts: string[]) => parts.filter(Boolean).join(" ");
 
   /** What may still go over a card in this trick. The name is left out when the sentence before has it. */
@@ -80,22 +86,33 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     return lower.length ? texts.somethingBelow(cardName(card), listed(lower)) : texts.nothingBelow(cardName(card));
   }
 
-  /** The app's reason for the tip. Where that is about other cards, the page says which. */
+  /** The app's reason for the tip, with the cards it is about. For some reasons the app has several sentences, and picks one as is done here. */
   function whyTip(hand: Hand): string {
-    const { reason, table } = hand;
+    const { reason, tip, table } = hand;
     const best = table.length ? highestOf(hand) : undefined;
     if (reason === "go_over" && best) return texts.goingOver(cardName(best.card), nameOf(best.seat));
     if (reason === "leave_to_partner" && best) return isLast(hand) ? texts.partnerTakes(nameOf(best.seat)) : texts.partnerLeads(nameOf(best.seat), cardName(best.card));
-    if (reason === "lead_strong") return reach(hand.tip, hand, false);
-    if (reason === "lead_high") return texts.drawsOut(cardName(higherToCome(hand.tip, hand)[0]));
+    if (reason === "lead_low") return whyLow(hand);
+    if (reason === "lead_high") return fill(words.why_lead_high, rankName(higherWithOthers(tip, hand)[0]), rankWord(bestLeft(tip, hand)!));
+    if (reason === "lead_strong") return fill(words.why_lead_strong, rankName(higherWithOthers(tip, hand)[0]));
+    if (reason === "nothing_better" && keepsTrump(hand)) return words.why_keep_trump;
     return words[`why_${reason}`];
+  }
+
+  /** Why a low card is led: for a high one of its suit, to trump that suit later, or because there is nothing high in it to lose. */
+  function whyLow(hand: Hand): string {
+    const { tip } = hand;
+    const kept = bestLeft(tip, hand);
+    if (kept !== undefined && isJackOrHigher(kept, hand) && beats(kept, tip, hand)) return fill(words.why_keep, rankWord(kept));
+    if (kept === undefined && keepsTrump(hand)) return fill(words.why_lone, suitName(suitOf(tip)));
+    return isJackOrHigher(tip, hand) ? words.why_lead_low : fill(words.why_bare, suitName(suitOf(tip)));
   }
 
   /** What the page adds to that reason, when it is true for this hand. */
   function moreAbout(hand: Hand, chosen = hand.tip): string {
     const { reason, tip } = hand;
     if (reason === "lead_master" || reason === "go_over") return reach(tip, hand, false);
-    if (reason === "lead_high") return aboutDrawn(hand);
+    if (reason === "lead_high") return whoHas(higherWithOthers(tip, hand)[0], hand);
     if (reason === "lead_trump") {
       const safest = safestFrom(hand, chosen);
       return safest === undefined ? "" : texts.noLongerTrumped(cardName(safest));
@@ -106,19 +123,16 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     return !stays || hand.cards.some((card) => card !== tip && stays(card, hand)) ? (texts.more[reason] ?? "") : "";
   }
 
-  /** Who has the only card that is still higher than the lead, and what it is good for when that falls. */
-  function aboutDrawn(hand: Hand): string {
-    const [drawn] = higherToCome(hand.tip, hand);
-    const holder = SEATS.slice(1).find((seat) => stillWith(seat, hand).includes(drawn));
-    const [highest, next] = leftIn(suitOf(drawn), hand).filter((card) => card !== hand.tip).reverse();
-    const isNextMine = highest === drawn && hand.cards.includes(next);
-    return sentences(holder ? texts.heldBy(nameOf(holder)) : "", isNextMine ? texts.thenHighest(cardName(next), suitName(suitOf(next))) : "");
+  /** Who has a card, when everybody knows that. */
+  function whoHas(card: Card, hand: Hand): string {
+    const holder = SEATS.slice(1).find((seat) => stillWith(seat, hand).includes(card));
+    return holder ? texts.still(nameOf(holder), cardName(card)) : "";
   }
 
   /** The high card that has most to gain when the others run out of trump, or the chosen one when that is a high card too. */
   function safestFrom(hand: Hand, chosen: Card): Card | undefined {
     const high = hand.cards.filter((card) => !isTrump(card, hand) && isHigh(card, hand));
-    const above = (card: Card) => leftIn(suitOf(card), hand).filter((other) => !hand.cards.includes(other) && beats(other, card, hand)).length;
+    const above = (card: Card) => higherWithOthers(card, hand).length;
     return high.includes(chosen) ? chosen : high.sort((a, b) => above(a) - above(b) || strength(b, hand) - strength(a, hand))[0];
   }
 
@@ -175,13 +189,17 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     const tip = cardName(hand.tip);
     const why = whyTip(hand);
     // A sentence that would fit any hand says nothing next to a card that is not the tip.
-    const named = NAMED.includes(hand.reason) ? sentences(why, moreAbout(hand, card)) : why;
+    const reasonFor = (each: Hand) => (WITH_MORE.includes(each.reason) ? sentences(whyTip(each), moreAbout(each, card)) : whyTip(each));
     if (card === hand.tip) return { title: texts.sameTip, why, more: sentences(moreAbout(hand), equalsOf(hand)) };
-    if (isAsGood(card, hand.tip, hand)) return { title: texts.asGood, why: texts.noDifference(tip), more: named };
+    if (isAsGood(card, hand.tip, hand)) {
+      // The reason can name the very card that was chosen, so here it is about that card, when it holds for it.
+      const own = { ...hand, tip: card };
+      return { title: texts.asGood, why: texts.noDifference(tip), more: isReasonTrue(own) ? reasonFor(own) : "" };
+    }
     // What does not hold for a card that is just as good, or further from the tip, says nothing about this one either.
     const isClear = hand.allowed.every((each) => whyNot(each, hand) || !(isAsGood(each, card, hand) || isBetween(card, hand.tip, each, hand)));
     if (isClear) return { title: texts.otherTip(tip), why, more: whyNot(card, hand) };
-    return { title: texts.alsoFine, facts: factsAbout(card, hand), wouldPlay: texts.wouldPlay(tip), why: named, more: "" };
+    return { title: texts.alsoFine, facts: factsAbout(card, hand), wouldPlay: texts.wouldPlay(tip), why: reasonFor(hand), more: "" };
   }
 
   function equalsOf(hand: Hand): string {

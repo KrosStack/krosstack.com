@@ -8,6 +8,8 @@ export type Game = Pick<Hand, "contract" | "trump">;
 export const strength = (card: Card, { contract }: Game) => (!contract && rankOf(card) === TEN ? TEN + 5 : rankOf(card));
 /** A jack or higher in wiezen, as the app has it. In manillen the king, the ace and the ten. */
 export const isHigh = (card: Card, game: Game) => strength(card, game) > (game.contract ? TEN : QUEEN);
+/** What the app calls high when it tells why a low card is led: a jack or higher, and so the ten of manillen too. */
+export const isJackOrHigher = (card: Card, game: Game) => strength(card, game) > TEN;
 /** Whether a card goes over another one that lies on the table. */
 export const beats = (card: Card, other: Card, game: Game) =>
   suitOf(card) === suitOf(other) ? strength(card, game) > strength(other, game) : suitOf(card) === game.trump;
@@ -43,6 +45,8 @@ const mustFall = ({ table, open }: Hand) =>
     const following = cards.filter((card) => table.length && suitOf(card) === suitOf(table[0].card));
     return seat < SEATS.length - table.length && following.length === 1 ? following : [];
   });
+/** The cards that the others still have over a card of the same suit, from low to high. */
+export const higherWithOthers = (card: Card, hand: Hand) => leftIn(suitOf(card), hand).filter((other) => !hand.cards.includes(other) && beats(other, card, hand));
 /** The cards that the others still have under a card of the same suit, from high to low. */
 export const lowerWithOthers = (card: Card, hand: Hand) => leftIn(suitOf(card), hand).filter((other) => !hand.cards.includes(other) && beats(card, other, hand)).reverse();
 /** Those of them that the card can still go over in a later trick. */
@@ -55,6 +59,8 @@ export const leftIn = (suit: number, hand: Hand) => {
     .filter((card) => suitOf(card) === suit && !played.includes(card))
     .sort((a, b) => strength(a, hand) - strength(b, hand));
 };
+/** The best card of its suit that stays in the hand when a card is played. */
+export const bestLeft = (card: Card, hand: Hand): Card | undefined => leftIn(suitOf(card), hand).filter((other) => other !== card && hand.cards.includes(other)).at(-1);
 const isWorthTheSame = (card: Card, other: Card, { contract }: Hand) => !!contract || pointsOf(card) === pointsOf(other);
 
 /** Whether a card lies between two others of its suit, in the order of the game. */

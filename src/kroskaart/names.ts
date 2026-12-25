@@ -25,8 +25,9 @@ export function namesIn(language: Language) {
   const either = (names: string[]) => (names.length > 1 ? texts.or(names.slice(0, -1).join(", "), names[names.length - 1]) : names[0]);
   const suitName = (which: number) => words[`suit_${SUITS[which]}`];
 
-  const rankWord = (card: Card) => (rankOf(card) > TEN ? words[`rank_${COURTS[rankOf(card) - TEN - 1]}`] : String(rankOf(card) + 2));
-  const indexOf = (card: Card) => (rankOf(card) > TEN ? words[`card_${COURTS[rankOf(card) - TEN - 1]}`] : String(rankOf(card) + 2));
+  const courtOf = (card: Card) => COURTS[rankOf(card) - TEN - 1];
+  const rankWord = (card: Card) => (rankOf(card) > TEN ? words[`rank_${courtOf(card)}`] : String(rankOf(card) + 2));
+  const indexOf = (card: Card) => (rankOf(card) > TEN ? words[`card_${courtOf(card)}`] : String(rankOf(card) + 2));
 
   /** "ruiten 7" and "ruitendame", "the 7 of diamonds", "le 7 de carreau", as inside a sentence. */
   const cardName = (card: Card) => (language === "en" ? `the ${bareName(card)}` : bareName(card));
@@ -41,10 +42,7 @@ export function namesIn(language: Language) {
   }
 
   /** "de 7", "the 7" or "le 7", on one line */
-  function rankName(card: Card): string {
-    if (language === "fr") return bareName(card).split(" de ")[0].replace(" ", "\u00a0");
-    return `${language === "nl" ? "de" : "the"}\u00a0${rankWord(card)}`;
-  }
+  const rankName = (card: Card) => (rankOf(card) > TEN ? words[`the_${courtOf(card)}`] : fill(words.the_number, rankWord(card))).replace(" ", "\u00a0");
 
-  return { words, texts, nameOf, joined, either, suitName, indexOf, cardName, bareName, rankName };
+  return { words, texts, nameOf, joined, either, suitName, rankWord, indexOf, cardName, bareName, rankName };
 }

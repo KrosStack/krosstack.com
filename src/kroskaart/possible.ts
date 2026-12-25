@@ -3,7 +3,7 @@ import {
   ALL_CARDS, ALL_TRICKS, LOWEST_IN_MANILLEN, SEATS, SUITS, dealtTo, mayHave, misses, pointsOf, rankOf, shownIn, suitOf, tricksBefore,
   type Card, type Contract, type ContractType, type Hand, type Seat,
 } from "./hand.ts";
-import { beats, higherToCome, highestOf, isHigh, isOurs, strength } from "./trick.ts";
+import { beats, bestLeft, higherWithOthers, highestOf, isHigh, isOurs, strength } from "./trick.ts";
 
 /** What a card counts at most in manillen when the app calls it little. */
 const LITTLE = 1;
@@ -91,7 +91,7 @@ function isPossibleInWiezen(hand: Hand, { type, declarers, target, tricks, calle
 }
 
 /** Whether what the page says with the reason of the tip is true of these cards. */
-function isReasonTrue(hand: Hand): boolean {
+export function isReasonTrue(hand: Hand): boolean {
   const { reason, table, allowed, contract } = hand;
   if (reason === "no_choice" || allowed.length === 1) return reason === "no_choice" && allowed.length === 1;
   // Which card is missed least is for the app to say.
@@ -138,13 +138,18 @@ function isTrueOnTrick(hand: Hand): boolean {
 
 function isTrueForLead(hand: Hand): boolean {
   const { reason, tip, cards, trump, contract } = hand;
-  const higher = higherToCome(tip, hand);
+  const higher = higherWithOthers(tip, hand);
+  const isHighest = cards.every((card) => strength(card, hand) <= strength(tip, hand));
+  const kept = bestLeft(tip, hand);
   switch (reason) {
     case "lead_master": return !higher.length;
     case "lead_trump": return suitOf(tip) === trump;
-    // The page names that one card, and somebody of the other side may have it.
-    case "lead_high": return higher.length === 1 && SEATS.some((seat) => !isOurs(seat, contract) && mayHave(seat, hand).includes(higher[0]));
-    case "lead_low": return cards.some((card) => strength(card, hand) > strength(tip, hand));
-    default: return reason === "lead_strong";
+    // The page names that one card, which somebody of the other side may have, and the card in the hand that is the highest after it.
+    case "lead_high":
+      return higher.length === 1 && kept !== undefined && higherWithOthers(kept, hand).length === 1 &&
+        SEATS.some((seat) => !isOurs(seat, contract) && mayHave(seat, hand).includes(higher[0]));
+    case "lead_low": return !isHighest;
+    case "lead_strong": return higher.length === 1;
+    default: return reason === "nothing_better" && isHighest && higher.length > 1;
   }
 }
