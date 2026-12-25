@@ -129,8 +129,8 @@ test("a hand that somebody sends on goes without the points of the one who sent 
 test("Android may open the link of a hand in the app, and no other page", () => {
   const [{ relation, target }, ...others] = JSON.parse(readFileSync(join(DIST, ".well-known", "assetlinks.json"), "utf8"));
   assert.deepEqual([relation, target.namespace, target.package_name, others], [["delegate_permission/common.handle_all_urls"], "android_app", "be.krosstack.tegjyshi", []]);
-  // One key for Android 8 to 16, and one for Android 17.
-  assert.equal(new Set(target.sha256_cert_fingerprints).size, 2);
+  // One key for Android 8 to 16, and two for Android 17.
+  assert.equal(new Set(target.sha256_cert_fingerprints).size, 3);
   for (const key of target.sha256_cert_fingerprints) assert.match(key, /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/);
   // The app takes every address below its two homes that begins with a 2.
   for (const home of Object.values(HOMES)) for (const name of readdirSync(join(DIST, home)).filter((each) => each.startsWith("2"))) assert.match(name, /^\d{4}-\d\d-\d\d$/, home);
