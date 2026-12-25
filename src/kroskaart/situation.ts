@@ -54,8 +54,12 @@ export function situationIn({ words, texts, nameOf, joined, suitName, cardName, 
     const { type, declarers, target, caller } = contract;
     if (target === 0) return "";
     // The fourth ace makes trump. Whoever has all four plays with the highest heart, for one trick more.
-    if (type === "troel") return target > 8 ? texts.fourAces(nameOf(caller!)) : texts.fourthAce(nameOf(declarers.find((seat) => seat !== caller)!), cardName(trump! * 13 + ACE));
-    return isTrumpTurned(contract, turned!, trump) ? texts.turnedBy(nameOf(dealer), rankName(turned!)) : chosenBy(declarers[0]);
+    if (type === "troel" && target > 8) return texts.fourAces(nameOf(caller!), caller === 0);
+    if (type === "troel") {
+      const partner = declarers.find((seat) => seat !== caller)!;
+      return texts.fourthAce(nameOf(partner), cardName(trump! * 13 + ACE), partner === 0);
+    }
+    return isTrumpTurned(contract, turned!, trump) ? texts.turnedBy(nameOf(dealer), rankName(turned!), dealer === 0) : chosenBy(declarers[0]);
   }
 
   /** What everybody knows about the cards of the others: who can no longer follow, and who still has a card that they showed. */
@@ -93,11 +97,13 @@ export function situationIn({ words, texts, nameOf, joined, suitName, cardName, 
 
   /** What a friend has to know who was never taught this game: each word with its meaning. */
   function rulesOf({ contract, trump }: Hand): [string, string][] {
-    const { rules, trickIs, trumpIs: ruleOfTrump, orderIs, pointsAre } = texts;
+    const { rules, trickIs, trumpIs: ruleOfTrump, orderIs, pointsAre, troelIs } = texts;
+    const isTroel = contract?.type === "troel";
     return [
       [rules.trick, trickIs],
       ...(trump === null ? [] : [[rules.trump, ruleOfTrump(suitName(trump))] as [string, string]]),
       [rules.order, orderIs[contract ? "wiezen" : "manillen"]],
+      ...(isTroel ? [[rules.troel, troelIs[contract.target > 8 ? "fourAces" : "threeAces"]] as [string, string]] : []),
       contract ? [rules.goal, goalOf(contract)] : [rules.points, pointsAre],
     ];
   }

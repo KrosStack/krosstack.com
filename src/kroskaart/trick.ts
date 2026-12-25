@@ -37,6 +37,16 @@ export const isOpenlyBeaten = (card: Card, hand: Hand) =>
     return seat < SEATS.length - hand.table.length && following.length > 0 && following.every((other) => beats(other, card, hand));
   });
 
+/** What an open hand has to play in this trick, as everybody can see: its only card of the suit that was led. */
+const mustFall = ({ table, open }: Hand) =>
+  open.flatMap(({ seat, cards }) => {
+    const following = cards.filter((card) => table.length && suitOf(card) === suitOf(table[0].card));
+    return seat < SEATS.length - table.length && following.length === 1 ? following : [];
+  });
+/** The cards that a card can go over in a later trick, from high to low. */
+export const lowerLater = (card: Card, hand: Hand) =>
+  leftIn(suitOf(card), hand).filter((other) => ![...hand.cards, ...mustFall(hand)].includes(other) && beats(card, other, hand)).reverse();
+
 /** The cards of a suit that were not played yet, from low to high. */
 export const leftIn = (suit: number, hand: Hand) => {
   const played = [...hand.fallen, ...hand.table.map(({ card }) => card)];

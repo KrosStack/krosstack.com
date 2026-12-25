@@ -31,9 +31,9 @@ interface PageTexts {
   led: (trick: number, name: string) => string;
   /** Next to the trump suit: where it comes from. */
   chosenBy: (name: string, isYou: boolean) => string;
-  turnedBy: (name: string, rank: string) => string;
-  fourthAce: (name: string, ace: string) => string;
-  fourAces: (name: string) => string;
+  turnedBy: (name: string, rank: string, isYou: boolean) => string;
+  fourthAce: (name: string, ace: string, isYou: boolean) => string;
+  fourAces: (name: string, isYou: boolean) => string;
   /** What fell in the tricks before this one, and who can no longer follow. */
   fallen: string;
   /** The same in the first trick, when nothing has fallen. */
@@ -67,8 +67,7 @@ interface PageTexts {
   sureTrick: string;
   sureLater: string;
   aTrump: string;
-  /** What a card is good for when it stays in the hand. */
-  keeps: (others: string, card?: string) => string;
+  goesLater: (card: string, others: string) => string;
   many: (count: number, suit: string) => string;
   nothingBelow: (card: string) => string;
   lastOfSuit: (card: string, suit: string) => string;
@@ -88,6 +87,7 @@ interface PageTexts {
   highest: (card: string, other: string, whose: string) => string;
   trumpKept: (tip: string, card: string) => string;
   highestKept: (tip: string, card: string, suit: string) => string;
+  savedFor: (tip: string, card: string, others: string) => string;
   master: (tip: string, card: string) => string;
   points: (tip: string, tipPoints: number, card: string, cardPoints: number) => string;
   harderToBeat: (tip: string, card: string) => string;
@@ -99,11 +99,13 @@ interface PageTexts {
   more: Partial<Record<Reason, string>>;
   /** For a friend who was sent a hand of a game they do not know: the question that opens it, and a few words with their meaning. */
   unknownGame: Record<"manillen" | "wiezen", string>;
-  rules: Record<"trick" | "trump" | "order" | "points" | "goal", string>;
+  rules: Record<"trick" | "trump" | "order" | "points" | "troel" | "goal", string>;
   trickIs: string;
   trumpIs: (suit: string) => string;
   orderIs: Record<"manillen" | "wiezen", string>;
   pointsAre: string;
+  /** Who plays together in a troel, and there with all four aces in one hand. */
+  troelIs: Record<"threeAces" | "fourAces", string>;
   /** Names whoever plays, and how many tricks they need: a solo has no number at the top of the page. */
   goalIs: (names: string, tricks: number, isYou: boolean, isMany: boolean) => string;
   goalOfMiserie: string;
@@ -164,7 +166,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     sureTrick: "Die slag is zeker van jou.",
     sureLater: "Die slag is zeker van jou, nu of later.",
     aTrump: "een troef",
-    keeps: (others, card) => `Hou je ${card ?? "die"}, dan kan je er later mee over ${others}.`,
+    goesLater: (card, others) => `Later kan ${card} nog over ${others}.`,
     many: (count, suit) => `${count}\u00a0${suit}`,
     nothingBelow: (card) => `Onder ${card} hebben de anderen niets meer.`,
     lastOfSuit: (card, suit) => `${capital(card)} is je laatste ${suit}. Die kleur kan je daarna troeven.`,
@@ -173,7 +175,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     drawsOut: (others) => `Zo probeer je ${others} uit te lokken.`,
     heldBy: (name) => `Die heeft ${name}.`,
     thenHighest: (card, suit) => `Valt die, dan is ${card} de hoogste ${suit}.`,
-    noLongerTrumped: (card) => `Wie er geen meer heeft, kan ${card} niet aftroeven.`,
+    noLongerTrumped: (card) => `Eerst troef, dan ${card}: wie er geen meer heeft, kan die niet aftroeven.`,
     partnerLeads: (name, card) => `${name}, je maat, ligt voor met ${card}.`,
     partnerTakes: (name) => `De slag is al van ${name}, je maat.`,
     harderToBeat: (tip, card) => `Over ${tip} raken ze moeilijker dan over ${card}.`,
@@ -184,6 +186,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     highest: (card, other, whose) => `Met ${card} ligt jouw kaart het hoogst, met ${other} die van ${whose}.`,
     trumpKept: (tip, card) => `${capital(card)} is een troef. Met ${tip} spaar je die.`,
     highestKept: (tip, card, suit) => `${capital(card)} is na deze slag de hoogste ${suit}. Met ${tip} hou je die.`,
+    savedFor: (tip, card, others) => `Met ${tip} hou je ${card}, en die kan later nog over ${others}.`,
     master: (tip, card) => `Hoger dan ${tip} heeft niemand nog, hoger dan ${card} wel.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} telt ${tipPoints}\u00a0${tipPoints === 1 ? "punt" : "punten"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is hoger dan ${card}, dus die ben je liever kwijt.`,
@@ -203,11 +206,15 @@ export const TEXTS: Record<Language, PageTexts> = {
       partner_to_come: "Wint je maat de slag, dan tellen die voor jullie samen.",
     },
     unknownGame: { manillen: "Ken je manillen niet?", wiezen: "Ken je wiezen niet?" },
-    rules: { trick: "Slag", trump: "Troef", order: "Van hoog naar laag", points: "Punten", goal: "Wie wint?" },
-    trickIs: "Iedereen legt één kaart. Je volgt de kleur van de eerste als je die hebt. De hoogste haalt de slag.",
+    rules: { trick: "Slag", trump: "Troef", order: "Van hoog naar laag", points: "Punten", troel: "Troel", goal: "Wie wint?" },
+    trickIs: "Iedereen legt één kaart. Wie uitkomt, legt de eerste. Heb je die kleur, dan moet je volgen. De hoogste haalt de slag.",
     trumpIs: (suit) => `${capital(suit)} gaat hier over elke andere kleur.`,
     orderIs: { manillen: "10, aas, heer, dame, boer, 9, 8, 7.", wiezen: "Aas, heer, dame, boer, 10, en zo verder tot 2." },
     pointsAre: "Een 10 telt 5, een aas 4, een heer 3, een dame 2 en een boer 1. Wie de slag haalt, krijgt wat erin ligt. De meeste punten winnen.",
+    troelIs: {
+      threeAces: "Wie drie azen heeft, speelt samen met wie de vierde heeft. De kleur van die vierde is troef.",
+      fourAces: "Wie vier azen heeft, speelt samen met wie de hoogste harten heeft. Harten is troef.",
+    },
     goalIs: (names, tricks, _, isMany) =>
       `${names} ${isMany ? "moeten" : "moet"} ${tricks === 13 ? "alle 13" : `minstens ${tricks} van de 13`} slagen halen. De anderen proberen dat te beletten.`,
     goalOfMiserie: "Wie miserie speelt, mag geen enkele slag halen. De anderen proberen er een te geven. Er is geen troef.",
@@ -266,7 +273,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     sureTrick: "That trick is certainly yours.",
     sureLater: "That trick is certainly yours, now or later.",
     aTrump: "a trump",
-    keeps: (others, card) => `If you keep ${card ?? "it"}, it can still beat ${others} later.`,
+    goesLater: (card, others) => `Later ${card} can still beat ${others}.`,
     many: (count, suit) => `${count}\u00a0${suit}`,
     nothingBelow: (card) => `The others have nothing left below ${card}.`,
     lastOfSuit: (card, suit) => `${capital(card)} is the last of your ${suit}. After that you can trump them.`,
@@ -275,7 +282,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     drawsOut: (others) => `It may draw out ${others}.`,
     heldBy: (name) => `${name} has it.`,
     thenHighest: (card, suit) => `Once it falls, ${card} is the highest card in ${suit}.`,
-    noLongerTrumped: (card) => `Whoever has none left cannot trump ${card}.`,
+    noLongerTrumped: (card) => `Trumps first, then ${card}: whoever has none left cannot trump it.`,
     partnerLeads: (name, card) => `${name}, your partner, is ahead with ${card}.`,
     partnerTakes: (name) => `${name}, your partner, already has this trick.`,
     harderToBeat: (tip, card) => `${capital(tip)} is harder to beat than ${card}.`,
@@ -286,6 +293,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     highest: (card, other, whose) => `With ${card} your card is the highest, with ${other} it is ${whose}’s.`,
     trumpKept: (tip, card) => `${capital(card)} is a trump. With ${tip} you save it.`,
     highestKept: (tip, card, suit) => `After this trick ${card} is the highest card in ${suit}. With ${tip} you keep it.`,
+    savedFor: (tip, card, others) => `With ${tip} you keep ${card}, which can still beat ${others} later.`,
     master: (tip, card) => `Nobody has a higher card than ${tip} left, but somebody does have one above ${card}.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} counts ${tipPoints}\u00a0${tipPoints === 1 ? "point" : "points"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `${capital(tip)} is higher than ${card}, so you would rather be rid of it.`,
@@ -305,11 +313,15 @@ export const TEXTS: Record<Language, PageTexts> = {
       partner_to_come: "If your partner wins the trick, they count for both of you.",
     },
     unknownGame: { manillen: "New to Manille?", wiezen: "New to Whist?" },
-    rules: { trick: "Trick", trump: "Trump", order: "From high to low", points: "Points", goal: "Who wins?" },
-    trickIs: "Everybody plays one card. You follow the suit of the first one if you have it. The highest card takes the trick.",
+    rules: { trick: "Trick", trump: "Trump", order: "From high to low", points: "Points", troel: "Trull", goal: "Who wins?" },
+    trickIs: "Everybody plays one card. Whoever leads plays the first. If you have that suit, you have to follow it. The highest card takes the trick.",
     trumpIs: (suit) => `Here ${suit} beat every other suit.`,
     orderIs: { manillen: "10, ace, king, queen, jack, 9, 8, 7.", wiezen: "Ace, king, queen, jack, 10, and so on down to 2." },
     pointsAre: "A 10 counts 5, an ace 4, a king 3, a queen 2 and a jack 1. Whoever takes the trick gets what is in it. The most points win.",
+    troelIs: {
+      threeAces: "Whoever has three aces plays together with whoever has the fourth. The suit of that fourth ace is trumps.",
+      fourAces: "Whoever has four aces plays together with whoever has the highest heart. Hearts are trumps.",
+    },
     goalIs: (names, tricks, isYou, isMany) => `${names} ${isYou || isMany ? "have" : "has"} to take ${tricks === 13 ? "all 13" : `at least ${tricks} of the 13`} tricks. The others try to stop that.`,
     goalOfMiserie: "Whoever plays misère may not take a single trick. The others try to give them one. There is no trump.",
     answer: (card) => `I would play ${card}.`,
@@ -339,9 +351,9 @@ export const TEXTS: Record<Language, PageTexts> = {
     lead: (trick) => `Pli\u00a0${trick}\u00a0: à vous d’entamer.`,
     led: (trick, name) => `Pli\u00a0${trick}\u00a0: ${name} a entamé.`,
     chosenBy: (name, isYou) => (isYou ? "votre choix" : `choix de ${name}`),
-    turnedBy: (name, rank) => `retourne de ${name}\u00a0: ${rank}`,
-    fourthAce: (name, ace) => `${name} avait ${ace}`,
-    fourAces: (name) => `${name} avait 4 as`,
+    turnedBy: (name, rank, isYou) => `${isYou ? "votre retourne" : `retourne de ${name}`}\u00a0: ${rank}`,
+    fourthAce: (name, ace, isYou) => `${name} ${isYou ? "aviez" : "avait"} ${ace}`,
+    fourAces: (name, isYou) => `${name} ${isYou ? "aviez" : "avait"} 4 as`,
     fallen: "Voir les cartes déjà jouées",
     known: "Voir ce qu’on sait des autres",
     missing: (name, suits) => `${name} n’a plus de ${suits.join(" ni de ")}.`,
@@ -367,7 +379,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     sureTrick: "Ce pli est à vous, c’est sûr.",
     sureLater: "Ce pli est à vous, maintenant ou plus tard.",
     aTrump: "un atout",
-    keeps: (others, card) => `En gardant ${card ?? "cette carte"}, vous pourrez encore battre ${others}.`,
+    goesLater: (card, others) => `Plus tard, ${card} pourra encore battre ${others}.`,
     many: (count, suit) => `${count}\u00a0cartes à ${suit}`,
     nothingBelow: (card) => `${capital(card)}\u00a0: les autres n’ont plus rien au-dessous.`,
     lastOfSuit: (card, suit) => `${capital(card)} est votre dernière carte à ${suit}. Ensuite, vous pourrez couper cette couleur.`,
@@ -376,7 +388,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     drawsOut: (others) => `Vous essayez de faire sortir ${others}.`,
     heldBy: (name) => `C’est ${name} qui l’a.`,
     thenHighest: (card, suit) => `Une fois cette carte tombée, ${card} sera la plus haute à ${suit}.`,
-    noLongerTrumped: (card) => `Qui n’en a plus ne peut pas couper ${card}.`,
+    noLongerTrumped: (card) => `D’abord atout, puis ${card} : qui n’en a plus ne peut pas couper.`,
     partnerLeads: (name, card) => `${name}, votre partenaire, tient le pli avec ${card}.`,
     partnerTakes: (name) => `Le pli est déjà à ${name}, votre partenaire.`,
     harderToBeat: (tip, card) => `${capital(tip)} est plus difficile à battre que ${card}.`,
@@ -387,6 +399,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     highest: (card, other, whose) => `Avec ${card}, votre carte est la plus haute, avec ${other}, c’est celle de ${whose}.`,
     trumpKept: (tip, card) => `${capital(card)} est un atout. Avec ${tip}, vous le gardez.`,
     highestKept: (tip, card, suit) => `Après ce pli, ${card} sera la plus haute carte à ${suit}. Avec ${tip}, vous la gardez.`,
+    savedFor: (tip, card, others) => `Avec ${tip}, vous gardez ${card}, qui pourra encore battre ${others}.`,
     master: (tip, card) => `Personne n’a plus haut que ${tip}, mais on peut encore battre ${card}.`,
     points: (tip, tipPoints, card, cardPoints) => `${capital(tip)} compte ${tipPoints}\u00a0${tipPoints > 1 ? "points" : "point"}, ${card} ${cardPoints}.`,
     betterGone: (tip, card) => `Entre ${tip} et ${card}, mieux vaut garder la plus petite carte.`,
@@ -406,11 +419,15 @@ export const TEXTS: Record<Language, PageTexts> = {
       partner_to_come: "Si votre partenaire gagne le pli, ils comptent pour vous deux.",
     },
     unknownGame: { manillen: "Vous ne connaissez pas la manille\u00a0?", wiezen: "Vous ne connaissez pas le whist\u00a0?" },
-    rules: { trick: "Pli", trump: "Atout", order: "De haut en bas", points: "Points", goal: "Qui gagne\u00a0?" },
-    trickIs: "Chacun joue une carte. On fournit la couleur de la première si on l’a. La plus haute prend le pli.",
+    rules: { trick: "Pli", trump: "Atout", order: "De haut en bas", points: "Points", troel: "Trou", goal: "Qui gagne\u00a0?" },
+    trickIs: "Chacun joue une carte. Qui entame joue la première. Si vous avez cette couleur, vous devez la suivre. La plus haute prend le pli.",
     trumpIs: (suit) => `Ici, ${suit} bat toutes les autres couleurs.`,
     orderIs: { manillen: "10, as, roi, dame, valet, 9, 8, 7.", wiezen: "As, roi, dame, valet, 10, et ainsi de suite jusqu’au 2." },
     pointsAre: "Un 10 compte 5, un as 4, un roi 3, une dame 2 et un valet 1. Qui prend le pli prend ses points. Le plus de points gagne.",
+    troelIs: {
+      threeAces: "Qui a trois as joue avec qui a le quatrième. La couleur de ce quatrième as est l’atout.",
+      fourAces: "Qui a les quatre as joue avec qui a le plus haut cœur. L’atout est cœur.",
+    },
     goalIs: (names, tricks, isYou, isMany) =>
       `${names} ${isYou ? "devez" : isMany ? "doivent" : "doit"} faire ${tricks === 13 ? "les 13" : `au moins ${tricks} des 13`} plis. Les autres essaient de l’empêcher.`,
     goalOfMiserie: "Qui joue misère ne peut faire aucun pli. Les autres essaient de lui en donner un. Il n’y a pas d’atout.",

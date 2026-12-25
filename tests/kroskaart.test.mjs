@@ -126,6 +126,11 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
     "a troel with four aces and another trump than hearts": changed("a troel", { contract: { ...EXAMPLES["a troel"].contract, target: 9 } }),
     "a card in wiezen that follows and is not allowed": changed(wiezen, { allowed: "2s" }),
     "a tip that is not allowed": changed(manillen, { tip: notAllowed }),
+    "a reason for a lead, while cards lie on the table": changed(manillen, { reason: "lead_low" }),
+    "a reason for whoever follows, while the sender leads": changed("manillen, you lead", { reason: "go_over" }),
+    "no choice with several cards": changed(manillen, { reason: "no_choice" }),
+    "a choice with one card": changed("manillen, the last card", { reason: "cheapest" }),
+    "the last card of a trick while somebody still has to play": changed(manillen, { reason: "win_trick" }),
     "too many tricks": changed(wiezen, { contract: { ...contract, tricks: [1, 1, 0, 1] } }),
     "too few tricks": changed(wiezen, { contract: { ...contract, tricks: [0, 0, 0, 0] } }),
     "one who plays together": changed(wiezen, { contract: { ...contract, declarers: [1] } }),
@@ -170,7 +175,7 @@ test("a number that stands for nothing gives no hand", () => {
   const target = 6 + 6 * count(before) + 52 + count(held) + 4 + 5 + 12 + 3 + 4;
   const turned = 6 + 52 + 13 + 4 + 5 + 12 + 3 + 4 + 4 + 16 + 2;
   // Eight cards, so that no fallen cards follow. Only the ace of spades is allowed on the 9.
-  const firstTrick = { ...EXAMPLES["manillen, you lead"], table: "9s", dealer: 2, tip: "As", allowed: "As" };
+  const firstTrick = { ...EXAMPLES["manillen, you lead"], table: "9s", dealer: 2, tip: "As", allowed: "As", reason: "no_choice" };
   const same = (sent, at, size, value, what) => assert.deepEqual(overwritten(sent, at, size, value), handIn(`#${codeOf(sent)}`) ?? "no hand", what);
   same(manillen, 1, 3, "shcd".indexOf(manillen.trump), "trump");
   same(manillen, 6, 6, card(table.split(" ")[0]), "a card on the table");
@@ -238,6 +243,10 @@ test("the table says what is trump and where that comes from", () => {
   assert.equal(said(read("wiezen, against two"), "fr"), "Atout cœur | retourne de Jef\u00a0: le\u00a04");
   assert.equal(said(read("manillen without trump, three on the table"), "fr"), "Sans atout | votre choix");
   assert.equal(said(read("manillen, your partner holds the trick"), "fr"), "Atout pique | choix de Maria");
+  // In French the verb and the pronoun change when it was the sender.
+  assert.equal(said(changed("wiezen, thirteen cards and you lead alone", { contract: slam, dealer: 0, turned: "9h" }), "fr"), "Atout cœur | votre retourne\u00a0: le\u00a09");
+  assert.equal(said(read("a troel, you have to lead one card"), "fr"), "Atout pique | Vous aviez l’as de pique");
+  assert.equal(said({ ...read("a troel"), contract: { ...troel, target: 9, caller: 0, declarers: [0, 2] }, trump: 1 }, "fr"), "Atout cœur | Vous aviez 4 as");
 });
 
 test("the page says who can no longer follow, and who still has a card that everybody saw", () => {
@@ -311,12 +320,17 @@ test("a friend who does not know the game can read what it is, in the words that
   assert.deepEqual(words("manillen without trump, three on the table"), ["Slag", "Van hoog naar laag", "Punten"], "no word about a trump that is not there");
   assert.deepEqual(words("wiezen, against two"), ["Slag", "Troef", "Van hoog naar laag", "Wie wint?"]);
   assert.deepEqual(words("a miserie of the sender"), ["Slag", "Van hoog naar laag", "Wie wint?"]);
+  assert.deepEqual(words("a troel"), ["Slag", "Troef", "Van hoog naar laag", "Troel", "Wie wint?"]);
   const meaning = (name, word, language) => said(name, language).find(([each]) => each === word)[1];
   assert.match(meaning("manillen, you lead", "Troef"), /klaveren/i, "the trump of this hand");
   assert.match(meaning("manillen, you lead", "Van hoog naar laag"), /^10, aas, heer, dame, boer, 9, 8, 7\.$/);
   assert.match(meaning("wiezen, against two", "Van hoog naar laag"), /^Aas, heer, dame, boer, 10/);
   assert.match(meaning("manillen, you lead", "Punten"), /10.*5.*aas.*4.*heer.*3.*dame.*2.*boer.*1/);
   assert.match(meaning("a miserie of the sender", "Wie wint?"), /geen enkele slag/);
+  assert.match(meaning("wiezen, against two", "Slag"), /uitkomt/, "the page says who \"kwam uit\"");
+  assert.match(meaning("a troel", "Troel"), /drie azen.*vierde/);
+  const { contract, ...fourAces } = read("a troel");
+  assert.match(wordsIn("nl").rulesOf({ ...fourAces, contract: { ...contract, target: 9 }, trump: 1 }).at(-2)[1], /vier azen.*hoogste harten/);
   const goal = (name, language, contract) => wordsIn(language).rulesOf(changed(name, contract ? { contract: { ...EXAMPLES[name].contract, ...contract } } : {})).at(-1)[1].split(". ")[0];
   assert.equal(goal("wiezen, against two", "nl"), "Maria en Lowie moeten minstens 8 van de 13 slagen halen");
   assert.equal(goal("wiezen, with a partner", "en"), "You and Jef have to take at least 8 of the 13 tricks");

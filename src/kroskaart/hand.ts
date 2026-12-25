@@ -17,7 +17,7 @@ export const pointsOf = (card: Card) => (rankOf(card) === TEN ? 5 : Math.max(0, 
 export const REASONS = [
   "lead_master", "lead_trump", "lead_low", "lead_high", "win_trick", "go_over", "feed_partner", "leave_to_partner",
   "give_little", "duck", "cannot_duck", "let_them_take", "shed_high", "risk_points", "cheapest", "spare", "no_choice",
-  "save_high", "lead_safe", "partner_to_come",
+  "save_high", "lead_safe", "partner_to_come", "lead_strong",
 ] as const;
 export const CONTRACTS = ["together", "alone", "abondance", "miserie", "open_miserie", "solo", "solo_slim", "troel"] as const;
 export type Reason = (typeof REASONS)[number];
@@ -183,6 +183,16 @@ const RULES: Record<ContractType, { players: readonly number[]; targets: readonl
   troel: { players: [2], targets: [8, 9] },
 };
 
+/** The reasons for a lead, and those that only fit whoever leads or follows. The others go with both. */
+const LEADS: readonly Reason[] = ["lead_master", "lead_trump", "lead_low", "lead_high", "lead_safe", "lead_strong"];
+const EITHER: readonly Reason[] = ["no_choice", "spare", "shed_high", "let_them_take"];
+/** Whether a reason belongs to this moment of the trick. Whether the tip is a good one is for the app to say. */
+function isReasonInPlace({ reason, table, allowed }: Hand): boolean {
+  if ((reason === "no_choice") !== (allowed.length === 1)) return false;
+  if (reason === "win_trick") return table.length === SEATS.length - 1;
+  return EITHER.includes(reason) || LEADS.includes(reason) === !table.length;
+}
+
 /**
  * Whether what stands in the code agrees with itself and with the rules, so that the page says nothing untrue. The app decides
  * which cards manillen allows, and nobody can tell from a code who won which trick.
@@ -192,7 +202,7 @@ function isPossible(hand: Hand): boolean {
   const shown = shownIn(hand);
   if (new Set(shown).size !== shown.length || shown.some((card) => !(card < DECK))) return false;
   if (fallen.length !== 4 * tricksBefore(hand) || !canBeMissing(hand) || !canLead(hand)) return false;
-  if (!reason || !allowed.includes(tip)) return false;
+  if (!reason || !isReasonInPlace(hand) || !allowed.includes(tip)) return false;
   // Whoever has the suit that was led has to follow it, in both games.
   const following = cards.filter((card) => table.length > 0 && suitOf(card) === suitOf(table[0].card));
   // The partner in a troel opens with the ace or the heart that made them partner, which is their highest trump.
