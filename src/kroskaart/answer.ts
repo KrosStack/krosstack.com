@@ -19,13 +19,13 @@ export interface Answer {
 }
 
 /** With these the points of the card are for the side of whoever plays it, or may well be. */
-const GAINS: readonly Reason[] = ["lead_master", "win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come"];
+const GAINS: readonly Reason[] = ["lead_master", "win_trick", "go_over", "feed_partner", "risk_points", "partner_to_come", "harder_to_beat"];
 /** With these they are for the other side. */
 const GIVES: readonly Reason[] = ["give_little", "cheapest"];
 /** With these a miserie is helped when a high card goes. */
 const SHEDS: readonly Reason[] = ["shed_high", "spare", "duck"];
 /** With these the page adds more to the reason, also next to a card that is not the tip. */
-const WITH_MORE: readonly Reason[] = ["lead_master", "lead_trump", "lead_high", "go_over"];
+const WITH_MORE: readonly Reason[] = ["lead_master", "lead_trump", "lead_high", "go_over", "harder_to_beat"];
 
 /** What the page adds to these reasons is about a card that stays in the hand, and this is that card. */
 const STAYS: Partial<Record<Reason, (card: Card, hand: Hand) => boolean>> = {
@@ -39,6 +39,10 @@ const NAMED_AT_MOST = 3;
 const isTrump = (card: Card, { trump }: Hand) => suitOf(card) === trump;
 /** Whether a trump stays in the hand after a tip that is none. */
 const keepsTrump = (hand: Hand) => !isTrump(hand.tip, hand) && hand.cards.some((card) => isTrump(card, hand));
+/** Whether the app says of the tip that it saves a trump: one that could have gone on this trick, or been led from a poor hand. */
+const savesTrump = (hand: Hand) =>
+  hand.reason === "nothing_better" ? keepsTrump(hand)
+  : hand.reason === "spare" && hand.table.length > 0 && !isTrump(hand.tip, hand) && hand.allowed.some((card) => isTrump(card, hand));
 const isLast = ({ table }: Hand) => table.length === SEATS.length - 1;
 
 export function answersIn({ words, texts, nameOf, joined, either, suitName, cardName, rankName, rankWord }: Names) {
@@ -90,13 +94,25 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
   function whyTip(hand: Hand): string {
     const { reason, tip, table } = hand;
     const best = table.length ? highestOf(hand) : undefined;
+    const suit = suitName(suitOf(tip));
+    const isOnlyOne = bestLeft(tip, hand) === undefined;
+    if (savesTrump(hand)) return words.why_keep_trump;
     if (reason === "go_over" && best) return texts.goingOver(cardName(best.card), nameOf(best.seat));
     if (reason === "leave_to_partner" && best) return isLast(hand) ? texts.partnerTakes(nameOf(best.seat)) : texts.partnerLeads(nameOf(best.seat), cardName(best.card));
     if (reason === "lead_low") return whyLow(hand);
     if (reason === "lead_high") return fill(words.why_lead_high, rankName(higherWithOthers(tip, hand)[0]), rankWord(bestLeft(tip, hand)!));
-    if (reason === "lead_strong") return fill(words.why_lead_strong, rankName(higherWithOthers(tip, hand)[0]));
-    if (reason === "nothing_better" && keepsTrump(hand)) return words.why_keep_trump;
-    return words[`why_${reason}`];
+    if (reason === "lead_strong") return isOnlyOne && keepsTrump(hand) ? fill(words.why_lone, suit) : words.why_nothing_better;
+    if (reason === "let_them_take") return whyLet(hand);
+    if (reason === "cannot_win" && isOnlyOne) return fill(words.why_cannot_win_lone, suit);
+    // Some of these name the suit of the tip.
+    return fill(words[`why_${reason}`], suit);
+  }
+
+  /** To whom a trick is left in a miserie, by name when only one player can still make it. */
+  function whyLet({ contract, table }: Hand): string {
+    const playing = contract?.declarers.filter((seat) => !contract.tricks[seat]) ?? [];
+    if (playing.length !== 1) return words.why_let_them_take;
+    return fill(table.length ? words.why_let_take : words.why_let_go_over, nameOf(playing[0]));
   }
 
   /** Why a low card is led: for a high one of its suit, to trump that suit later, or because there is nothing high in it to lose. */
@@ -111,7 +127,9 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
   /** What the page adds to that reason, when it is true for this hand. */
   function moreAbout(hand: Hand, chosen = hand.tip): string {
     const { reason, tip } = hand;
-    if (reason === "lead_master" || reason === "go_over") return reach(tip, hand, false);
+    if (["lead_master", "go_over", "harder_to_beat"].includes(reason)) return reach(tip, hand, false);
+    // The points are at risk either way, but a tip that goes over the partner's card has to hold the trick itself.
+    if (reason === "risk_points" && hand.table.length && beats(tip, highestOf(hand).card, hand)) return reach(tip, hand, false);
     if (reason === "lead_high") return whoHas(higherWithOthers(tip, hand)[0], hand);
     if (reason === "lead_trump") {
       const safest = safestFrom(hand, chosen);
@@ -168,7 +186,7 @@ export function answersIn({ words, texts, nameOf, joined, either, suitName, card
     if ((isGain && more > 0) || (isGift && more < 0)) return texts.points(names[0], pointsOf(tip), names[1], pointsOf(card));
     // A card is spent for nothing when it does not take the trick, or takes it from a partner.
     if (wouldTake && reason !== "leave_to_partner") return takes && isLast(hand) && more >= 0 ? spent(card, hand) : "";
-    if (suitOf(card) === trump && suitOf(tip) !== trump) return texts.trumpKept(...names);
+    if (suitOf(card) === trump && suitOf(tip) !== trump) return texts.trumpKept(names[1], savesTrump(hand) ? undefined : names[0]);
     // When the next one is in the same hand too, not much is lost.
     const [highest, next] = leftIn(suitOf(card), hand).reverse();
     if (card === highest && !hand.cards.includes(next)) return texts.highestKept(...names, suitName(suitOf(card)));

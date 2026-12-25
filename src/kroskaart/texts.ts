@@ -82,7 +82,8 @@ interface PageTexts {
   /** Why the chosen card is worse, as anybody can see in the cards. Readers only understood that from a line that named both. */
   wins: (tip: string, card: string) => string;
   highest: (card: string, other: string, whose: string) => string;
-  trumpKept: (tip: string, card: string) => string;
+  /** Without the tip when the sentence before already says that a trump is saved. */
+  trumpKept: (card: string, tip?: string) => string;
   highestKept: (tip: string, card: string, suit: string) => string;
   savedFor: (tip: string, card: string, others: string) => string;
   master: (tip: string, card: string) => string;
@@ -178,7 +179,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     equals: (cards, isOne) => `${cards} ${isOne ? "is" : "zijn"} even goed.`,
     wins: (tip, card) => `Met ${tip} is de slag van jou, met ${card} niet.`,
     highest: (card, other, whose) => `Met ${card} ligt jouw kaart het hoogst, met ${other} die van ${whose}.`,
-    trumpKept: (tip, card) => `${capital(card)} is een troef. Met ${tip} spaar je die.`,
+    trumpKept: (card, tip) => `${capital(card)} is een troef.${tip ? ` Met ${tip} spaar je die.` : ""}`,
     highestKept: (tip, card, suit) => `${capital(card)} is na deze slag de hoogste ${suit}. Met ${tip} hou je die.`,
     savedFor: (tip, card, others) => `Met ${tip} hou je ${card}, en die kan later nog over ${others}.`,
     master: (tip, card) => `Hoger dan ${tip} heeft niemand nog, hoger dan ${card} wel.`,
@@ -282,7 +283,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     equals: (cards, isOne) => `${cards} ${isOne ? "is" : "are"} just as good.`,
     wins: (tip, card) => `With ${tip} the trick is yours, with ${card} it is not.`,
     highest: (card, other, whose) => `With ${card} your card is the highest, with ${other} it is ${whose}’s.`,
-    trumpKept: (tip, card) => `${capital(card)} is a trump. With ${tip} you save it.`,
+    trumpKept: (card, tip) => `${capital(card)} is a trump.${tip ? ` With ${tip} you save it.` : ""}`,
     highestKept: (tip, card, suit) => `After this trick ${card} is the highest card in ${suit}. With ${tip} you keep it.`,
     savedFor: (tip, card, others) => `With ${tip} you keep ${card}, which can still beat ${others} later.`,
     master: (tip, card) => `Nobody has a higher card than ${tip} left, but somebody does have one above ${card}.`,
@@ -385,7 +386,7 @@ export const TEXTS: Record<Language, PageTexts> = {
     equals: (cards, isOne) => `${cards} ${isOne ? "convient" : "conviennent"} tout aussi bien.`,
     wins: (tip, card) => `Avec ${tip}, le pli est à vous, avec ${card} non.`,
     highest: (card, other, whose) => `Avec ${card}, votre carte est la plus haute, avec ${other}, c’est celle de ${whose}.`,
-    trumpKept: (tip, card) => `${capital(card)} est un atout. Avec ${tip}, vous le gardez.`,
+    trumpKept: (card, tip) => `${capital(card)} est un atout.${tip ? ` Avec ${tip}, vous le gardez.` : ""}`,
     highestKept: (tip, card, suit) => `Après ce pli, ${card} sera la plus haute carte à ${suit}. Avec ${tip}, vous la gardez.`,
     savedFor: (tip, card, others) => `Avec ${tip}, vous gardez ${card}, qui pourra encore battre ${others}.`,
     master: (tip, card) => `Personne n’a plus haut que ${tip}, mais on peut encore battre ${card}.`,

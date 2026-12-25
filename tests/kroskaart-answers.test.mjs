@@ -23,6 +23,9 @@ function answer(language, { tip, reason, chosen, allowed = `${tip} ${chosen}`, h
 const WIEZEN = { type: "together", declarers: [0, 3], target: 8, tricks: [0, 1, 0, 3] };
 const MISERIE = { type: "miserie", declarers: [0], target: 0, tricks: [0, 0, 0, 0] };
 
+/** The page adds nothing to these. For lead_high it can tell who has the higher card, which nobody knows in this hand. */
+const WITHOUT_MORE = ["lead_low", "lead_high", "lead_strong", "nothing_better", "spare", "cannot_duck", "lowest_over_partner", "take_lead", "cannot_win", "lead_lone"];
+
 test("every reason has its sentence, with every gap filled in", () => {
   // With the jack of diamonds as the tip, another diamond, higher cards and high cards of other suits stay in this hand.
   const lead = { ...read("manillen, you lead"), tip: card("Jd") };
@@ -31,7 +34,7 @@ test("every reason has its sentence, with every gap filled in", () => {
       const { why, more } = wordsIn(language).answerTo(lead.tip, { ...lead, reason });
       assert.match(why, /^[^%]+\.$/, `${language} ${reason}`);
       assert.doesNotMatch(why, /undefined|NaN/, `${language} ${reason}`);
-      assert.match(more, ["lead_low", "lead_high", "lead_strong", "nothing_better", "spare", "cannot_duck"].includes(reason) ? /^$/ : /^[^%]+\.$/, `${language} ${reason}`);
+      assert.match(more, WITHOUT_MORE.includes(reason) ? /^$/ : /^[^%]+\.$/, `${language} ${reason}`);
     }
   }
 });
@@ -106,11 +109,6 @@ test("a reason names the cards that it is about", () => {
   const ten = { ...lead, contract: undefined, tip: "9h", hand: "Ah Kh Qh Jh" };
   assert.equal(said(ten), "Zo lok je de 10 eruit. Dan is je aas de hoogste.", "the ten is the highest in manillen");
   assert.equal(said(ten, "fr"), "Ça fait tomber le 10. Vous serez maître avec votre as.");
-  const strong = { reason: "lead_strong", tip: "Qh", fallen: "Ah" };
-  assert.equal(said(strong), "Alleen de heer is nog hoger.");
-  assert.equal(said(strong, "en"), "Only the king is higher now.");
-  assert.equal(said({ ...strong, fallen: "Kh" }, "fr"), "Il ne reste que l’as au-dessus.");
-  assert.equal(said({ ...strong, chosen: "2c" }), "Alleen de heer is nog hoger.", "next to another card too");
   const trump = { reason: "lead_trump", tip: "7d" };
   assert.equal(said(trump), "Wie nog troef heeft, moet er een geven.", "nothing high to protect");
   assert.equal(said({ ...trump, hand: "Kh As" }), "Wie nog troef heeft, moet er een geven. Eerst troef, dan schoppenaas: wie er geen meer heeft, kan die niet aftroeven.", "the card with the fewest above it");
@@ -138,9 +136,52 @@ test("a low lead, and the highest card of a poor hand, get the sentence that the
   assert.equal(said({ ...low, hand: "Ks 2d" }, "en"), "Your only card in hearts. After that you can trump.");
   assert.equal(said({ ...low, hand: "Ks" }, "fr"), "À cœur, vous n’avez pas de haute carte à perdre.");
   const poor = { reason: "nothing_better", tip: "9h", hand: "8s" };
-  assert.equal(said(poor), "Je hoogste kaart maakt nog de meeste kans.");
+  const best = "Je hoogste kaart maakt nog de meeste kans op de slag.";
+  assert.equal(said(poor), best);
   assert.equal(said({ ...poor, hand: "2d" }), "Je troef bewaar je voor later.");
-  assert.equal(said({ ...poor, tip: "9d", hand: "2d" }), "Je hoogste kaart maakt nog de meeste kans.", "it is a trump itself");
+  assert.equal(said({ ...poor, tip: "9d", hand: "2d" }), best, "it is a trump itself");
+  const strong = { reason: "lead_strong", tip: "Qh", hand: "8s", fallen: "Ah" };
+  assert.equal(said(strong), best);
+  assert.equal(said({ ...strong, hand: "8s 2d" }), "Je enige harten. Daarna kan je troeven.");
+  assert.equal(said({ ...strong, hand: "9h 2d" }), best, "another heart stays");
+  assert.equal(said({ ...strong, tip: "Qd", hand: "8s" }), best, "it is a trump itself");
+  assert.equal(said({ reason: "lead_lone", tip: "Qh", hand: "Ks" }), "Je enige harten. Daarna gooi je iets anders weg.");
+});
+
+test("a card on a trick gets the sentence that the app picks for the hand", () => {
+  const said = (situation, language = "nl") => {
+    const { why, more } = answer(language, { chosen: situation.tip, contract: WIEZEN, trump: "d", ...situation });
+    return [why, more].filter(Boolean).join(" ");
+  };
+  // Lowie is the partner here, and played the first card.
+  const over = { reason: "harder_to_beat", tip: "Qh", hand: "2h", table: "9h" };
+  assert.equal(said(over), "Hoger dan je maat: zo raken ze er moeilijker over. Alleen de aas, de heer of een troef kan er nog over.");
+  assert.equal(said(over, "en"), "Higher than your partner, so it is harder to beat. Only the ace, the king or a trump can still beat it.");
+  assert.equal(said({ ...over, chosen: "3c" }), said(over), "next to another card too");
+  assert.equal(said({ ...over, reason: "lowest_over_partner", hand: "Kh" }), "Je maat ligt voor. Lagere harten heb je niet.");
+  assert.equal(said({ ...over, reason: "take_lead", table: "9h 3h 2h" }), "Ze kunnen er niet over. Zo kies jij de volgende kleur.");
+  const points = { reason: "risk_points", contract: undefined, tip: "Ah", hand: "7h" };
+  assert.equal(said({ ...points, table: "Th 8h" }), "Je maat ligt voor: waag wat punten. Wint je maat de slag, dan tellen die voor jullie samen.");
+  assert.equal(said({ ...points, table: "Kh 8h" }), "Je maat ligt voor: waag wat punten. Alleen de 10 of een troef kan er nog over.", "the ace goes over the king, so Maria does not win this trick");
+  const lost = { reason: "cannot_win", tip: "4h", table: "2h Kh" };
+  assert.equal(said({ ...lost, hand: "7h" }), "Deze slag win je niet. Dit is je laagste harten.");
+  assert.equal(said({ ...lost, hand: "Ks" }), "Deze slag win je niet. Zo ben je van harten af.");
+  assert.equal(said({ ...lost, hand: "7h" }, "fr"), "Vous n’aurez pas ce pli. C’est votre plus petit cœur.");
+  const spare = { reason: "spare", tip: "4c", table: "Kh Ah" };
+  assert.equal(said({ ...spare, hand: "2d", allowed: "4c 2d" }), "Je troef bewaar je voor later.");
+  assert.equal(said({ ...spare, hand: "2d", allowed: "4c 5c" }), "Die ben je het best kwijt.", "the trump may not be played");
+  assert.equal(said({ ...spare, hand: "2d", allowed: "4c 2d", table: "" }), "Die ben je het best kwijt.", "nobody trumps a card that they lead");
+  assert.equal(said({ ...spare, tip: "4d", hand: "2d", allowed: "4d 2d" }), "Die ben je het best kwijt.", "it is a trump itself");
+});
+
+test("a miserie is left to a player by name when only that one can still make it", () => {
+  const said = (situation, language = "nl") => answer(language, { reason: "let_them_take", tip: "4h", chosen: "4h", contract: { ...MISERIE, declarers: [1] }, ...situation }).why;
+  assert.equal(said({ table: "9h" }), "Laat de slag aan Jef.");
+  assert.equal(said({}), "Misschien moet Jef erover.", "the sender leads");
+  assert.deepEqual(["en", "fr"].map((language) => said({}, language)), ["Jef may have to go over it.", "Jef devra peut-être monter."]);
+  const both = { ...MISERIE, declarers: [1, 3] };
+  assert.equal(said({ table: "9h", contract: both }), "Laat de slag aan wie miserie speelt.");
+  assert.equal(said({ table: "9h", contract: { ...both, tricks: [0, 1, 0, 0] } }), "Laat de slag aan Lowie.", "Jef already took a trick");
 });
 
 test("next to a card that is as good as the tip, the reason is about that card", () => {
@@ -148,7 +189,7 @@ test("next to a card that is as good as the tip, the reason is about that card",
   const high = said({ reason: "lead_high", tip: "Kh", chosen: "Qh" });
   assert.deepEqual([high.title, high.more], ["Goed! Die is even goed als de tip.", "Zo lok je de aas eruit. Dan is je heer de hoogste."], "the king stays now, and not the queen");
   assert.equal(said({ reason: "lead_low", tip: "4h", chosen: "4c", hand: "2d Ks" }).more, "Je enige klaveren. Daarna kan je troeven.");
-  assert.equal(said({ reason: "lead_strong", tip: "Kh", chosen: "Qh" }).more, "Alleen de aas is nog hoger.");
+  assert.equal(said({ reason: "lead_strong", tip: "Kh", chosen: "Qh" }).more, "", "the queen is not the highest card of this hand");
   assert.equal(said({ reason: "lead_low", tip: "Jh", chosen: "Qh" }).more, "", "no better card is left behind when the queen goes");
 });
 
@@ -182,7 +223,7 @@ test("a card without a verdict comes with something that is true of it", () => {
 });
 
 test("a card that does the same as the tip is just as good, and the page does not set one against the other", () => {
-  const kings = { tip: "Ac", reason: "go_over", chosen: "Kc", trump: "d", contract: WIEZEN, table: "7c" };
+  const kings = { tip: "Ac", reason: "go_over", chosen: "Kc", trump: "d", contract: { ...WIEZEN, declarers: [0, 1] }, table: "7c" };
   assert.deepEqual(answer("nl", kings), { title: "Goed! Die is even goed als de tip.", why: "Deze of klaverenaas, dat maakt hier niets uit.", more: "Zo ga je over klaveren 7 van Lowie. Alleen een troef kan er nog over." });
   const [english, french] = ["en", "fr"].map((language) => answer(language, kings));
   assert.deepEqual([english.title, english.why], ["Good! That is just as good as the tip.", "This one or the ace of clubs: here it makes no difference."]);
@@ -250,6 +291,7 @@ test("the page only speaks against a card with something that anybody can see, a
   assert.equal(third({ ...taking, table: "9h Kh" }), "Hartendame telt 2 punten, harten 7 0.", "neither goes over the king");
   assert.equal(third({ ...taking, chosen: "Jh" }), "Hartendame telt 2 punten, hartenboer 1.", "nobody has a card between these two");
   assert.equal(third({ ...taking, tip: "Kh", chosen: "Jh" }), "Over hartenheer raken ze moeilijker dan over hartenboer.");
+  assert.equal(third({ ...taking, tip: "Kh", reason: "harder_to_beat", table: "Jh 8h" }), "Hartenheer telt 3 punten, harten 7 0.", "the trick is Maria's, and the points go along");
   const points = { tip: "Jh", reason: "risk_points", chosen: "Qh", table: "9s Kh 8h" };
   assert.equal(third(points), "", "the other card brings more");
   assert.equal(third({ ...points, tip: "Qh", chosen: "Jh" }), "Hartendame telt 2 punten, hartenboer 1.");
@@ -285,9 +327,11 @@ test("a trump or the highest card of a suit is not spent for nothing", () => {
     return facts === undefined ? more : "";
   };
   const trump = { tip: "2s", chosen: "4h", table: "Kc 9h" };
-  assert.equal(third(trump), "Harten 4 is een troef. Met schoppen 2 spaar je die.");
-  assert.equal(third(trump, "en"), "The 4 of hearts is a trump. With the 2 of spades you save it.");
-  assert.equal(third(trump, "fr"), "Le 4 de cœur est un atout. Avec le 2 de pique, vous le gardez.");
+  assert.deepEqual(LANGUAGES.map((language) => third(trump, language)), ["Harten 4 is een troef.", "The 4 of hearts is a trump.", "Le 4 de cœur est un atout."], "the app already says that it saves a trump");
+  const cheap = { ...trump, reason: "give_little" };
+  assert.equal(third(cheap), "Harten 4 is een troef. Met schoppen 2 spaar je die.");
+  assert.equal(third(cheap, "en"), "The 4 of hearts is a trump. With the 2 of spades you save it.");
+  assert.equal(third(cheap, "fr"), "Le 4 de cœur est un atout. Avec le 2 de pique, vous le gardez.");
   assert.equal(third({ ...trump, table: "Kc" }), "", "the trump takes the trick");
   assert.equal(third({ ...trump, table: "Kc", reason: "leave_to_partner" }), "Harten 4 is een troef. Met schoppen 2 spaar je die.", "but it takes it from a partner");
   assert.equal(third({ ...trump, table: "" }), "", "a lead with a trump is not for nothing");

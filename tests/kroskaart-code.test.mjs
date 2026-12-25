@@ -131,7 +131,7 @@ test("a hand that the game cannot come to is not shown, even with a code that fi
     "an open hand that is too short": changed("an open miserie of Jef", { open: { 1: "Qs Js Ts 4s 6h 3h Ac Tc Ad 5d" } }),
   };
   assert.deepEqual(Object.entries(impossible).filter(([, hand]) => hand !== null).map(([name]) => name), []);
-  assert.ok(changed("a troel", { table: "", allowed: EXAMPLES["a troel"].hand, contract: { ...EXAMPLES["a troel"].contract, tricks: [1, 1, 0, 0] } }), "only the first trick of a troel asks for one card");
+  assert.ok(changed("a troel", { reason: "spare", table: "", allowed: EXAMPLES["a troel"].hand, contract: { ...EXAMPLES["a troel"].contract, tricks: [1, 1, 0, 0] } }), "only the first trick of a troel asks for one card");
 });
 
 test("a reason that is not true of the cards gives no hand, so the page never says it", () => {
@@ -144,31 +144,51 @@ test("a reason that is not true of the cards gives no hand, so the page never sa
   assert.deepEqual(which(partner, safe), ["feed_partner", "leave_to_partner", "spare"], "nobody can go over the ten");
   assert.deepEqual(which(partner, { ...safe, ...withNine }), ["leave_to_partner", "spare"], "and none to give");
   assert.deepEqual(which(partner, { ...safe, table: "Ac 8h" }), ["leave_to_partner", "risk_points", "spare"], "Jef may have the ten");
-  assert.deepEqual(which(partner, { table: "9c 8h" }), ["go_over", "spare"], "the king takes the trick from Maria");
+  assert.deepEqual(which(partner, { table: "9c 8h" }), ["risk_points", "spare"], "the king takes the trick from Maria, and what goes over the one goes over the other");
+  const between = { table: "9c 8h", hand: "Qh Kc Jc 7c 9d", allowed: "Kc Jc 7c" };
+  assert.deepEqual(which(partner, between), ["risk_points", "spare", "harder_to_beat"], "Jef may have the queen");
+  assert.deepEqual(which(partner, { ...between, tip: "7c" }), ["leave_to_partner", "spare"], "the seven stays under the nine");
+  assert.deepEqual(which(partner, { ...between, hand: "Qh Kc Jc Ac 9d", allowed: "Kc Jc Ac", tip: "Jc" }), ["risk_points", "spare", "lowest_over_partner"], "nothing lower of clubs stays");
+  assert.deepEqual(which(partner, { ...between, trump: undefined, missing: { 1: "c", 2: "h", 3: "c" } }), ["feed_partner", "spare", "take_lead"], "Jef has no club, and there is no trump");
   // Now Lowie leads the ten of clubs, and Maria still has to play.
   const against = { table: "Tc", missing: { 2: "h", 3: "s" } };
   assert.deepEqual(which(partner, against), ["spare", "partner_to_come"], "a king is not little");
   assert.deepEqual(which(partner, { ...against, tip: "Jc" }), ["give_little", "cheapest", "spare", "partner_to_come"], "no allowed card is worth less");
   assert.deepEqual(which(partner, { ...against, ...withNine }), ["give_little", "cheapest", "spare"], "the nine has no points to risk");
+  assert.deepEqual(which(partner, { ...against, ...withNine, table: "7c" }), ["go_over", "spare"], "the nine takes the trick from Lowie");
   assert.deepEqual(which(partner, { ...against, trump: "d", missing: { 2: "hd", 3: "s" } }), ["spare"], "Maria has no trump to go over the ten");
   assert.deepEqual(which(partner, { ...against, table: "8c Tc", tip: "Jc" }), ["give_little", "cheapest", "spare"], "Maria has played");
   assert.deepEqual(which("manillen, you have to trump"), ["go_over", "spare"]);
   assert.deepEqual(which("manillen without trump, three on the table"), ["win_trick", "go_over", "spare"]);
+  assert.deepEqual(which("manillen without trump, three on the table", { table: "Js Ks 8h" }), ["feed_partner", "spare", "take_lead"], "Maria has the trick, and nobody plays after this");
+  assert.deepEqual(which("a troel"), ["spare", "cannot_win"], "Maria has the trick with the ace of spades");
+  assert.deepEqual(which("a troel", { tip: "4s" }), ["spare"], "the three is lower");
+  assert.deepEqual(which("a troel", { table: "Jd 5s", hand: "8s 7s 4s 3s Th 6h 4h 2h Kc 9c 7h", allowed: "8s 7s 4s 3s Th 6h 4h 2h Kc 9c 7h", missing: { 3: "d" }, fallen: "Ac Jc 6c 3c As 6d 5d 3d" }), ["spare", "save_high"], "a club would win it");
   assert.deepEqual(which("manillen, the last card"), ["no_choice"]);
   assert.deepEqual(which("wiezen, against two"), ["leave_to_partner", "spare", "save_high"], "Jef has the trick");
   assert.deepEqual(which("wiezen, against two", { tip: "Js" }), ["leave_to_partner", "spare"], "the jack is a high card itself");
   assert.deepEqual(which("wiezen, against two", { hand: "Ts 9s 4s 3s 2s 6c 4c 3c 7d 4d 5c", allowed: "Ts 9s 4s 3s 2s" }), ["leave_to_partner", "spare"], "there is no high card to save");
-  assert.deepEqual(which("wiezen, against two", { contract: { type: "alone", declarers: [1], target: 5, tricks: [0, 1, 1, 0] } }), ["spare", "save_high"], "Jef is on the other side, and cards have no points");
+  assert.deepEqual(which("wiezen, against two", { contract: { type: "alone", declarers: [1], target: 5, tricks: [0, 1, 1, 0] } }), ["spare", "save_high", "cannot_win"], "Jef is on the other side, and cards have no points");
+  assert.deepEqual(which("wiezen, against two", { table: "6s 5s 7s", tip: "9s" }), ["win_trick", "go_over", "spare"], "the nine takes the trick, whatever stays in the hand");
   assert.deepEqual(which("wiezen, with a partner"), ["go_over", "spare"]);
+  // Maria leads, and only Jef still has to play.
+  const alone = (declarer) => ({ table: "8d 3d", tip: "Kd", allowed: "Kd 9d 6d 2d", contract: { type: "alone", declarers: [declarer], target: 5, tricks: [1, 1, 1, 1] } });
+  assert.deepEqual(which("wiezen, with a partner", alone(1)), ["spare", "harder_to_beat"], "Jef may have the queen");
+  assert.deepEqual(which("wiezen, with a partner", alone(3)), ["spare"], "Jef is a partner now, and may have the ace");
 });
 
 test("a reason for a lead is about the card that is led", () => {
   const which = (name, change = {}) => REASONS.filter((reason) => changed(name, { ...change, reason }));
   const lead = "manillen, you lead";
   assert.deepEqual(which(lead), ["lead_trump", "lead_low", "spare"], "two trumps are higher than the queen");
-  assert.deepEqual(which(lead, { tip: "Ac" }), ["lead_trump", "lead_low", "spare", "lead_strong"], "only the ten is higher, and it is higher than the king too when that goes");
+  assert.deepEqual(which(lead, { tip: "Ac" }), ["lead_trump", "lead_low", "spare"], "the ten of diamonds is higher");
   assert.deepEqual(which(lead, { tip: "Td" }), ["lead_master", "spare"], "no card in the hand is better");
-  assert.deepEqual(which(lead, { tip: "As" }), ["lead_low", "spare", "lead_strong"], "no other spade stays to be the highest after the ten");
+  assert.deepEqual(which(lead, { tip: "As" }), ["lead_low", "spare"], "no other spade stays to be the highest after the ten");
+  const lone = { hand: "As 8h 7h Qc Qd Jd 9d 8d", allowed: "As 8h 7h Qc Qd Jd 9d 8d", tip: "As" };
+  assert.deepEqual(which(lead, lone), ["spare", "lead_strong"], "only the ten is higher, and it is the best of the hand");
+  assert.deepEqual(which(lead, { ...lone, trump: "s" }), ["lead_trump", "spare", "lead_strong"]);
+  assert.deepEqual(which(lead, { ...lone, trump: undefined }), ["spare", "lead_strong", "lead_lone"], "with a trump in the hand it could be trumped later");
+  assert.deepEqual(which(lead, { ...lone, trump: undefined, hand: "As 7s 7h Qc Qd Jd 9d 8d", allowed: "As 7s 7h Qc Qd Jd 9d 8d" }), ["spare", "lead_strong"], "another spade stays");
   const poor = { hand: "9s 8s 7s 9h 8h 7h Jd 9d", allowed: "9s 8s 7s 9h 8h 7h Jd 9d" };
   assert.deepEqual(which(lead, { ...poor, tip: "Jd" }), ["spare", "nothing_better"], "it is the best of the hand, and four diamonds are higher");
   assert.deepEqual(which(lead, { ...poor, tip: "9s" }), ["lead_low", "spare"], "the jack is better");

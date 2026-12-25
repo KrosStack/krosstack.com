@@ -10,12 +10,15 @@ const page = fileURLToPath(new URL("../src/kroskaart/", import.meta.url));
 
 const LANGUAGES = { nl: "values-nl", en: "values", fr: "values-fr" };
 const SEVERAL_PLAY = ["miserie", "open_miserie"];
+/** For this reason the app takes the sentence of another one. */
+const BORROWS = "lead_strong";
 const KEYS = [
   "manillen", "wiezen", "manillen_pitch", "wiezen_pitch", "share_question", "picture_teams", "open_hand",
   "you", "and", "ask_lead_with", "ask_follow", "ask_higher", "ask_trump", "ask_trump_higher", "ask_discard", "trump_word", "trump_is", "no_trump", "suit_spades", "suit_hearts", "suit_clubs", "suit_diamonds",
   "card_jack", "card_queen", "card_king", "card_ace", "rank_jack", "rank_queen", "rank_king", "rank_ace",
   "the_jack", "the_queen", "the_king", "the_ace", "the_number",
-  ...REASONS.map((reason) => `why_${reason}`), "why_keep", "why_lone", "why_bare", "why_keep_trump",
+  ...REASONS.filter((reason) => reason !== BORROWS).map((reason) => `why_${reason}`),
+  "why_keep", "why_lone", "why_bare", "why_keep_trump", "why_cannot_win_lone", "why_let_go_over", "why_let_take",
   ...CONTRACTS.filter((type) => !SEVERAL_PLAY.includes(type)).flatMap((type) => [`contract_${type}`, `contract_${type}_you`]),
   "contract_alone_she",
   ...SEVERAL_PLAY.flatMap((type) => ["one", "many", "you", "many_you"].map((who) => `contract_${type}_${who}`)),
