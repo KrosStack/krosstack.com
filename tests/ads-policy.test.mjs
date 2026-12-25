@@ -9,10 +9,9 @@ const POLICIES = { kroswoord: ["nl", "en"] };
 /** Who runs the ads, what somebody sees after a refusal, what is stored without consent, and what a reader can do about it. */
 const SENTENCES = {
   nl: [/Google regelt de (reclame|advertenties) in de app\./, /dan (kun|kan) je nog beperkte (reclame|advertenties) zien\./, /Google kan ook zonder je toestemming gegevens op je toestel bewaren en lezen/, /Je hebt het recht om daar bezwaar tegen te maken\./],
-  fr: [/Google gère les publicités dans l’application\./, /tu peux encore voir des publicités limitées\./, /Google peut aussi, sans ton consentement, conserver et lire des données sur ton appareil/, /Tu as le droit de t’y opposer\./],
   en: [/Google runs the ads in the app\./, /you may still see limited ads\./, /Google may also store and read data on your device without your consent/, /You have the right to object to this\./],
 };
-const UPDATED = { nl: "Laatst bijgewerkt op", fr: "Dernière mise à jour le", en: "Last updated on" };
+const UPDATED = { nl: "Laatst bijgewerkt op", en: "Last updated on" };
 
 /** The part of a policy in one language, with its line breaks as spaces. */
 function sectionOf(app, language) {
