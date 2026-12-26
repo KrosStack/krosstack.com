@@ -1,0 +1,43 @@
+---
+// The page of Te Gjyshi that opens today's hand. Whoever has no JavaScript, or comes on a day without a hand here, sees
+// what the app is.
+import TeGjyshi from "../layouts/TeGjyshi.astro";
+import { STORE_PAGES } from "../apps";
+import { onCloth } from "../tegjyshi/cards";
+import { COURTS } from "../tegjyshi/courts";
+import { HANDS } from "../tegjyshi/hands";
+import { HOME, NAME, TEXTS, homeOf, type Language } from "../tegjyshi/texts";
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const texts = TEXTS[language];
+const home = homeOf(language);
+const first = HANDS[0].date;
+const last = HANDS[HANDS.length - 1].date;
+const laid = onCloth(HOME.cards, (court) => COURTS[court]);
+---
+
+<TeGjyshi language={language} title={NAME} description={texts.about} game={HOME.game} picture={texts.handOfTheDay}>
+  <script slot="head" is:inline define:vars={{ first, last, home }}>
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+    if (today >= first && today <= last) location.replace(`${home}${today}/`);
+  </script>
+  <main>
+    <div class="rug">
+      <div class="room"><h1 class="title">{NAME}</h1></div>
+      <div class="border"><p>{texts.handOfTheDay}</p></div>
+    </div>
+    <div class="fringe"></div>
+    <div class="table">
+      <svg class="hand" viewBox={`0 0 ${laid.width} ${laid.height.toFixed(1)}`} aria-hidden="true" set:html={laid.svg} />
+      <div class="words">
+        <p>{texts.about}</p>
+        <a class="button" href={STORE_PAGES.tegjyshi}>{NAME} <small>{texts.onGooglePlay}</small></a>
+      </div>
+    </div>
+  </main>
+</TeGjyshi>
