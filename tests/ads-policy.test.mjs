@@ -1,0 +1,71 @@
+// What a privacy policy has to say about ads, in every language that it has. A language that loses one of these sentences
+// tells its readers something else than the others do.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+/** The languages of each policy that describes limited ads. */
+const POLICIES = { kroswoord: ["nl", "en"] };
+/** What somebody has to find in each language, in the order of the policy. The legal basis of limited ads and the right to object to it are one piece, as both words also stand elsewhere. */
+const SENTENCES = {
+  nl: {
+    "who runs the ads": /Google regelt de reclame in de app\./,
+    "what the advertising ID is for": /reclame-id van Android, een code die je toestel herkent<\/td><td>Reclame tonen, meten en op jou afstemmen, fraude tegengaan</,
+    // Google Play does not allow this one to serve ads.
+    "what the app set ID is for": /app set-id, een code die de apps van KrosStack op je toestel herkent<\/td><td>Statistiek, fraude tegengaan</,
+    "codes of an account": /andere codes, die horen bij een account waarmee je op je toestel bent aangemeld</,
+    "personal ads only with consent": /gebruiken gegevens zoals de reclame-id ook om reclame op jou af te stemmen\. Waar de app je toestemming vraagt, gebeurt dat alleen als je die geeft\./,
+    "where the data goes": /buiten de Europese Economische Ruimte worden verwerkt\./,
+    "ads after a refusal": /dan kun je nog beperkte reclame zien\..*Die is niet op jou afgestemd\./,
+    "the ad on the device": /De reclame zelf kan dan tijdelijk op je toestel bewaard worden\./,
+    "storage without consent": /Google kan ook zonder je toestemming gegevens op je toestel bewaren en lezen om fraude/,
+    "the basis of ads with consent": /is je toestemming, waar de app die vraagt \(artikel 6\.1\.a AVG\)\./,
+    "the basis of limited ads": /Beperkte reclame steunt op ons gerechtvaardigd belang [^.]*\(artikel 6\.1\.f AVG\)\. [^.]*\. Je hebt het recht om daar bezwaar tegen te maken\./,
+  },
+  en: {
+    "who runs the ads": /Google runs the ads in the app\./,
+    "what the advertising ID is for": /Android advertising ID, a code that recognises your device<\/td><td>Showing, measuring and personalising ads, fraud prevention</,
+    "what the app set ID is for": /app set ID, a code that recognises the apps of KrosStack on your device<\/td><td>Analytics, fraud prevention</,
+    "codes of an account": /other codes, which belong to an account that is signed in on your device</,
+    "personal ads only with consent": /use data such as the advertising ID to personalise ads\. Where the app asks for your consent, that only happens if you give it\./,
+    "where the data goes": /may be processed outside the European Economic Area\./,
+    "ads after a refusal": /you may still see limited ads\..*They are not personalised\./,
+    "the ad on the device": /The ad itself may then be kept on your device for a while\./,
+    "storage without consent": /Google may also store and read data on your device without your consent to detect fraud/,
+    "the basis of ads with consent": /is your consent, where the app asks for it \(article 6\.1\.a GDPR\)\./,
+    "the basis of limited ads": /Limited ads rely on our legitimate interest [^.]*\(article 6\.1\.f GDPR\)\. [^.]*\. You have the right to object to this\./,
+  },
+};
+const UPDATED = { nl: "Laatst bijgewerkt op", en: "Last updated on" };
+
+/** The part of a policy in one language, with its line breaks as spaces. */
+function sectionOf(app, language) {
+  const html = readFileSync(new URL(`../public/${app}/privacy/index.html`, import.meta.url), "utf8").replace(/\s+/g, " ");
+  return new RegExp(`<section id="${language}"[^>]*>.*?</section>`).exec(html)?.[0];
+}
+
+/** The date in a section as year, month and day. */
+function dateIn(section, language) {
+  const [, day, month, year] = new RegExp(`${UPDATED[language]} (\\d{1,2}) (\\p{L}+) (\\d{4})`, "u").exec(section) ?? [];
+  const months = Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat(language, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, index)));
+  return [Number(year), months.indexOf(month) + 1, Number(day)];
+}
+
+for (const [app, languages] of Object.entries(POLICIES)) {
+  test(`the policy of ${app} says the same about ads in every language`, () => {
+    const subjects = languages.map((language) => Object.keys(SENTENCES[language]));
+    assert.deepEqual(subjects, subjects.map(() => subjects[0]));
+    for (const language of languages) {
+      const section = sectionOf(app, language);
+      assert.ok(section, `${language} is there`);
+      for (const [subject, sentence] of Object.entries(SENTENCES[language])) assert.match(section, sentence, `${language}: ${subject}`);
+      assert.ok(section.includes(`href="https://support.google.com/admob/answer/10105530?hl=${language}"`), `${language} links to Google's explanation of limited ads`);
+    }
+  });
+
+  test(`the policy of ${app} has one date`, () => {
+    const dates = languages.map((language) => dateIn(sectionOf(app, language), language));
+    assert.ok(dates.flat().every((part) => part > 0), JSON.stringify(dates));
+    assert.deepEqual(dates, dates.map(() => dates[0]));
+  });
+}

@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
-import { APP_IDS, policyPath } from "../src/apps.ts";
+import { APP_IDS, POLICY_PAGES } from "../src/apps.ts";
 import { freePort } from "./free-port.mjs";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
@@ -86,7 +86,7 @@ after(() => {
 });
 
 test("pages, policies and the AdMob file answer", { skip }, async () => {
-  for (const path of ["/", "/nl/", "/privacy/", ...APP_IDS.map(policyPath), "/app-ads.txt"]) {
+  for (const path of ["/", "/nl/", "/privacy/", ...POLICY_PAGES, "/app-ads.txt"]) {
     assert.equal((await get(path)).status, 200, path);
   }
 });
@@ -103,21 +103,21 @@ test("the bare address of an app opens its own page, or else its card on the hom
   }
 });
 
-test("Te Gjyshi's policy opens in both languages, and the bare address of the app opens the homepage", { skip }, async () => {
-  for (const path of ["/tegjyshi/", "/tegjyshi/en/"]) {
-    assert.equal((await get(`${path}privacy/`)).status, 200, path);
-    assert.deepEqual(await get(path), { status: 302, location: "https://krosstack.com/" }, path);
-  }
-});
-
-test("the policy of Theorie Trainer B opens, and the bare address of the app opens the homepage", { skip }, async () => {
-  assert.equal((await get("/krostheory/privacy/")).status, 200);
-  assert.deepEqual(await get("/krostheory/"), { status: 302, location: "https://krosstack.com/" });
-});
-
 test("a shared puzzle opens, and a day without one opens KrosWoord's own page", { skip }, async () => {
   for (const path of ["/kroswoord/2026-12-24/", "/kroswoord/2026-12-24/preview.png"]) assert.equal((await get(path)).status, 200, path);
   assert.deepEqual(await get("/kroswoord/2099-01-01/"), { status: 302, location: "https://krosstack.com/kroswoord/" });
+});
+
+test("a shared question opens with its answers, and one without a page opens KrosTheory's own page", { skip }, async () => {
+  for (const path of ["/krostheory/", "/krostheory/privacy/", "/krostheory/voorrang-001/", "/krostheory/voorrang-001/b/", "/krostheory/voorrang-001/preview.jpg"]) assert.equal((await get(path)).status, 200, path);
+  for (const path of ["/krostheory/bestuurder-002/", "/Krostheory", "/KROSTHEORY/", "/krostheory/VOORRANG-001/"]) assert.deepEqual(await get(path), { status: 302, location: "https://krosstack.com/krostheory/" }, path);
+});
+
+test("a shared hand opens, and a day without one opens Te Gjyshi's own page in the same language", { skip }, async () => {
+  for (const home of ["/tegjyshi/", "/tegjyshi/en/"]) {
+    for (const path of [home, `${home}2026-12-23/`, `${home}2026-12-23/preview.jpg`, `${home}privacy/`]) assert.equal((await get(path)).status, 200, path);
+    assert.deepEqual(await get(`${home}2099-01-01/`), { status: 302, location: `https://krosstack.com${home}` }, home);
+  }
 });
 
 test("www. goes to the same page without it", { skip }, async () => {

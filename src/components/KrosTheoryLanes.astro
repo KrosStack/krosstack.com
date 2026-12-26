@@ -1,0 +1,59 @@
+---
+// The three answers as the lanes of a road, as in the app: numbers beside each other, sentences below each other. An
+// open lane leads to the page of its answer. After a choice the lanes only show what was right.
+import { LETTERS, numbersIn, pathOfQuestion, type Question } from "../krostheory/questions";
+
+interface Props {
+  question: Question;
+  chosen?: number;
+}
+
+const { question, chosen } = Astro.props;
+const numbers = numbersIn(question.answers);
+const lanes = question.answers.map((answer, i) => {
+  const mark = chosen === undefined ? "open" : i === question.right ? "right" : i === chosen ? "wrong" : "passed";
+  return { answer, letter: LETTERS[i], mark, word: mark === "right" ? "Juist" : mark === "wrong" ? "Fout" : "" };
+});
+---
+
+<ol class:list={["lanes", numbers ? "numbers" : "sentences"]}>
+  {
+    lanes.map(({ answer, letter, mark, word }, i) => {
+      const Lane = chosen === undefined ? "a" : "div";
+      return (
+        <li class={i === chosen ? "chosen" : undefined}>
+          <Lane class:list={["lane", mark]} href={chosen === undefined ? `${pathOfQuestion(question)}${letter}/` : undefined}>
+            <b class="letter">{letter.toUpperCase()}</b>
+            {numbers ? (
+              <span class="answer">
+                <b>{numbers[i].number}</b> {numbers[i].unit}
+              </span>
+            ) : (
+              <span class="answer">{answer}</span>
+            )}
+            {word && <b class="mark">{word}</b>}
+          </Lane>
+        </li>
+      );
+    })
+  }
+</ol>
+<script is:inline>
+  // The app mixes the answers, and puts its order behind the #: 201 has the third answer as A. This stands in the page and
+  // not in a file, so that the lanes are in that order before anybody sees them.
+  (() => {
+    const list = document.querySelector(".lanes");
+    const lanes = [...list.children];
+    const order = [...location.hash.slice(1)];
+    if ([...order].sort().join() !== [...lanes.keys()].join()) return;
+    order.forEach((which, place) => {
+      const lane = lanes[which];
+      lane.querySelector(".letter").textContent = "ABC"[place];
+      const link = lane.querySelector("a");
+      if (link) link.hash = location.hash;
+      list.append(lane);
+    });
+    list.dataset.order = location.hash;
+  })();
+  addEventListener("hashchange", () => location.reload());
+</script>

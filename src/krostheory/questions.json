@@ -1,0 +1,704 @@
+[
+  {
+    "id": "snelheid-001",
+    "short": "Vlaanderen, buiten de bebouwde kom, geen middenberm of bord. Hoe snel mag je?",
+    "full": "Je rijdt in Vlaanderen op een gewone weg zonder middenberm, buiten de bebouwde kom. Er staat geen snelheidsbord. Hoe snel mag je maximaal rijden?",
+    "answers": [
+      "70 km per uur",
+      "90 km per uur",
+      "50 km per uur"
+    ],
+    "right": 0,
+    "explanation": "Op een gewone weg zonder middenberm buiten de bebouwde kom is 70 in Vlaanderen het maximum als er geen bord staat.",
+    "source": "Wegcode art. 11.2 en 11.1 (Vlaams Gewest)"
+  },
+  {
+    "id": "snelheid-002",
+    "short": "Vlaanderen, bebouwde kom, geen snelheidsbord. Hoe snel mag je?",
+    "full": "Je rijdt in Vlaanderen een bebouwde kom binnen. Er staat geen snelheidsbord. Hoe snel mag je maximaal rijden?",
+    "answers": [
+      "30 km per uur",
+      "50 km per uur",
+      "20 km per uur"
+    ],
+    "right": 1,
+    "explanation": "Binnen de bebouwde kom is 50 in Vlaanderen het maximum, tenzij een bord iets anders zegt.",
+    "source": "Wegcode art. 11.1 (Vlaams Gewest) en 22bis"
+  },
+  {
+    "id": "snelheid-003",
+    "short": "Autosnelweg. Hoe snel mag een personenauto?",
+    "full": "Hoe snel mag je met een personenauto maximaal rijden op een autosnelweg?",
+    "answers": [
+      "130 km per uur",
+      "120 km per uur",
+      "100 km per uur"
+    ],
+    "right": 1,
+    "explanation": "Met een personenauto is 120 het maximum op de autosnelweg, tenzij een bord minder aangeeft.",
+    "source": "Wegcode art. 11.2"
+  },
+  {
+    "id": "snelheid-007",
+    "short": "Buiten de bebouwde kom in Vlaanderen, 2x2 rijstroken zonder middenberm of bord. Hoe snel mag je?",
+    "full": "Je rijdt in Vlaanderen buiten de bebouwde kom op een weg met twee rijstroken in elke richting. De rijrichtingen zijn enkel gescheiden door een witte streep en er staat geen snelheidsbord. Hoe snel mag je maximaal rijden?",
+    "answers": [
+      "90 km per uur",
+      "70 km per uur",
+      "120 km per uur"
+    ],
+    "right": 1,
+    "explanation": "Scheidt alleen een witte streep de rijrichtingen, dan is het in Vlaanderen buiten de bebouwde kom 70, tenzij een bord iets anders zegt.",
+    "source": "Wegcode art. 11.2, 1° tot 3° (Vlaams Gewest)"
+  },
+  {
+    "id": "snelheid-008",
+    "short": "Buiten de bebouwde kom, 2x2 rijstroken met middenberm, geen bord. Hoe snel mag je?",
+    "full": "Je rijdt buiten de bebouwde kom op een weg met twee rijstroken in elke richting. Een middenberm scheidt de rijrichtingen en er staat geen snelheidsbord. Hoe snel mag je met een personenauto maximaal rijden?",
+    "answers": [
+      "70 km per uur",
+      "90 km per uur",
+      "120 km per uur"
+    ],
+    "right": 2,
+    "explanation": "Met minstens twee rijstroken per richting en een middenberm ertussen mag je buiten de bebouwde kom 120, tenzij een bord minder aangeeft.",
+    "source": "Wegcode art. 11.2, 1° tot 3° (Vlaams Gewest)"
+  },
+  {
+    "id": "snelheid-009",
+    "short": "Vlaanderen, buiten de bebouwde kom, geen middenberm. Wanneer mag je hier 90?",
+    "full": "Wanneer mag je in Vlaanderen op een gewone weg zonder middenberm, buiten de bebouwde kom, 90 km per uur rijden?",
+    "answers": [
+      "Alleen als een snelheidsbord 90 km per uur aangeeft",
+      "Als de weg droog is en er weinig verkeer is",
+      "Zodra de weg twee rijstroken in elke richting heeft"
+    ],
+    "right": 0,
+    "explanation": "Op een gewone weg zonder middenberm buiten de bebouwde kom is het in Vlaanderen 70, tenzij een bord iets anders aangeeft, zoals 90.",
+    "source": "Wegcode art. 11.2, 2° en 3° (Vlaams Gewest)"
+  },
+  {
+    "id": "snelheid-010",
+    "short": "Autosnelweg, normaal verkeer. Wat is de laagste snelheid?",
+    "full": "Wat is op een autosnelweg de laagste snelheid waarmee je mag rijden als er geen lagere snelheid is opgelegd en het verkeer en het weer normaal zijn?",
+    "answers": [
+      "50 km per uur",
+      "60 km per uur",
+      "70 km per uur"
+    ],
+    "right": 2,
+    "explanation": "Op de autosnelweg rijd je minstens 70, tenzij een bord, het weer of het verkeer je trager doet rijden.",
+    "source": "Wegcode art. 21.2 en 11.2"
+  },
+  {
+    "id": "voorrang-001",
+    "short": "Geen borden of lichten. Wie mag eerst?",
+    "full": "Je nadert een kruispunt zonder verkeersborden of verkeerslichten. Van rechts komt een auto. Wie heeft voorrang?",
+    "answers": [
+      "Ik, want ik rijd rechtdoor",
+      "De auto die van rechts komt",
+      "Wie het eerst op het kruispunt is"
+    ],
+    "right": 1,
+    "explanation": "Op een kruispunt zonder borden, lichten of agent geef je voorrang aan wie van rechts komt. Dat hoeft niet als die uit een aardeweg of een pad komt, of in de verboden richting rijdt. Een tram heeft er altijd voorrang.",
+    "source": "Wegcode art. 12.3.1 en 12.1"
+  },
+  {
+    "id": "voorrang-002",
+    "short": "Rotonde met omgekeerde driehoek. Wat doe je?",
+    "full": "Je wilt een rotonde oprijden. Bij de ingang staat het bord met de omgekeerde driehoek. Wat moet je doen?",
+    "answers": [
+      "Voorrang geven aan wie op de rotonde rijdt",
+      "Stoppen, ook als er niemand aankomt",
+      "Doorrijden, ik kom van rechts"
+    ],
+    "right": 0,
+    "explanation": "De omgekeerde driehoek verplicht je voorrang te geven aan wie al op de rotonde rijdt.",
+    "source": "Wegcode art. 12.3.1, bord B1 en art. 2.39"
+  },
+  {
+    "id": "voorrang-007",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Je moet stoppen en voorrang verlenen",
+      "Je moet voorrang verlenen",
+      "Je hebt voorrang op het volgende kruispunt"
+    ],
+    "right": 1,
+    "explanation": "Bij de omgekeerde driehoek geef je voorrang aan de bestuurders op de weg die je oprijdt, tenzij lichten of een agent het verkeer regelen.",
+    "source": "Wegcode art. 67.3, bord B1 en art. 12.3.1"
+  },
+  {
+    "id": "voorrang-008",
+    "short": "Wat moet je doen bij dit bord?",
+    "full": "Wat moet je doen bij dit bord?",
+    "answers": [
+      "Stoppen en voorrang verlenen",
+      "Vertragen en voorrang verlenen",
+      "Stoppen, en daarna heb ik voorrang"
+    ],
+    "right": 0,
+    "explanation": "Bij dit bord stop je, ook op een lege weg, en geef je voorrang aan wie op de andere weg rijdt, tenzij lichten of een agent het verkeer regelen.",
+    "source": "Wegcode art. 12.3.1, 12.5 en 67.3, bord B5"
+  },
+  {
+    "id": "voorrang-009",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Einde van de voorrangsweg",
+      "Kruispunt met voorrang van rechts",
+      "Je rijdt op een voorrangsweg"
+    ],
+    "right": 2,
+    "explanation": "Je rijdt op een voorrangsweg: wie uit een zijweg komt, moet jou voorrang geven.",
+    "source": "Wegcode art. 67.3, borden B9 en B11"
+  },
+  {
+    "id": "voorrang-010",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Einde van de voorrangsweg",
+      "Verboden toegang",
+      "Begin van een voorrangsweg"
+    ],
+    "right": 0,
+    "explanation": "Hier eindigt de voorrangsweg: op de volgende kruispunten geldt de voorrang van rechts, tenzij een bord iets anders zegt.",
+    "source": "Wegcode art. 67.3, bord B11, en art. 12.3.1"
+  },
+  {
+    "id": "voorrang-011",
+    "short": "Je nadert een kruispunt en ziet dit bord. Wat betekent het?",
+    "full": "Je nadert een kruispunt en ziet dit bord. Wat betekent het?",
+    "answers": [
+      "Ik moet voorrang verlenen aan verkeer van rechts",
+      "Ik heb voorrang op het volgende kruispunt",
+      "De zijweg is een doodlopende straat"
+    ],
+    "right": 1,
+    "explanation": "Op het volgende kruispunt heb jij voorrang, ook op wie van rechts komt.",
+    "source": "Wegcode art. 67.2 en 67.3, borden B15 en B17"
+  },
+  {
+    "id": "inhalen-001",
+    "short": "Buiten de bebouwde kom. Hoeveel afstand laat je minstens tot de fietser?",
+    "full": "Je haalt buiten de bebouwde kom een fietser in. Hoeveel zijdelingse afstand moet je minstens laten?",
+    "answers": [
+      "1 meter",
+      "0,5 meter",
+      "1,5 meter"
+    ],
+    "right": 2,
+    "explanation": "Buiten de bebouwde kom laat je minstens 1,5 meter tussen je auto en een fietser.",
+    "source": "Wegcode art. 40ter"
+  },
+  {
+    "id": "inhalen-002",
+    "short": "De top van een helling, je ziet niet wat komt. De tractor links inhalen?",
+    "full": "Je rijdt op een weg met twee rijstroken en een onderbroken streep in het midden, en nadert de top van een helling. Je ziet niet of er tegenliggers aankomen. Mag je de tractor voor je links inhalen?",
+    "answers": [
+      "Ja, als ik voldoende snel inhaal",
+      "Nee, inhalen is hier verboden",
+      "Nee, tenzij ik eerst claxonneer"
+    ],
+    "right": 1,
+    "explanation": "Zie je vlak voor een top niet ver genoeg, dan blijf je op een weg met twee rijstroken achter de auto of tractor voor je.",
+    "source": "Wegcode art. 17.1 en 17.2, 3°"
+  },
+  {
+    "id": "inhalen-005",
+    "short": "Langs welke kant haal je normaal in?",
+    "full": "Langs welke kant haal je normaal een ander voertuig in?",
+    "answers": [
+      "Rechts",
+      "Links",
+      "Waar plaats is"
+    ],
+    "right": 1,
+    "explanation": "Inhalen doe je links, maar rechts bij wie aangeeft dat hij links wil afslaan of parkeren en al links rijdt, en normaal ook bij een tram op de rijbaan.",
+    "source": "Wegcode art. 16.3 en 16.9"
+  },
+  {
+    "id": "inhalen-006",
+    "short": "De rode auto slaat links af. Langs welke kant haal je hem in?",
+    "full": "De auto voor je heeft zijn linker richtingaanwijzer aan en staat links voorgesorteerd om af te slaan. Langs welke kant haal je hem in?",
+    "answers": [
+      "Rechts",
+      "Links",
+      "Ik mag hem niet inhalen"
+    ],
+    "right": 0,
+    "explanation": "Wie links aangeeft en al naar links is gegaan om af te slaan, haal je rechts in.",
+    "source": "Wegcode art. 16.3"
+  },
+  {
+    "id": "inhalen-007",
+    "short": "Je kruist een tegenligger. Aan welke kant rijd je?",
+    "full": "Je kruist een tegenligger. Aan welke kant van de weg rijd je?",
+    "answers": [
+      "Links",
+      "In het midden, tot de tegenligger dichtbij is",
+      "Rechts"
+    ],
+    "right": 2,
+    "explanation": "Kruisen doe je rechts: jij houdt rechts en de tegenligger rijdt links van jou voorbij.",
+    "source": "Wegcode art. 15.1 en 15.2"
+  },
+  {
+    "id": "inhalen-008",
+    "short": "Je rijdt langs geparkeerde auto's. Is dat inhalen?",
+    "full": "Je rijdt langs een rij geparkeerde auto's. Is dat inhalen volgens de wegcode?",
+    "answers": [
+      "Nee, want die auto's staan stil",
+      "Ja, elk voertuig dat je voorbijrijdt, haal je in",
+      "Alleen als je daarvoor van rijstrook verandert"
+    ],
+    "right": 0,
+    "explanation": "Langs geparkeerde auto's rijden is geen inhalen, want zij staan stil.",
+    "source": "Wegcode art. 16.1"
+  },
+  {
+    "id": "inhalen-009",
+    "short": "De rode auto haalt je in. Wat moet je doen?",
+    "full": "Een auto begint je links in te halen. Wat moet je doen?",
+    "answers": [
+      "Midden in mijn rijstrook blijven en mijn snelheid houden",
+      "Versnellen, zodat hij weer achter mij aansluit",
+      "Zo ver mogelijk rechts houden en niet versnellen"
+    ],
+    "right": 2,
+    "explanation": "Word je links ingehaald, dan ga je zo ver mogelijk naar rechts en versnel je niet.",
+    "source": "Wegcode art. 16.7"
+  },
+  {
+    "id": "parkeren-001",
+    "short": "Hoe ver vóór het zebrapad parkeer je minstens op de rijbaan?",
+    "full": "Hoe ver voor een oversteekplaats voor voetgangers moet je minstens blijven als je je auto op de rijbaan parkeert?",
+    "answers": [
+      "15 meter",
+      "5 meter",
+      "10 meter"
+    ],
+    "right": 1,
+    "explanation": "Op de rijbaan mag je in de laatste 5 meter voor een zebrapad niet parkeren en ook niet stilstaan.",
+    "source": "Wegcode art. 24, 4° en 25.1, 2°"
+  },
+  {
+    "id": "parkeren-002",
+    "short": "Hoe ver van een haltebord parkeer je minstens?",
+    "full": "Hoe ver van het bord van een bushalte moet je minstens blijven als je parkeert?",
+    "answers": [
+      "5 meter",
+      "15 meter",
+      "10 meter"
+    ],
+    "right": 1,
+    "explanation": "Bij een bushalte parkeer je niet op minder dan 15 meter voor of na het bord, zodat de bus aan de halte kan.",
+    "source": "Wegcode art. 25.1, 2° en art. 24"
+  },
+  {
+    "id": "parkeren-005",
+    "short": "Je wacht vijf minuten op iemand die brood koopt. Sta je stil of ben je geparkeerd?",
+    "full": "Je stopt voor de bakker en blijft in de auto zitten terwijl je passagier brood koopt. Dat duurt vijf minuten. Sta je stil of ben je geparkeerd?",
+    "answers": [
+      "Ik sta stil zolang ik achter het stuur zit",
+      "Ik ben geparkeerd",
+      "Ik sta stil zolang de motor draait"
+    ],
+    "right": 1,
+    "explanation": "Blijf je langer staan dan nodig is om iemand te laten in- of uitstappen of om te laden of te lossen, dan ben je geparkeerd.",
+    "source": "Wegcode art. 2.22 en 2.23"
+  },
+  {
+    "id": "parkeren-006",
+    "short": "Iemand stapt uit en jij rijdt meteen weg. Wat is dat?",
+    "full": "Je laat iemand uitstappen en rijdt meteen weer weg. Wat is dat volgens de wegcode?",
+    "answers": [
+      "Stilstaan",
+      "Parkeren",
+      "Een manoeuvre"
+    ],
+    "right": 0,
+    "explanation": "Je staat stil zolang je niet langer blijft dan nodig is om iemand te laten in- of uitstappen of om te laden of te lossen.",
+    "source": "Wegcode art. 2.22 en 2.23"
+  },
+  {
+    "id": "parkeren-007",
+    "short": "Je laadt je auto op aan een laadpaal. Hoe beschouwt de wegcode dat?",
+    "full": "Je laadt je elektrische auto op aan een laadpaal langs de straat. Hoe beschouwt de wegcode dat?",
+    "answers": [
+      "Als stilstaan",
+      "Als een technische stop, los van de parkeerregels",
+      "Als parkeren"
+    ],
+    "right": 2,
+    "explanation": "De wegcode noemt opladen uitdrukkelijk parkeren, dus mag je je auto alleen opladen waar je mag parkeren.",
+    "source": "Wegcode art. 2.23"
+  },
+  {
+    "id": "parkeren-008",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Parkeren verboden, stilstaan mag",
+      "Stilstaan en parkeren verboden",
+      "Verboden toegang"
+    ],
+    "right": 0,
+    "explanation": "Bij dit bord mag je niet parkeren, maar even stilstaan om iemand te laten uitstappen of om goederen te laden mag wel.",
+    "source": "Wegcode art. 70.2.1, bord E1, en art. 2.22"
+  },
+  {
+    "id": "parkeren-009",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Parkeerverbod",
+      "Stilstaan en parkeren verboden",
+      "Einde van het parkeerverbod"
+    ],
+    "right": 1,
+    "explanation": "Bij dit bord mag je zelfs niet even stoppen om iemand te laten uitstappen.",
+    "source": "Wegcode art. 70.2.1, borden E3 en E1"
+  },
+  {
+    "id": "borden-001",
+    "short": "Het licht springt op rood. Wat moet je doen?",
+    "full": "Het verkeerslicht springt op rood. Wat moet je doen?",
+    "answers": [
+      "Stoppen, ook als er niemand aankomt",
+      "Doorrijden als er geen ander verkeer is",
+      "Stoppen, en doorrijden als er niemand komt"
+    ],
+    "right": 0,
+    "explanation": "Bij rood stop je voor de streep of het licht, en met een extra groene pijl mag je die kant op als je de anderen laat voorgaan.",
+    "source": "Wegcode art. 61.1; KB graden art. 3"
+  },
+  {
+    "id": "borden-002",
+    "short": "Het licht springt op oranje. Wat moet je doen?",
+    "full": "Het verkeerslicht springt op oranje terwijl je het nadert. Wat moet je doen?",
+    "answers": [
+      "Versnellen om nog door te rijden voor het rood wordt",
+      "Stoppen, tenzij dat niet meer veilig kan",
+      "Doorrijden, oranje is een waarschuwing"
+    ],
+    "right": 1,
+    "explanation": "Bij vast oranje stop je. Kan dat niet meer veilig, dan rijd je door zonder iemand in gevaar te brengen.",
+    "source": "Wegcode art. 61.1"
+  },
+  {
+    "id": "borden-005",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Verboden richting voor iedere bestuurder",
+      "Verboden toegang in beide richtingen",
+      "Stilstaan en parkeren verboden"
+    ],
+    "right": 0,
+    "explanation": "Geen enkele bestuurder mag de straat in deze richting inrijden, tenzij een onderbord bijvoorbeeld fietsers toelaat.",
+    "source": "Wegcode art. 68.3, bord C1"
+  },
+  {
+    "id": "borden-006",
+    "short": "Speelstraat. Je hebt er geen woning, garage of vergunning. Mag je er met de auto door?",
+    "full": "Een hek met dit bord en het onderbord \"speelstraat\" sluit de straat af. Je woont er niet en je hebt er geen garage en geen vergunning. Mag je er met de auto door?",
+    "answers": [
+      "Ja, stapvoets",
+      "Nee, ook niet als er geen kinderen spelen",
+      "Alleen om er kort te parkeren"
+    ],
+    "right": 1,
+    "explanation": "In een speelstraat mag je met de auto alleen als je er woont, er je garage hebt of een vergunning hebt.",
+    "source": "Wegcode art. 22septies en 2.36"
+  },
+  {
+    "id": "borden-007",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Verboden toegang voor alle voertuigen, ook voor fietsen en motorfietsen",
+      "Verboden in te halen",
+      "Verboden toegang voor motorvoertuigen met meer dan twee wielen"
+    ],
+    "right": 2,
+    "explanation": "Auto's en andere motorvoertuigen met meer dan twee wielen mogen er niet in, en motorfietsen met zijspan ook niet.",
+    "source": "Wegcode art. 68.3, borden C5 en C3"
+  },
+  {
+    "id": "borden-008",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Verboden toegang voor fietsers",
+      "Verplicht fietspad",
+      "Opgelet, overstekende fietsers"
+    ],
+    "right": 0,
+    "explanation": "Dit ronde bord met rode rand is een verbod: fietsers mogen hier niet in.",
+    "source": "Wegcode art. 68.3, bord C11, art. 69.3, bord D7 en art. 66.4, bord A25"
+  },
+  {
+    "id": "borden-009",
+    "short": "Wat betekent dit bord?",
+    "full": "Wat betekent dit bord?",
+    "answers": [
+      "Oversteekplaats voor voetgangers",
+      "Verboden toegang voor voetgangers",
+      "Verplichte weg voor voetgangers"
+    ],
+    "right": 1,
+    "explanation": "Dit ronde bord met rode rand is een verbod: voetgangers mogen hier niet in.",
+    "source": "Wegcode art. 68.3, bord C19 en art. 69.3, bord D11"
+  },
+  {
+    "id": "weggebruiker-001",
+    "short": "Een voetganger wil over een zebrapad zonder lichten. Wat moet je doen?",
+    "full": "Een voetganger staat op het punt een oversteekplaats voor voetgangers zonder verkeerslichten over te steken. Wat moet je doen?",
+    "answers": [
+      "Doorrijden, de voetganger staat nog op het trottoir",
+      "Voorrang verlenen en met matige snelheid naderen",
+      "Vertragen en vóór de voetganger doorrijden"
+    ],
+    "right": 1,
+    "explanation": "Een zebrapad zonder lichten nader je met matige snelheid, en wie op het punt staat over te steken, heeft al voorrang.",
+    "source": "Wegcode art. 40.4.2"
+  },
+  {
+    "id": "weggebruiker-002",
+    "short": "Jij slaat rechts af, de fietser naast je rijdt rechtdoor. Wie mag eerst?",
+    "full": "Je slaat rechts af. Naast je rijdt een fietser op het fietspad die rechtdoor wil. Wie mag eerst?",
+    "answers": [
+      "De fietser, want hij rijdt rechtdoor",
+      "Ik, als ik mijn richtingaanwijzer gebruik",
+      "Wie het eerst aan de hoek is"
+    ],
+    "right": 0,
+    "explanation": "Sla je af, dan laat je eerst de fietser voorgaan die op het fietspad naast je rechtdoor rijdt.",
+    "source": "Wegcode art. 19.4 en 13"
+  },
+  {
+    "id": "weggebruiker-004",
+    "short": "Groen, en er steekt iemand over. Wat doe je?",
+    "full": "Het verkeerslicht springt voor jou op groen. Een voetganger die bij groen begon over te steken, is nog op de rijbaan. Wat doe je?",
+    "answers": [
+      "Ik rijd door, ik heb groen",
+      "Ik laat hem rustig verder oversteken",
+      "Ik rijd traag voor hem langs"
+    ],
+    "right": 1,
+    "explanation": "Wie bij groen begon over te steken, mag gewoon verder tot de overkant, ook als jij intussen groen krijgt.",
+    "source": "Wegcode art. 40.4.1"
+  },
+  {
+    "id": "weggebruiker-005",
+    "short": "File, en je komt aan een zebrapad. Wat doe je?",
+    "full": "Er is file en je zou op het zebrapad tot stilstand komen. Wat doe je?",
+    "answers": [
+      "Ik wacht voor het zebrapad tot er erachter plaats is",
+      "Ik rijd het zebrapad op, voetgangers kunnen eromheen",
+      "Ik rijd het zebrapad op als er niemand te zien is"
+    ],
+    "right": 0,
+    "explanation": "Zou je door de file op het zebrapad moeten stoppen, dan wacht je ervoor, ook als je geen voetganger ziet.",
+    "source": "Wegcode art. 40.5"
+  },
+  {
+    "id": "weggebruiker-006",
+    "short": "Binnen de bebouwde kom. Hoeveel afstand laat je minstens tot de voetganger?",
+    "full": "Een voetganger loopt op de rijbaan omdat er geen trottoir of berm is, binnen de bebouwde kom. Hoeveel zijdelingse afstand laat je minstens?",
+    "answers": [
+      "50 centimeter",
+      "2 meter",
+      "1 meter"
+    ],
+    "right": 2,
+    "explanation": "In de bebouwde kom laat je minstens 1 meter tussen je auto en een voetganger op de rijbaan. Is de straat daarvoor te smal, dan rijd je hoogstens stapvoets en stop je zo nodig.",
+    "source": "Wegcode art. 40.7"
+  },
+  {
+    "id": "weggebruiker-007",
+    "short": "Voetganger op de rijbaan, te smal voor genoeg afstand. Wat doe je?",
+    "full": "Je kunt de minimale zijdelingse afstand tot een voetganger op de rijbaan niet laten omdat de straat te smal is. Wat doe je?",
+    "answers": [
+      "Ik rijd met 30 km per uur voorbij",
+      "Ik rijd stapvoets en stop zo nodig",
+      "Ik rijd voorbij zodra de voetganger mij gezien heeft"
+    ],
+    "right": 1,
+    "explanation": "Is er te weinig plaats voor de minimumafstand tot een voetganger, dan rijd je hoogstens stapvoets en stop je zo nodig.",
+    "source": "Wegcode art. 40.7"
+  },
+  {
+    "id": "weggebruiker-008",
+    "short": "In de bebouwde kom moeten voetgangers om de container heen. Er is plaats genoeg. Hoeveel ruimte laat je minstens langs de container?",
+    "full": "In de bebouwde kom staat een container op het trottoir. Voetgangers moeten eromheen, over de rijbaan. Er is plaats genoeg. Hoeveel ruimte laat je minstens tussen je auto en de container?",
+    "answers": [
+      "1 meter",
+      "0,5 meter",
+      "2 meter"
+    ],
+    "right": 0,
+    "explanation": "Langs zo'n hindernis laat je minstens 1 meter vrij. Is daar geen plaats voor en loopt er iemand, dan rijd je hoogstens stapvoets.",
+    "source": "Wegcode art. 40.6 en 40.7"
+  },
+  {
+    "id": "snelweg-001",
+    "short": "Autosnelweg: je hebt je afrit gemist. Wat mag je doen?",
+    "full": "Je hebt op de autosnelweg je afrit gemist. Wat mag je doen?",
+    "answers": [
+      "Achteruitrijden over de pechstrook tot aan de afrit",
+      "Verder rijden tot de volgende afrit",
+      "Keren via een doorsteek in de middenberm"
+    ],
+    "right": 1,
+    "explanation": "Achteruitrijden en keren zijn op de autosnelweg verboden, dus rijd je door tot de volgende afrit.",
+    "source": "Wegcode art. 21.4; KB graden art. 4"
+  },
+  {
+    "id": "snelweg-002",
+    "short": "File op de autosnelweg. Wat moet je doen?",
+    "full": "Op de autosnelweg ontstaat een file op twee rijstroken. Wat moet je doen?",
+    "answers": [
+      "Een vrije strook maken voor de hulpdiensten",
+      "Op de pechstrook gaan rijden",
+      "Zo dicht mogelijk bij mijn voorligger aansluiten"
+    ],
+    "right": 0,
+    "explanation": "Bij file op twee rijstroken gaat wie links rijdt uiterst links en wie rechts rijdt uiterst rechts, met een vrije strook ertussen.",
+    "source": "Wegcode art. 9.8, 1° en 9.7"
+  },
+  {
+    "id": "snelweg-004",
+    "short": "Wie mag niet op de autosnelweg?",
+    "full": "Wie mag niet op de autosnelweg rijden?",
+    "answers": [
+      "Een motorfiets",
+      "Een bromfiets",
+      "Een bestelwagen"
+    ],
+    "right": 1,
+    "explanation": "Een bromfiets mag nooit op de autosnelweg, ook klasse B niet.",
+    "source": "Wegcode art. 21.1 en 2.17"
+  },
+  {
+    "id": "snelweg-005",
+    "short": "Hoe snel moet een voertuig minstens kunnen rijden om de autosnelweg op te mogen?",
+    "full": "Welke snelheid moet een voertuig op een vlakke weg minstens kunnen halen om op de autosnelweg toegelaten te zijn?",
+    "answers": [
+      "80 km per uur",
+      "90 km per uur",
+      "70 km per uur"
+    ],
+    "right": 2,
+    "explanation": "Een voertuig dat op een vlakke weg geen 70 km per uur haalt, mag de autosnelweg niet op.",
+    "source": "Wegcode art. 21.1"
+  },
+  {
+    "id": "snelweg-006",
+    "short": "Afrit gemist. Mag je door de opening in de middenberm keren?",
+    "full": "Je bent op de autosnelweg je afrit voorbijgereden en ziet verderop een opening in de middenberm voor de hulpdiensten. Mag je daar keren?",
+    "answers": [
+      "Nee, dat is altijd verboden",
+      "Ja, als er geen verkeer aankomt",
+      "Alleen nadat ik de politie heb gebeld"
+    ],
+    "right": 0,
+    "explanation": "Op de autosnelweg mag je nooit keren, en de openingen in de middenberm mag je niet gebruiken.",
+    "source": "Wegcode art. 21.4"
+  },
+  {
+    "id": "snelweg-007",
+    "short": "Autosnelweg. Mag je hier stoppen om te telefoneren of te rusten?",
+    "full": "Mag je op de pechstrook van de autosnelweg stoppen om te telefoneren of even te rusten?",
+    "answers": [
+      "Ja, daarvoor dient de pechstrook",
+      "Nee, tenzij het hoogstens tien minuten duurt",
+      "Nee, dat mag alleen op een aangeduide parking"
+    ],
+    "right": 2,
+    "explanation": "De pechstrook is er voor noodgevallen zoals pech, dus om te bellen of te rusten rijd je naar een parking met bord E9a.",
+    "source": "Wegcode art. 21.4, 4°"
+  },
+  {
+    "id": "snelweg-008",
+    "short": "File. Mag je via de pechstrook naar de afrit?",
+    "full": "Er is file op de autosnelweg. Mag je over de pechstrook naar de volgende afrit rijden?",
+    "answers": [
+      "Ja, als de afrit minder dan 500 meter ver is",
+      "Nee, rijden op de pechstrook is verboden",
+      "Alleen met een motorfiets"
+    ],
+    "right": 1,
+    "explanation": "Op de pechstrook mag je niet rijden, want ze blijft vrij voor onder meer hulpdiensten.",
+    "source": "Wegcode art. 9.7"
+  },
+  {
+    "id": "bestuurder-001",
+    "short": "Je wacht in de file. Mag je je telefoon vastnemen om op te nemen?",
+    "full": "Je wacht in de file en je telefoon gaat. Mag je de telefoon in je hand nemen om op te nemen?",
+    "answers": [
+      "Ja, want ik sta stil",
+      "Nee, wachten in de file telt niet als stilstaan",
+      "Ja, als het gesprek kort is en de file niet beweegt"
+    ],
+    "right": 1,
+    "explanation": "Je gsm vastnemen mag pas als je geparkeerd staat, of stilstaat om iemand te laten in- of uitstappen of om te laden of te lossen.",
+    "source": "Wegcode art. 8.4, 2.22 en 2.23"
+  },
+  {
+    "id": "bestuurder-006",
+    "short": "Gsm in een houder op het dashboard. Mag je al rijdend navigeren?",
+    "full": "Je gsm zit in een houder die aan het dashboard is bevestigd. Mag je hem tijdens het rijden gebruiken om te navigeren?",
+    "answers": [
+      "Ja, omdat hij in een gsm-houder aan de auto vastzit",
+      "Nee, een gsm gebruiken is tijdens het rijden verboden",
+      "Alleen als een passagier hem bedient"
+    ],
+    "right": 0,
+    "explanation": "Een gsm in een gsm-houder die aan de auto vastzit, mag je gebruiken zolang je de auto onder controle houdt.",
+    "source": "Wegcode art. 8.4 en 8.3"
+  },
+  {
+    "id": "bestuurder-007",
+    "short": "Je wacht voor rood en leest een bericht op je schoot. Mag dat?",
+    "full": "Je wacht voor een rood licht en legt je gsm op je schoot om een bericht te lezen. Mag dat?",
+    "answers": [
+      "Ja, want je staat stil zolang het licht rood is",
+      "Ja, zolang je hem niet vasthoudt",
+      "Nee, wachten voor rood hoort bij het rijden"
+    ],
+    "right": 2,
+    "explanation": "Terwijl je rijdt of voor rood wacht, mag je een gsm alleen gebruiken als hij in een gsm-houder aan de auto vastzit.",
+    "source": "Wegcode art. 8.4, 2.22 en 2.23"
+  },
+  {
+    "id": "bestuurder-009",
+    "short": "Het schemert en je ziet nog maar 150 meter ver. Welke lichten gebruik je?",
+    "full": "Het begint te schemeren en je ziet nog maar ongeveer 150 meter ver. Welke lichten gebruik je met de auto?",
+    "answers": [
+      "Alleen de standlichten",
+      "Geen, het is nog niet helemaal donker",
+      "De dim- of grootlichten en de achterlichten"
+    ],
+    "right": 2,
+    "explanation": "Van valavond tot ochtend, en altijd als je geen 200 meter ver ziet, moeten je dimlichten of grootlichten en je achterlichten aan.",
+    "source": "Wegcode art. 30 en 30.1"
+  },
+  {
+    "id": "bestuurder-019",
+    "short": "Wie moet de gordel dragen?",
+    "full": "Wie moet in een personenauto de veiligheidsgordel dragen?",
+    "answers": [
+      "Iedereen, op elke plaats met een gordel",
+      "Wie vooraan zit, achterin hoeft het niet",
+      "Kinderen overal, volwassenen enkel vooraan"
+    ],
+    "right": 0,
+    "explanation": "Op elke plaats met een gordel moet je die dragen, vooraan en achterin. De bestuurder mag hem losmaken om achteruit te rijden.",
+    "source": "Wegcode art. 35.1.1 en 35.2.1"
+  }
+]
