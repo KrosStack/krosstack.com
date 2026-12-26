@@ -55,14 +55,14 @@
 .lime {
   background: #d7f04b;
 }
-.felt {
+.sky {
+  background: #8ec6e6;
+}
+.brick {
   --focus: var(--yellow);
   --dot: var(--white);
-  background: #17624b;
+  background: #cf3f2e;
   color: var(--white);
-}
-.amber {
-  background: #f4b942;
 }
 .asphalt {
   --focus: var(--yellow);

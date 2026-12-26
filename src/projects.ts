@@ -11,8 +11,8 @@ export type Device = "desktop" | "phone" | "watch";
 export type Moment =
   | ("top" | "services" | "before-after" | "work")
   | ("setup" | "match" | "match-point" | "result")
-  | ("menu" | "bid" | "play" | "score")
-  | ("puzzle" | "solved" | "stats")
+  | ("menu" | "bid" | "play")
+  | ("puzzle" | "solved" | "calendar")
   | ("question" | "answer" | "topics")
   | ("table" | "hint" | "dare");
 
@@ -29,7 +29,7 @@ export interface Project {
   name: string;
   /** Where the project can be opened. */
   link: string;
-  colour: "gold" | "lime" | "felt" | "amber" | "asphalt" | "petrol" | "blue";
+  colour: "gold" | "lime" | "sky" | "brick" | "asphalt" | "petrol" | "blue";
   /** Two of these in a row share it. */
   half?: true;
   /** The app whose privacy policy belongs to this project. */
@@ -47,14 +47,14 @@ export const PROJECTS: Record<ProjectId, Project> = {
   kroskaart: {
     name: "KrosKaart",
     link: STORE_PAGES.kroskaart,
-    colour: "felt",
+    colour: "sky",
     half: true,
     app: "kroskaart",
   },
   kroswoord: {
     name: "KrosWoord",
     link: STORE_PAGES.kroswoord,
-    colour: "amber",
+    colour: "brick",
     half: true,
     app: "kroswoord",
   },
@@ -78,8 +78,8 @@ export const PROJECTS: Record<ProjectId, Project> = {
 export const SHOWCASES = {
   dsdent: { devices: ["desktop", "phone"], moments: ["top", "services", "before-after", "work"], first: "top" },
   kroscourt: { devices: ["phone", "watch"], moments: ["setup", "match", "match-point", "result"], first: "match-point" },
-  kroskaart: { devices: ["phone"], moments: ["menu", "bid", "play", "score"], first: "play" },
-  kroswoord: { devices: ["phone"], moments: ["menu", "puzzle", "solved", "stats"], first: "puzzle", onlyIn: "nl" },
+  kroskaart: { devices: ["phone"], moments: ["menu", "bid", "play", "result"], first: "menu" },
+  kroswoord: { devices: ["phone"], moments: ["puzzle", "hint", "solved", "calendar"], first: "puzzle", onlyIn: "nl" },
   krostheory: { devices: ["phone"], moments: ["question", "answer", "topics", "result"], first: "question", onlyIn: "nl" },
   tegjyshi: { devices: ["phone"], moments: ["menu", "table", "hint", "dare"], first: "menu", onlyIn: "en" },
 } as const satisfies Partial<Record<ProjectId, Showcase>>;
