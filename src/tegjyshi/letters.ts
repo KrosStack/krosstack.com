@@ -1,4 +1,4 @@
-// Letters as shapes, for the corners of the cards and for the preview, where no font can be loaded.
+// Letters as shapes, for the preview, where no font can be loaded.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { create, type Font } from "fontkitten";
@@ -20,17 +20,13 @@ interface Line {
   size: number;
   fill: string;
   isCentred?: boolean;
-  /** The line is pressed together when it would be wider than this. */
-  widest?: number;
 }
 
 /** How wide a text is at size 1. */
 export const widthOf = (text: string) => [...text].reduce((sum, letter) => sum + font.glyphForCodePoint(letter.codePointAt(0) ?? 0).advanceWidth, 0) / font.unitsPerEm;
 
 /** One line of text as a path. */
-export function line({ text, x, baseline, size, fill, isCentred = false, widest = Infinity }: Line): string {
-  const width = widthOf(text) * size;
-  const press = Math.min(1, widest / width);
+export function line({ text, x, baseline, size, fill, isCentred = false }: Line): string {
   const scale = size / font.unitsPerEm;
   let at = 0;
   const glyphs = [...text].map((letter) => {
@@ -41,6 +37,6 @@ export function line({ text, x, baseline, size, fill, isCentred = false, widest 
     at += glyph.advanceWidth;
     return shape;
   });
-  const left = isCentred ? x - (width * press) / 2 : x;
-  return `<g fill="${fill}" transform="translate(${left} ${baseline}) scale(${scale * press} ${-scale})">${glyphs.join("")}</g>`;
+  const left = isCentred ? x - (widthOf(text) * size) / 2 : x;
+  return `<g fill="${fill}" transform="translate(${left} ${baseline}) scale(${scale} ${-scale})">${glyphs.join("")}</g>`;
 }

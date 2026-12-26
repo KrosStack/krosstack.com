@@ -4,7 +4,7 @@
 import TeGjyshi from "../layouts/TeGjyshi.astro";
 import { STORE_PAGES } from "../apps";
 import { onCloth } from "../tegjyshi/cards";
-import { COURTS } from "../tegjyshi/courts";
+import { faceOf } from "../tegjyshi/faces";
 import { HANDS } from "../tegjyshi/hands";
 import { HOME, NAME, TEXTS, homeOf, type Language } from "../tegjyshi/texts";
 
@@ -17,7 +17,7 @@ const texts = TEXTS[language];
 const home = homeOf(language);
 const first = HANDS[0].date;
 const last = HANDS[HANDS.length - 1].date;
-const laid = onCloth(HOME.cards, (court) => COURTS[court]);
+const laid = onCloth(HOME.cards, faceOf);
 ---
 
 <TeGjyshi language={language} title={NAME} description={texts.about} game={HOME.game} picture={texts.handOfTheDay}>
