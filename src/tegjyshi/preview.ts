@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { courtOf, inFull } from "./cards";
+import { inFull } from "./cards";
 import type { Game } from "./games";
 import { dayAndMonth, type Hand } from "./hands";
 import { line, widthOf } from "./letters";
@@ -29,6 +29,14 @@ const CHALK = "#f6f3ea";
 
 const inline = (png: Uint8Array) => `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
 const asPng = async (file: string, width?: number, height?: number) => inline(await sharp(readFileSync(join(FOLDER, file))).resize(width, height, { fit: "fill" }).png().toBuffer());
+
+const faces = new Map<string, Promise<string>>();
+/** The face of a card as PNG: what draws the picture leaves a WebP out without a word. */
+function faceAsPng(card: string): Promise<string> {
+  const face = faces.get(card) ?? asPng(`faces/${card}.webp`);
+  faces.set(card, face);
+  return face;
+}
 
 /** The loose ends of the warp, drawn as in the app but always the same. */
 export function fringe(width: number, height: number, gap: number): string {
@@ -76,12 +84,11 @@ async function picture({ game, cards, title, label: words, leaf: day }: Scene): 
   );
   const wool = [32 * STITCH.width, 32 * STITCH.height];
   const threads = await asPng("wool.webp", ...wool);
-  const courts = new Map<string, string>();
-  for (const court of cards.map(courtOf)) if (court) courts.set(court, await asPng(`courts/${court}.webp`));
+  const printed: Record<string, string> = Object.fromEntries(await Promise.all(cards.map(async (card) => [card, await faceAsPng(card)])));
   const size = Math.min(day ? 104 : 150, TEXT_WIDEST / widthOf(title));
   const label = underWords(game, (widthOf(words) * 58 + 40) / STITCH.width) * STITCH.width;
   const place = day ? { x: TEXT_LEFT } : { x: width / 2, isCentred: true };
-  const hand = inFull(cards, (name) => courts.get(name) ?? "", width - 2 * CARDS_MARGIN, height - CARDS_TOP);
+  const hand = inFull(cards, (card) => printed[card], width - 2 * CARDS_MARGIN, height - CARDS_TOP);
   const side = EDGE * STITCH.width;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs>
       <pattern id="border" patternUnits="userSpaceOnUse" x="${(width - across) / 2}" y="${BORDER_TOP}" width="${across}" height="${down}"><image width="${across}" height="${down}" preserveAspectRatio="none" href="${border}"/></pattern>

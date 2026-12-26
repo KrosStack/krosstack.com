@@ -158,6 +158,26 @@ test("the picture has the size that the page promises", async () => {
   }
 });
 
+test("a hand shows the faces of its own cards, from left to right", () => {
+  const faces = fileURLToPath(new URL("../src/tegjyshi/faces/", import.meta.url));
+  assert.deepEqual(readdirSync(faces).sort(), ORDER.murlan.map((card) => `${card}.webp`).sort());
+  // The second day has both jokers.
+  for (const date of [SHARED, "2027-01-12"]) {
+    const shown = [...page("en", date).matchAll(/<image [^>]*href="([^"]+)"/g)].map((match) => readFileSync(join(DIST, match[1])));
+    const cards = HANDS.find((hand) => hand.date === date).cards.split(" ");
+    assert.equal(shown.length, cards.length, date);
+    cards.forEach((card, i) => assert.ok(shown[i].equals(readFileSync(join(faces, `${card}.webp`))), `${date}: ${card}`));
+  }
+});
+
+test("the picture for a chat has printed cards on it", async () => {
+  // A face that can't be read leaves a blank card behind, and no error. This hand has a nine of hearts and two diamonds.
+  const { data, info } = await sharp(join(DIST, HOMES.en, "2026-12-24", "preview.jpg")).extract({ left: 0, top: 300, width: 1200, height: 330 }).raw().toBuffer({ resolveWithObject: true });
+  let red = 0;
+  for (let i = 0; i < data.length; i += info.channels) if (data[i] > 160 && data[i + 1] < 70 && data[i + 2] < 70) red++;
+  assert.ok(red > 0.02 * info.width * info.height, `${red} red dots`);
+});
+
 test("every card of a hand is read aloud", () => {
   const label = (language) => page(language, SHARED).match(/role="img" aria-label="([^"]*)"/)?.[1].split(": ")[1].split(", ");
   assert.equal(label("en").length, 13);

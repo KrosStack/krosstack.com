@@ -6,7 +6,7 @@
 import TeGjyshi from "../layouts/TeGjyshi.astro";
 import { STORE_PAGES } from "../apps";
 import { onCloth, read } from "../tegjyshi/cards";
-import { COURTS } from "../tegjyshi/courts";
+import { faceOf } from "../tegjyshi/faces";
 import { dayAndMonth, lastDay, type Hand } from "../tegjyshi/hands";
 import { NAME, TEXTS, capitalised, cardName, gameName, homeOf, type Language } from "../tegjyshi/texts";
 
@@ -25,7 +25,7 @@ const itsDay = `${day} ${texts.months[month - 1]}`;
 const end = dayAndMonth(last);
 const goal = texts.goals[game];
 const until = texts.until(`${end.day} ${texts.months[end.month - 1]}`);
-const laid = onCloth(cards, (court) => COURTS[court]);
+const laid = onCloth(cards, faceOf);
 const spoken = cards.map((card) => cardName(read(card), texts)).join(", ");
 const home = homeOf(language);
 const title = `${texts.handOfTheDay}: ${name}, ${itsDay}`;
