@@ -127,7 +127,7 @@ export const TERMS: Record<TermsLanguage, Terms> = {
           name: "Te Gjyshi",
           points: [
             "Points have no value in money.",
-            "Everything in the game is free except one thing: a device that lies in the middle and is only the table, while everyone holds their cards on their own phone. The first evening with it is free, until five in the morning. After that, a one-time purchase opens it.",
+            "Everything in the game is free except one thing: a device that lies in the middle and is only the table, while everyone holds their cards on their own phone. The first evening with it is free, until five in the morning. After that, a one-time purchase opens it. Pesëqindësh has no such table.",
             "If Te Gjyshi was already on a device before version 1.4.0, the table stays free on that device, as long as the game and its data stay on it.",
             "Playing over the internet needs our server. It has a daily limit and can be unavailable for a while. Friends can also join in their browser; these terms apply there too.",
           ],
@@ -231,7 +231,7 @@ export const TERMS: Record<TermsLanguage, Terms> = {
           name: "Te Gjyshi",
           points: [
             "Punten hebben geen waarde in geld.",
-            "Alles in het spel is gratis, behalve één ding: een toestel dat in het midden ligt en alleen de tafel is, terwijl iedereen de eigen kaarten op de eigen telefoon heeft. De eerste avond daarmee is gratis, tot vijf uur ’s ochtends. Daarna geeft een eenmalige aankoop er toegang toe.",
+            "Alles in het spel is gratis, behalve één ding: een toestel dat in het midden ligt en alleen de tafel is, terwijl iedereen de eigen kaarten op de eigen telefoon heeft. De eerste avond daarmee is gratis, tot vijf uur ’s ochtends. Daarna geeft een eenmalige aankoop er toegang toe. Bij Pesëqindësh bestaat zo’n tafel niet.",
             "Stond Te Gjyshi al vóór versie 1.4.0 op een toestel, dan blijft de tafel op dat toestel gratis, zolang het spel en zijn gegevens erop blijven staan.",
             "Spelen via het internet heeft onze server nodig. Die heeft een daglimiet en kan een tijd niet beschikbaar zijn. Vrienden kunnen ook in hun browser meespelen; ook dan gelden deze voorwaarden.",
           ],
@@ -335,7 +335,7 @@ export const TERMS: Record<TermsLanguage, Terms> = {
           name: "Te Gjyshi",
           points: [
             "Les points n’ont aucune valeur en argent.",
-            "Tout est gratuit dans le jeu, sauf une chose : un appareil posé au milieu qui sert uniquement de table, pendant que chacun tient ses cartes sur son propre téléphone. La première soirée est gratuite, jusqu’à cinq heures du matin. Ensuite, un achat unique y donne accès.",
+            "Tout est gratuit dans le jeu, sauf une chose : un appareil posé au milieu qui sert uniquement de table, pendant que chacun tient ses cartes sur son propre téléphone. La première soirée est gratuite, jusqu’à cinq heures du matin. Ensuite, un achat unique y donne accès. Pesëqindësh n’a pas cette table.",
             "Si Te Gjyshi était déjà sur un appareil avant la version 1.4.0, la table reste gratuite sur cet appareil, tant que le jeu et ses données y restent.",
             "Jouer par Internet passe par notre serveur. Il a une limite par jour et peut être indisponible pendant un certain temps. Des amis peuvent aussi jouer dans leur navigateur ; ces conditions s’y appliquent aussi.",
           ],
@@ -439,7 +439,7 @@ export const TERMS: Record<TermsLanguage, Terms> = {
           name: "Te Gjyshi",
           points: [
             "I punti non hanno alcun valore in denaro.",
-            "Nel gioco è tutto gratuito tranne una cosa: un dispositivo messo al centro che fa solo da tavolo, mentre ognuno tiene le proprie carte sul proprio telefono. La prima serata è gratuita, fino alle cinque del mattino. Poi serve un acquisto una tantum.",
+            "Nel gioco è tutto gratuito tranne una cosa: un dispositivo messo al centro che fa solo da tavolo, mentre ognuno tiene le proprie carte sul proprio telefono. La prima serata è gratuita, fino alle cinque del mattino. Poi serve un acquisto una tantum. Per Pesëqindësh questo tavolo non c’è.",
             "Se Te Gjyshi era già su un dispositivo prima della versione 1.4.0, su quel dispositivo il tavolo resta gratuito finché il gioco e i suoi dati vi rimangono.",
             "Per giocare via internet serve il nostro server. Ha un limite giornaliero e può non essere disponibile per un po’ di tempo. Gli amici possono giocare anche nel browser; queste condizioni valgono anche lì.",
           ],
@@ -543,7 +543,7 @@ export const TERMS: Record<TermsLanguage, Terms> = {
           name: "Te Gjyshi",
           points: [
             "Los puntos no tienen valor en dinero.",
-            "En el juego todo es gratis salvo una cosa: un dispositivo que está en el centro y es solo la mesa, mientras cada uno tiene sus cartas en su propio teléfono. La primera noche es gratis, hasta las cinco de la mañana. Después hace falta una compra única.",
+            "En el juego todo es gratis salvo una cosa: un dispositivo que está en el centro y es solo la mesa, mientras cada uno tiene sus cartas en su propio teléfono. La primera noche es gratis, hasta las cinco de la mañana. Después hace falta una compra única. Pesëqindësh no tiene esta mesa.",
             "Si Te Gjyshi ya estaba en un dispositivo antes de la versión 1.4.0, la mesa sigue siendo gratis en ese dispositivo mientras el juego y sus datos permanezcan en él.",
             "Para jugar por internet hace falta nuestro servidor. Tiene un límite diario y puede no estar disponible durante un tiempo. Los amigos también pueden jugar en su navegador; estas condiciones se aplican también ahí.",
           ],
