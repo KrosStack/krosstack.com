@@ -70,3 +70,36 @@
     grid-template-columns: 6.5em minmax(0, 1fr);
   }
 }
+
+/* The terms of use: five languages one below the other */
+.terms {
+  padding-top: clamp(28px, 5vw, 60px);
+}
+.terms nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.terms nav a {
+  padding: 10px 0;
+}
+.terms nav a:first-child {
+  font-weight: 700;
+}
+.terms article {
+  display: grid;
+  gap: clamp(22px, 2.6vw, 34px);
+  scroll-margin-top: 20px;
+}
+.terms article + article {
+  margin-top: 40px;
+  padding-top: clamp(34px, 5vw, 64px);
+  border-top: 4px solid;
+}
+.terms .title {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+}
+.terms dl {
+  margin-top: 18px;
+}

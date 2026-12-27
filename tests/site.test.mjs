@@ -33,6 +33,9 @@ const POLICY_LINKS = {
   nl: { kroscourt: "/kroscourt/privacy/#nl", kroskaart: "/kroskaart/privacy/#nl", kroswoord: "/kroswoord/privacy/#nl", krostheory: THEORY_POLICY, tegjyshi: TEGJYSHI_POLICIES.en },
 };
 const POLICIES = ["/kroscourt/privacy/", "/kroskaart/privacy/", "/kroswoord/privacy/", THEORY_POLICY, ...Object.values(TEGJYSHI_POLICIES)];
+/** The terms of use of the apps, with these languages one below the other. */
+const TERMS_PAGE = "/terms/";
+const TERMS_LANGUAGES = ["en", "nl", "fr", "it", "es"];
 /** Shared as QR codes with the people who test KrosCourt, and in no list. */
 const FOR_TESTERS = ["/kroscourt/friends/", "/kroscourt/test/"];
 const PUZZLES = JSON.parse(readFileSync(new URL("../src/kroswoord/days.json", import.meta.url), "utf8")).map(({ date }) => `/kroswoord/${date}/`);
@@ -44,7 +47,7 @@ const HANDS = JSON.parse(readFileSync(new URL("../src/tegjyshi/hands.json", impo
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...FOR_TESTERS, ...APP_PAGES, ...PUZZLES, ...THEORY_PAGES, ...HANDS];
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, TERMS_PAGE, ...FOR_TESTERS, ...APP_PAGES, ...PUZZLES, ...THEORY_PAGES, ...HANDS];
   assert.deepEqual(htmlFiles.map(addressOf).sort(), expected.sort());
 });
 
@@ -128,6 +131,21 @@ test("Theorie Trainer B has its policy, in Dutch like the app", () => {
   assert.ok(html.includes(`<link rel="canonical" href="${SITE.url}${THEORY_POLICY}">`));
 });
 
+test("the terms are there in every language, with the business's details, and every page leads to them", () => {
+  const html = read(fileAt(TERMS_PAGE));
+  const parts = html.split("<article ").slice(1);
+  assert.deepEqual(parts.map((part) => part.match(/id="(..)"/)[1]), TERMS_LANGUAGES);
+  const count = (part, tag) => part.split(`<${tag}`).length;
+  for (const part of parts) {
+    for (const detail of ["owner", "street", "postalCode", "city", "vat"]) assert.ok(part.includes(SITE[detail]), detail);
+    assert.ok(part.includes('href="mailto:info@krosstack.com"'));
+    assert.doesNotMatch(part.split("</article>")[0], /[{}]/);
+    for (const name of Object.values(APPS)) assert.ok(part.includes(`>${name}</dt>`), name);
+    for (const tag of ["section", "p>", "dd"]) assert.equal(count(part.split("</article>")[0], tag), count(parts[0].split("</article>")[0], tag), tag);
+  }
+  for (const { locale, address } of everyPage) assert.ok(read(fileAt(address)).split("<footer")[1].includes(`href="${TERMS_PAGE}#${locale}"`), address);
+});
+
 test("every page says who is behind the site", () => {
   for (const { address } of everyPage) {
     const footer = read(fileAt(address)).split("<footer")[1];
@@ -139,7 +157,7 @@ test("every page says who is behind the site", () => {
 
 test("search engines get every public page, and not the pages behind a shared link", () => {
   const listed = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, ...APP_PAGES].map((address) => SITE.url + address);
+  const expected = [...everyPage.map(({ address }) => address), ...POLICIES, TERMS_PAGE, ...APP_PAGES].map((address) => SITE.url + address);
   assert.deepEqual(listed.sort(), expected.sort());
   for (const address of [...FOR_TESTERS, ...PUZZLES, ...THEORY_PAGES, ...HANDS]) assert.match(read(fileAt(address)), /<meta name="robots" content="noindex/, address);
   for (const address of APP_PAGES) assert.doesNotMatch(read(fileAt(address)), /noindex/, address);

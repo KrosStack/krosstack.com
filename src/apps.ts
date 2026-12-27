@@ -34,6 +34,10 @@ export function policyLink(app: AppId, locale: Locale): string {
 /** Every page with a policy: those above, and Te Gjyshi's in Albanian, which only the app and the English one lead to. */
 export const POLICY_PAGES = [...new Set([...APP_IDS.flatMap((app) => Object.values(POLICY_LINKS[app])).map((link) => link.split("#")[0]), "/tegjyshi/privacy/"])];
 
+/** The terms of use of all the apps, on one page with every language. */
+export const TERMS_PAGE = "/terms/";
+export const termsLink = (locale: Locale): string => `${TERMS_PAGE}#${locale}`;
+
 export const STORE_PAGES: Record<AppId, string> = {
   kroscourt: "https://play.google.com/store/apps/details?id=com.krosstack.kroscourt",
   kroskaart: "https://play.google.com/store/apps/details?id=be.krosstack.kroskaart",
