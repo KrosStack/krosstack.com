@@ -85,8 +85,8 @@ after(() => {
   rmSync(folder, { recursive: true, force: true });
 });
 
-test("pages, policies and the AdMob file answer", { skip }, async () => {
-  for (const path of ["/", "/nl/", "/privacy/", ...POLICY_PAGES, "/app-ads.txt"]) {
+test("pages, policies, the AdMob file and the Discord file answer", { skip }, async () => {
+  for (const path of ["/", "/nl/", "/privacy/", ...POLICY_PAGES, "/app-ads.txt", "/.well-known/discord"]) {
     assert.equal((await get(path)).status, 200, path);
   }
 });
