@@ -35,17 +35,17 @@ passes them on and does not store them.</p>
 <a href="mailto:info@krosstack.com">info@krosstack.com</a>.</p>
 
 <h2>What is kept on your device</h2>
-<p>Your matches against the computer, your scores and your settings are kept in one file on your device. If Android backups are switched on, Google
-may store that file in your own account. We cannot see it. You erase it from the device by uninstalling the game or
-clearing its data. The copy in your account is yours to manage at Google.</p>
+<p>Your matches against the computer, your scores and your settings are kept in one file on your device. If Android
+backups are switched on, Google may store that file in your own account. We cannot see it. You erase it from the device
+by uninstalling the game or clearing its data. The copy in your account is yours to manage at Google.</p>
 
 <h2>When you play together, with your phones</h2>
 <p>One device is the table: the phone on which somebody starts the game, or a device that you lay down for everyone. The
 others join it in the game with the code, or in their browser with the link or the QR code. Everyone types a name, any
-name they like, and everyone at the table sees it.</p>
+name they like. Whoever has the link or the code can see it and take a free seat, so give them only to friends.</p>
 <p>The link and the QR code hold only an address and the code of the table, no names. Since version 1.3.0 it is the
-address of our server, or the address of the table in the Wi-Fi when the game cannot reach our server. In older versions
-it is always the one in the Wi-Fi. You choose the app that sends the link.</p>
+address of our server, or the address of the table in the Wi-Fi when the game cannot reach our server. You choose the
+app that sends the link.</p>
 <p>Google Play counts this as data that the game collects, because names and cards go from one device to another. We do
 not store them and do not look at them.</p>
 
@@ -62,20 +62,25 @@ and what it stores, are in the European Union. But each phone first connects to 
 that one can be outside the European Union.</p>
 <p>For each table the server stores the code, a random key by which it knows the table again, which version of the page
 the friends need, and whether everybody has gone home. It erases this 48 hours after the table was last connected.
-Cloudflare may still be able to restore it for up to 30 days after that.</p>
+At Cloudflare it could still be restored for up to 30 days after that.</p>
 <p>As with every website, Cloudflare sees the IP address of each phone. We use it only to count how often somebody
-connects, so that nobody can try out many codes. Cloudflare itself keeps technical records for a limited time, to run and
-protect its network, also outside the European Union, for example in the United States. For that it relies on the EU-U.S.
-Data Privacy Framework, and should that no longer apply, on the standard contractual clauses of the European Commission. A
-browser can also tell Cloudflare when a connection fails. You can read more in
+connects within a minute, so that nobody can try out many codes. Cloudflare itself keeps technical records for a limited
+time, to run and protect its network, also outside the European Union, for example in the United States. A browser can
+also tell Cloudflare when a connection fails.</p>
+<p>For everything that leaves the European Union, Cloudflare relies on the EU-U.S. Data Privacy Framework, and where
+that does not apply, on the standard contractual clauses of the European Commission, which are part of
+<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">its agreement with us</a>. You can read more in
 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p>
-<p>The legal basis for passing on names and cards is that you asked for a game with friends (article 6.1.b of the GDPR). For counting the connections
-it is our interest that nobody gets into a game that is not theirs (article 6.1.f).</p>
+<p>The legal basis for passing on names, cards and keys, and for what the server stores about a table, is that you asked
+for a game with friends (article 6.1.b of the GDPR). For counting the connections it is our interest that nobody gets
+into a game that is not theirs (article 6.1.f).</p>
 
 <h2>Over the same Wi-Fi</h2>
-<p>The game also looks for a friend’s table on the same Wi-Fi. For that it sends the code, not your name, to one or a few
-addresses there. If the table answers quickly, the game connects to it directly, without our server. Whoever joins in the
-browser goes over our server since version 1.3.0, also on the same Wi-Fi, unless the game could not reach it.</p>
+<p>The game also looks for a friend’s table on the same Wi-Fi. For that it sends the code, not your name, to one or a
+few addresses there. If the table answers quickly, the game connects to it directly, without our server. But when
+another friend comes over our server, your name and the cards you play reach them through it, also when you have an
+older version. Whoever joins in the browser goes over our server since version 1.3.0, also on the same Wi-Fi, unless the
+game could not reach it.</p>
 <p>What goes directly between the phones and the table is not encrypted: somebody else on the same Wi-Fi could read the
 names and cards. So play on a Wi-Fi you trust.</p>
 <p>Versions 1.1.0 to 1.2.0 only know the way over the same Wi-Fi. They never connect to our server.</p>
@@ -106,9 +111,10 @@ usage and diagnostics with Google on your phone, that part may send Google repor
 <a href="https://policies.google.com/privacy?hl=en">Google’s privacy policy</a> applies to that.</p>
 
 <h2>Your rights</h2>
-<p>You have the right to see, correct and erase your data, and to object where we rely on our own interest. On our
-server we store no names and no games, only what is said above about a table. You can always write to us. You can also complain to the <a href="https://www.dataprotectionauthority.be">Belgian Data
-Protection Authority</a>.</p>
+<p>You have the right to see, correct and erase your data, to limit its use, to receive it in a common format, and to
+object where we rely on our own interest. On our server we store no names and no games, only what is said above about a
+table. You can always write to us. You can also complain to the <a href="https://www.dataprotectionauthority.be">Belgian
+Data Protection Authority</a>.</p>
 
 <h2>Changes</h2>
 <p>If this policy changes, the new version appears on this page.</p>
