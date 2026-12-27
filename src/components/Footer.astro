@@ -1,7 +1,7 @@
 ---
 // Who is behind this website, on every page. Belgian law asks for the name, the legal form, the address, the e-mail
 // address and the numbers (Code of Economic Law, XII.6 and III.74).
-import { APP_IDS, APP_NAMES, policyLink } from "../apps";
+import { APP_IDS, APP_NAMES, policyLink, termsLink } from "../apps";
 import { TEXTS, pathOf, type Locale } from "../locales";
 import { SITE, mailHref } from "../site";
 
@@ -46,6 +46,7 @@ const enterpriseNumber = SITE.vat.replace(/^BE\s*/, "");
   <nav aria-labelledby="footer-elsewhere">
     <h3 id="footer-elsewhere">{footer.elsewhere}</h3>
     <ul>
+      <li><a href={termsLink(locale)}>{footer.terms}</a></li>
       <li><a href={SITE.instagram}>Instagram</a></li>
       <li><a href={SITE.github}>GitHub</a></li>
     </ul>

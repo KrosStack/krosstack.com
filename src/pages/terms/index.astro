@@ -1,0 +1,89 @@
+---
+// The terms of use of all the apps, with the five languages one below the other. Each has its own address, such as
+// /terms/#nl, so an app can open its own. The texts are in src/texts/terms.ts.
+import instrumentSans from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2?url";
+import "../../styles/global.css";
+import "../../styles/legal.css";
+import Footer from "../../components/Footer.astro";
+import { pathOf } from "../../locales";
+import { ICON, TOUCH_ICON_PATH } from "../../pictures";
+import { IS_DRAFT, SITE } from "../../site";
+import { TERMS, TERMS_DATE, TERMS_EMAIL, TERMS_LANGUAGES } from "../../texts/terms";
+
+const dateIn = (locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(TERMS_DATE));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{`${TERMS.en.title}: ${SITE.name}`}</title>
+    <meta name="description" content={TERMS.en.lead} />
+    <meta name="theme-color" content="#ffd84d" />
+    {IS_DRAFT && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL("/terms/", SITE.url).href} />
+    <link rel="preload" href={instrumentSans} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes={ICON.sizes} href={ICON.path} />
+    <link rel="apple-touch-icon" href={TOUCH_ICON_PATH} />
+  </head>
+  <body>
+    <main class="legal terms">
+      <nav aria-label="Languages">
+        <a href={pathOf("home", "en")}>{SITE.name}</a>
+        {TERMS_LANGUAGES.map((code) => <a href={`#${code}`} lang={code}>{TERMS[code].language}</a>)}
+      </nav>
+      {
+        TERMS_LANGUAGES.map((code, place) => {
+          const { title, updated, dates, privacy, lead, sections, apps } = TERMS[code];
+          const Title = place === 0 ? "h1" : "h2";
+          return (
+            <article id={code} lang={code}>
+              <Title class="title">{title}</Title>
+              <p class="small">
+                {updated} {dateIn(dates)}
+              </p>
+              <p class="lead">{lead}</p>
+              <p>
+                <a href={pathOf("privacy", code === "nl" ? "nl" : "en")}>{privacy}</a>
+              </p>
+              {sections.map((section) => (
+                <section>
+                  <h3>{section.title}</h3>
+                  {section.paragraphs.map((paragraph) => {
+                    const [before, after] = paragraph.split("{email}");
+                    return (
+                      <p>
+                        {before}
+                        {after !== undefined && <a href={`mailto:${TERMS_EMAIL}`}>{TERMS_EMAIL}</a>}
+                        {after}
+                      </p>
+                    );
+                  })}
+                </section>
+              ))}
+              <section>
+                <h3>{apps.title}</h3>
+                <p>{apps.lead}</p>
+                <dl>
+                  {apps.items.map(({ name, points }) => (
+                    <div>
+                      <dt>{name}</dt>
+                      <dd>
+                        {points.map((point) => (
+                          <p>{point}</p>
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            </article>
+          );
+        })
+      }
+    </main>
+    <Footer locale="en" />
+  </body>
+</html>

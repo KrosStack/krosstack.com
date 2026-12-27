@@ -79,6 +79,7 @@ export const NL: Texts = {
     vatNumber: "Btw-nummer",
     privacy: "Privacy",
     thisWebsite: "Deze website",
+    terms: "Voorwaarden van onze apps",
     elsewhere: "Elders",
   },
   privacy: {

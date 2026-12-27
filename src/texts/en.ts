@@ -59,6 +59,7 @@ export interface Texts {
     vatNumber: string;
     privacy: string;
     thisWebsite: string;
+    terms: string;
     elsewhere: string;
   };
   privacy: { title: string; description: string; ourApps: string; apps: Record<AppId, string> };
@@ -144,6 +145,7 @@ export const EN: Texts = {
     vatNumber: "VAT number",
     privacy: "Privacy",
     thisWebsite: "This website",
+    terms: "Terms of our apps",
     elsewhere: "Elsewhere",
   },
   privacy: {
