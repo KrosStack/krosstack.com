@@ -54,9 +54,10 @@ not store them and do not look at them.</p>
 it when you start a game with friends, when you type a friend’s code, and when you open the game again on the same or the
 next day without having left a friend’s table. It does so even when everybody is on the same Wi-Fi. If you only play
 alone, the game never connects to it.</p>
-<p>The server passes names, cards, moves and the random key of each phone from the friends to the table and back. It does
-not store them. The way to the server and from it is encrypted. On the server itself they are readable while they pass,
-but we do not look at them and keep no logs of them.</p>
+<p>The server passes names, cards, moves and the random key of each phone from the friends to the table and back, since
+version 1.5.0 also the language in which a phone shows the table. It does not store them. The way to the server and from
+it is encrypted. On the server itself they are readable while they pass, but we do not look at them and keep no logs of
+them.</p>
 <p>The server runs at Cloudflare, which processes this data for us. The part that brings the phones of a table together,
 and what it stores, are in the European Union. But each phone first connects to a computer of Cloudflare near it, and
 that one can be outside the European Union.</p>
@@ -77,9 +78,9 @@ European Union, for example in the United States. A browser can also tell Cloudf
 that does not apply, on the standard contractual clauses of the European Commission, which are part of
 <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">its agreement with us</a>. You can read more in
 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p>
-<p>The legal basis for passing on names, cards and keys, and for what the server stores about a table, is that you asked
-for a game with friends (article 6.1.b of the GDPR). For our use of the IP address and for the statistics it is our
-interest that the server works, and that nobody disturbs a game that is not theirs (article 6.1.f).</p>
+<p>The legal basis for what the server passes on, and for what it stores about a table, is that you asked for a game
+with friends (article 6.1.b of the GDPR). For our use of the IP address and for the statistics it is our interest that
+the server works, and that nobody disturbs a game that is not theirs (article 6.1.f).</p>
 
 <h2>Over the same Wi-Fi</h2>
 <p>The game also looks for a friend’s table on the same Wi-Fi. For that it sends the code, not your name, to one or a
@@ -100,7 +101,8 @@ does not back up. In versions 1.1.0 and 1.1.1 they are in the game’s file, and
 device if backups are switched on.</p>
 <p>Since version 1.2.0 the game also keeps your own name in its file on your phone, with the code and key of the tables
 you join with the game, so that you find your seat again. If backups are switched on, they go with it to your Google
-account. If you join in the browser, your name and key stay in the browser until its data is cleared.</p>
+account. If you join in the browser, your name and key stay in the browser until its data is cleared. Since version
+1.5.0 the language stays there too, if you choose another one.</p>
 
 <h2>When you send a hand</h2>
 <p>Only when you tap for it, the game makes a picture with the cards and points of that hand and a short message, in
