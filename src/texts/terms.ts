@@ -3,7 +3,7 @@
 // look at it again when an app gets a purchase, ads or a server. The Italian and Spanish were not read by a native speaker.
 import { SITE } from "../site";
 
-export const TERMS_DATE = "2026-12-27";
+export const TERMS_DATE = "2026-12-28";
 /** The apps give this address too. */
 export const TERMS_EMAIL = "info@krosstack.com";
 
@@ -123,7 +123,15 @@ export const TERMS: Record<TermsLanguage, Terms> = {
             "The app is about the theory exam in Flanders. It does not come from the government or an exam centre. The questions were made for this app from the highway code; they are not official exam questions. The highway code always comes first, and it can change. Practising with the app does not guarantee that you pass.",
           ],
         },
-        { name: "Te Gjyshi", points: ["Points have no value in money.", "Playing over the internet needs our server. It has a daily limit and can be unavailable for a while. Friends can also join in their browser; these terms apply there too."] },
+        {
+          name: "Te Gjyshi",
+          points: [
+            "Points have no value in money.",
+            "Everything in the game is free except one thing: a device that lies in the middle and is only the table, while everyone holds their cards on their own phone. The first evening with it is free, until five in the morning. After that, a one-time purchase opens it. Pesëqindësh has no such table.",
+            "If Te Gjyshi was already on a device before version 1.4.0, the table stays free on that device, as long as the game and its data stay on it.",
+            "Playing over the internet needs our server. It has a daily limit and can be unavailable for a while. Friends can also join in their browser; these terms apply there too.",
+          ],
+        },
       ],
     },
   },
@@ -219,7 +227,15 @@ export const TERMS: Record<TermsLanguage, Terms> = {
             "De app gaat over het theorie-examen in Vlaanderen. Ze komt niet van de overheid of van een examencentrum. De vragen zijn voor deze app gemaakt op basis van de wegcode; het zijn geen officiële examenvragen. De wegcode gaat altijd voor, en die kan veranderen. Oefenen met de app garandeert niet dat je slaagt.",
           ],
         },
-        { name: "Te Gjyshi", points: ["Punten hebben geen waarde in geld.", "Spelen via het internet heeft onze server nodig. Die heeft een daglimiet en kan een tijd niet beschikbaar zijn. Vrienden kunnen ook in hun browser meespelen; ook dan gelden deze voorwaarden."] },
+        {
+          name: "Te Gjyshi",
+          points: [
+            "Punten hebben geen waarde in geld.",
+            "Alles in het spel is gratis, behalve één ding: een toestel dat in het midden ligt en alleen de tafel is, terwijl iedereen de eigen kaarten op de eigen telefoon heeft. De eerste avond daarmee is gratis, tot vijf uur ’s ochtends. Daarna geeft een eenmalige aankoop er toegang toe. Bij Pesëqindësh bestaat zo’n tafel niet.",
+            "Stond Te Gjyshi al vóór versie 1.4.0 op een toestel, dan blijft de tafel op dat toestel gratis, zolang het spel en zijn gegevens erop blijven staan.",
+            "Spelen via het internet heeft onze server nodig. Die heeft een daglimiet en kan een tijd niet beschikbaar zijn. Vrienden kunnen ook in hun browser meespelen; ook dan gelden deze voorwaarden.",
+          ],
+        },
       ],
     },
   },
@@ -315,7 +331,15 @@ export const TERMS: Record<TermsLanguage, Terms> = {
             "L’application porte sur l’examen théorique en Flandre. Elle ne vient ni des autorités ni d’un centre d’examen. Les questions ont été créées pour cette application à partir du code de la route ; ce ne sont pas des questions d’examen officielles. Le code de la route prévaut toujours, et il peut changer. S’entraîner avec l’application ne garantit pas la réussite de l’examen.",
           ],
         },
-        { name: "Te Gjyshi", points: ["Les points n’ont aucune valeur en argent.", "Jouer par Internet passe par notre serveur. Il a une limite par jour et peut être indisponible pendant un certain temps. Des amis peuvent aussi jouer dans leur navigateur ; ces conditions s’y appliquent aussi."] },
+        {
+          name: "Te Gjyshi",
+          points: [
+            "Les points n’ont aucune valeur en argent.",
+            "Tout est gratuit dans le jeu, sauf une chose : un appareil posé au milieu qui sert uniquement de table, pendant que chacun tient ses cartes sur son propre téléphone. La première soirée est gratuite, jusqu’à cinq heures du matin. Ensuite, un achat unique y donne accès. Pesëqindësh n’a pas cette table.",
+            "Si Te Gjyshi était déjà sur un appareil avant la version 1.4.0, la table reste gratuite sur cet appareil, tant que le jeu et ses données y restent.",
+            "Jouer par Internet passe par notre serveur. Il a une limite par jour et peut être indisponible pendant un certain temps. Des amis peuvent aussi jouer dans leur navigateur ; ces conditions s’y appliquent aussi.",
+          ],
+        },
       ],
     },
   },
@@ -411,7 +435,15 @@ export const TERMS: Record<TermsLanguage, Terms> = {
             "L’app riguarda l’esame di teoria nelle Fiandre. Non viene dalle autorità né da un centro d’esame. Le domande sono state create per questa app sulla base del codice della strada; non sono domande d’esame ufficiali. Il codice della strada prevale sempre, e può cambiare. Esercitarsi con l’app non garantisce di superare l’esame.",
           ],
         },
-        { name: "Te Gjyshi", points: ["I punti non hanno alcun valore in denaro.", "Per giocare via internet serve il nostro server. Ha un limite giornaliero e può non essere disponibile per un po’ di tempo. Gli amici possono giocare anche nel browser; queste condizioni valgono anche lì."] },
+        {
+          name: "Te Gjyshi",
+          points: [
+            "I punti non hanno alcun valore in denaro.",
+            "Nel gioco è tutto gratuito tranne una cosa: un dispositivo messo al centro che fa solo da tavolo, mentre ognuno tiene le proprie carte sul proprio telefono. La prima serata è gratuita, fino alle cinque del mattino. Poi serve un acquisto una tantum. Per Pesëqindësh questo tavolo non c’è.",
+            "Se Te Gjyshi era già su un dispositivo prima della versione 1.4.0, su quel dispositivo il tavolo resta gratuito finché il gioco e i suoi dati vi rimangono.",
+            "Per giocare via internet serve il nostro server. Ha un limite giornaliero e può non essere disponibile per un po’ di tempo. Gli amici possono giocare anche nel browser; queste condizioni valgono anche lì.",
+          ],
+        },
       ],
     },
   },
@@ -507,7 +539,15 @@ export const TERMS: Record<TermsLanguage, Terms> = {
             "La aplicación trata del examen teórico de Flandes. No pertenece a las autoridades ni a un centro de examen. Las preguntas se han creado para esta aplicación a partir del código de circulación; no son preguntas oficiales de examen. El código de circulación prevalece siempre, y puede cambiar. Practicar con la aplicación no garantiza que apruebes.",
           ],
         },
-        { name: "Te Gjyshi", points: ["Los puntos no tienen valor en dinero.", "Para jugar por internet hace falta nuestro servidor. Tiene un límite diario y puede no estar disponible durante un tiempo. Los amigos también pueden jugar en su navegador; estas condiciones se aplican también ahí."] },
+        {
+          name: "Te Gjyshi",
+          points: [
+            "Los puntos no tienen valor en dinero.",
+            "En el juego todo es gratis salvo una cosa: un dispositivo que está en el centro y es solo la mesa, mientras cada uno tiene sus cartas en su propio teléfono. La primera noche es gratis, hasta las cinco de la mañana. Después hace falta una compra única. Pesëqindësh no tiene esta mesa.",
+            "Si Te Gjyshi ya estaba en un dispositivo antes de la versión 1.4.0, la mesa sigue siendo gratis en ese dispositivo mientras el juego y sus datos permanezcan en él.",
+            "Para jugar por internet hace falta nuestro servidor. Tiene un límite diario y puede no estar disponible durante un tiempo. Los amigos también pueden jugar en su navegador; estas condiciones se aplican también ahí.",
+          ],
+        },
       ],
     },
   },
