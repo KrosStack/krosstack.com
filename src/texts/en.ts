@@ -157,7 +157,7 @@ export const EN: Texts = {
       kroskaart: "Card games. Ads from Google; one purchase removes them.",
       kroswoord: "A daily word puzzle in Dutch. Ads from Google; one purchase removes them.",
       krostheory: "Practice for the driving theory exam in Flanders. No ads. The policy is in Dutch, like the app.",
-      tegjyshi: "Card games Albanians grow up with. No ads.",
+      tegjyshi: "Card games Albanians grow up with.",
     },
   },
   sharePictureAlt: "The KrosStack logo: a K drawn across a phone, a browser window and a monitor.",

@@ -91,7 +91,7 @@ export const NL: Texts = {
       kroskaart: "Kaartspelen. Reclame van Google; één aankoop haalt die weg.",
       kroswoord: "Een dagelijkse woordpuzzel. Reclame van Google; één aankoop haalt die weg.",
       krostheory: "Oefenen voor het theorie-examen in Vlaanderen. Geen reclame.",
-      tegjyshi: "Kaartspelen waar Albanezen mee opgroeien. Geen reclame. Het beleid is in het Engels, zoals de app.",
+      tegjyshi: "Kaartspelen waar Albanezen mee opgroeien. Het beleid is in het Engels, zoals de app.",
     },
   },
   sharePictureAlt: "Het logo van KrosStack: een K getekend over een telefoon, een browservenster en een monitor.",
