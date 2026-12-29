@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import sharp from "sharp";
+import { line } from "../src/tegjyshi/letters.ts";
 import { pointsIn, scoreText, withoutPoints } from "../src/tegjyshi/score.ts";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
@@ -165,27 +166,29 @@ test("a hand shows its own cards, from left to right", () => {
   const nameOf = (address) => names.find((name) => readFileSync(join(faces, `${name}.webp`)).equals(readFileSync(join(DIST, address))));
   // The second day has both jokers.
   const dates = [SHARED, "2027-01-12", ...HANDS.slice(0, 40).map(({ date }) => date)];
-  const shapes = new Map();
+  const shapeOf = (rank) => line({ text: rank, x: 0, baseline: 0, size: 1, fill: "" }).match(/<path.*\/>/)[0];
   for (const date of dates) {
     const svg = page("en", date).match(/<svg class="hand"[^>]*>([^]*?)<\/svg>/)[1];
     // Every card begins with its shadow.
     const shown = svg.split(/(?=<g transform="translate\([^"]+"><rect x="-0\.6")/);
+    const places = shown.map((card) => card.match(/translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/).slice(1).map(Number));
+    const isCovered = (i) => places[i + 1]?.[1] === places[i][1] && places[i + 1][0] - places[i][0] < 100 * places[i][2];
     const cards = HANDS.find((hand) => hand.date === date).cards.split(" ");
     assert.equal(shown.length, cards.length, date);
     cards.forEach((card, i) => {
       const pictures = [...shown[i].matchAll(/<image [^>]*href="([^"]+)"/g)].map((match) => nameOf(match[1]));
-      const isJoker = card.endsWith("j");
-      assert.ok(pictures.length > 0 && pictures.every((name) => name === (isJoker ? card : card.slice(-1))), `${date}: ${card} has ${pictures}`);
-      // The last card of a row is not covered, so it has the large sign too.
-      if (i === cards.length - 1 && !isJoker) assert.equal(pictures.length, 2, `${date}: ${card}`);
-      const value = [...shown[i].matchAll(/<path [^>]*d="[^"]+"/g)].map(String).join("");
-      if (isJoker) return assert.equal(value, "");
-      const rank = card.slice(0, -1);
-      assert.equal(value, shapes.get(rank) ?? value, `${date}: ${card}`);
-      shapes.set(rank, value);
+      if (card === "bj" || card === "rj") {
+        assert.deepEqual(pictures, [card], date);
+        assert.ok(!shown[i].includes("<path"), `${date}: ${card}`);
+        return;
+      }
+      // A card that the next one covers has only the small sign.
+      const suit = card.slice(-1);
+      assert.deepEqual(pictures, isCovered(i) ? [suit] : [suit, suit], `${date}: ${card}`);
+      assert.ok(shown[i].includes(shapeOf(card.slice(0, -1))), `${date}: ${card} has another value`);
+      assert.equal(shown[i].match(/<g fill="(#\w+)"/)[1], "hd".includes(suit) ? "#cb1520" : "#17161a", `${date}: ${card}`);
     });
   }
-  assert.deepEqual([shapes.size, new Set(shapes.values()).size], [RANKS.length, RANKS.length], "every value has a shape of its own");
 });
 
 test("the picture for a chat has printed cards on it", async () => {
