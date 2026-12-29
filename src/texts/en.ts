@@ -107,6 +107,7 @@ export const EN: Texts = {
       topics: "Topics",
       table: "A game of murlan",
       hint: "A hint",
+      looks: "Tables and cards to choose",
       dare: "A dare for a friend",
     },
     momentsLabel: {

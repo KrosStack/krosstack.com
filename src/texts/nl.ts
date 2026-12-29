@@ -41,6 +41,7 @@ export const NL: Texts = {
       topics: "Thema’s",
       table: "Een spel murlan",
       hint: "Een hint",
+      looks: "Tafels en kaarten om te kiezen",
       dare: "Een uitdaging voor een vriend",
     },
     momentsLabel: {
