@@ -41,15 +41,15 @@ export interface Laid {
   height: number;
 }
 
-/** What is printed on a card: in the corner the value over the suit, and the suit once more as large as it fits. A sign that the next card cuts in two only disturbs, so a covered card has none. */
-function printed(card: string, face: Face, isCovered: boolean): string {
+/** What is printed on a card: in the corner the value over the suit, and the suit once more as large as it fits. */
+function printed(card: string, face: Face): string {
   const { rank, suit, isRed } = read(card);
   if (!suit) return `<image width="100" height="${CARD.height}" preserveAspectRatio="none" href="${face(isRed ? "rj" : "bj")}"/>`;
   const size = rank === "Q" || rank === "J" ? PRINT.wideValue : PRINT.value;
   const value = line({ text: rank, x: 0, baseline: size * PRINT.capital, size, fill: isRed ? RED : INK });
   const sign = (x: number, y: number, side: number) => `<image x="${x}" y="${y}" width="${side}" height="${side}" href="${face(suit)}"/>`;
   const large = sign(CARD.width - PRINT.large - PRINT.largeEdge, CARD.height - PRINT.large - PRINT.largeEdge, PRINT.large);
-  return `<g transform="translate(${PRINT.edge} ${PRINT.edge}) scale(${rank === "10" ? PRINT.ten : 1} 1)">${value}</g>${sign(PRINT.edge, PRINT.signTop, PRINT.sign)}${isCovered ? "" : large}`;
+  return `<g transform="translate(${PRINT.edge} ${PRINT.edge}) scale(${rank === "10" ? PRINT.ten : 1} 1)">${value}</g>${sign(PRINT.edge, PRINT.signTop, PRINT.sign)}${large}`;
 }
 
 /** Rows of cards in the middle of `width`, all with the same `step` from one card to the next. */
@@ -64,7 +64,7 @@ function laid(rows: readonly (readonly string[])[], face: Face, width: number, s
       const paper = `<rect width="100" height="${CARD.height}" rx="${CARD.corner}" fill="${PAPER}"/>`;
       // Two cards that lie on each other still end somewhere.
       const rim = `<rect x="0.75" y="0.75" width="98.5" height="${CARD.height - 1.5}" rx="${CARD.corner - 0.75}" fill="none" stroke="#000" stroke-opacity="0.16" stroke-width="1.5"/>`;
-      return `<g transform="translate(${left + step * j} ${next * i}) scale(${scale})">${shadow}${paper}${printed(card, face, step < size && j < row.length - 1)}${rim}</g>`;
+      return `<g transform="translate(${left + step * j} ${next * i}) scale(${scale})">${shadow}${paper}${printed(card, face)}${rim}</g>`;
     }).join("");
   });
   return { svg: drawn.join(""), width, height: tall + next * (rows.length - 1) + 2 * scale };

@@ -171,8 +171,6 @@ test("a hand shows its own cards, from left to right", () => {
     const svg = page("en", date).match(/<svg class="hand"[^>]*>([^]*?)<\/svg>/)[1];
     // Every card begins with its shadow.
     const shown = svg.split(/(?=<g transform="translate\([^"]+"><rect x="-0\.6")/);
-    const places = shown.map((card) => card.match(/translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/).slice(1).map(Number));
-    const isCovered = (i) => places[i + 1]?.[1] === places[i][1] && places[i + 1][0] - places[i][0] < 100 * places[i][2];
     const cards = HANDS.find((hand) => hand.date === date).cards.split(" ");
     assert.equal(shown.length, cards.length, date);
     cards.forEach((card, i) => {
@@ -182,9 +180,8 @@ test("a hand shows its own cards, from left to right", () => {
         assert.ok(!shown[i].includes("<path"), `${date}: ${card}`);
         return;
       }
-      // A card that the next one covers has only the small sign.
       const suit = card.slice(-1);
-      assert.deepEqual(pictures, isCovered(i) ? [suit] : [suit, suit], `${date}: ${card}`);
+      assert.deepEqual(pictures, [suit, suit], `${date}: ${card}`);
       assert.ok(shown[i].includes(shapeOf(card.slice(0, -1))), `${date}: ${card} has another value`);
       assert.equal(shown[i].match(/<g fill="(#\w+)"/)[1], "hd".includes(suit) ? "#cb1520" : "#17161a", `${date}: ${card}`);
     });
