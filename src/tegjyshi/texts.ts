@@ -29,7 +29,7 @@ interface Texts {
   inTheApp: string;
   getTheApp: string;
   onGooglePlay: string;
-  /** The app opens with today's hand. */
+  /** The app opens with its games, and whoever installs it for this hand has to find it. */
   turnBack: (day: string) => string;
   onlyAndroid: string;
   sendOn: string;
@@ -72,7 +72,7 @@ export const TEXTS: Record<Language, Texts> = {
     inTheApp: "Luhet në aplikacion, falas.",
     getTheApp: "Merr aplikacionin",
     onGooglePlay: "në Google Play",
-    turnBack: (day) => `Pas datës ${day}, kthe kalendarin në aplikacion te ajo ditë.`,
+    turnBack: (day) => `Në aplikacion hap “Dhurata” dhe pastaj “Dora e ditës”. Pas datës ${day}, kthe kalendarin aty te ajo ditë.`,
     onlyAndroid: "Vetëm për Android, jo për iPhone.",
     sendOn: "Dërgoja një shoku me Android",
     isOver: "Kjo dorë nuk luhet më",
@@ -113,7 +113,7 @@ export const TEXTS: Record<Language, Texts> = {
     inTheApp: "You play it in the app, for free.",
     getTheApp: "Get the app",
     onGooglePlay: "on Google Play",
-    turnBack: (day) => `After ${day}, turn the calendar in the app back to that day.`,
+    turnBack: (day) => `In the app, open “Gifts” and then “Hand of the day”. After ${day}, turn the calendar there back to that day.`,
     onlyAndroid: "Only for Android, not for iPhone.",
     sendOn: "Send it to a friend with Android",
     isOver: "This hand is over",

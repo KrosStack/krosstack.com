@@ -138,7 +138,7 @@ test("Android may open the link of a hand in the app, and no other page", () => 
 
 test("the page has a place for the points, and says how to find a hand of an earlier day", () => {
   assert.match(page("en", SHARED), /<p data-open data-score[^>]*>with these cards<\/p>/);
-  assert.match(page("en", SHARED), /data-open data-android[^>]*>After 23 December, turn the calendar in the app back to that day\.</);
+  assert.match(page("en", SHARED), /data-open data-android[^>]*>In the app, open “Gifts” and then “Hand of the day”\. After 23 December, turn the calendar there back to that day\.</);
 });
 
 test("an iPhone gets the last day too, and hears that the app is only for Android", () => {
@@ -158,16 +158,34 @@ test("the picture has the size that the page promises", async () => {
   }
 });
 
-test("a hand shows the faces of its own cards, from left to right", () => {
+test("a hand shows its own cards, from left to right", () => {
   const faces = fileURLToPath(new URL("../src/tegjyshi/faces/", import.meta.url));
-  assert.deepEqual(readdirSync(faces).sort(), ORDER.murlan.map((card) => `${card}.webp`).sort());
+  const names = [...SUITS, "bj", "rj"];
+  assert.deepEqual(readdirSync(faces).sort(), names.map((name) => `${name}.webp`).sort());
+  const nameOf = (address) => names.find((name) => readFileSync(join(faces, `${name}.webp`)).equals(readFileSync(join(DIST, address))));
   // The second day has both jokers.
-  for (const date of [SHARED, "2027-01-12"]) {
-    const shown = [...page("en", date).matchAll(/<image [^>]*href="([^"]+)"/g)].map((match) => readFileSync(join(DIST, match[1])));
+  const dates = [SHARED, "2027-01-12", ...HANDS.slice(0, 40).map(({ date }) => date)];
+  const shapes = new Map();
+  for (const date of dates) {
+    const svg = page("en", date).match(/<svg class="hand"[^>]*>([^]*?)<\/svg>/)[1];
+    // Every card begins with its shadow.
+    const shown = svg.split(/(?=<g transform="translate\([^"]+"><rect x="-0\.6")/);
     const cards = HANDS.find((hand) => hand.date === date).cards.split(" ");
     assert.equal(shown.length, cards.length, date);
-    cards.forEach((card, i) => assert.ok(shown[i].equals(readFileSync(join(faces, `${card}.webp`))), `${date}: ${card}`));
+    cards.forEach((card, i) => {
+      const pictures = [...shown[i].matchAll(/<image [^>]*href="([^"]+)"/g)].map((match) => nameOf(match[1]));
+      const isJoker = card.endsWith("j");
+      assert.ok(pictures.length > 0 && pictures.every((name) => name === (isJoker ? card : card.slice(-1))), `${date}: ${card} has ${pictures}`);
+      // The last card of a row is not covered, so it has the large sign too.
+      if (i === cards.length - 1 && !isJoker) assert.equal(pictures.length, 2, `${date}: ${card}`);
+      const value = [...shown[i].matchAll(/<path [^>]*d="[^"]+"/g)].map(String).join("");
+      if (isJoker) return assert.equal(value, "");
+      const rank = card.slice(0, -1);
+      assert.equal(value, shapes.get(rank) ?? value, `${date}: ${card}`);
+      shapes.set(rank, value);
+    });
   }
+  assert.deepEqual([shapes.size, new Set(shapes.values()).size], [RANKS.length, RANKS.length], "every value has a shape of its own");
 });
 
 test("the picture for a chat has printed cards on it", async () => {

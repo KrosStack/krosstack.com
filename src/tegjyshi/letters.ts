@@ -1,4 +1,4 @@
-// Letters as shapes, for the preview, where no font can be loaded.
+// Letters as shapes, for the preview, where no font can be loaded, and for the cards, which are printed before one has arrived.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { create, type Font } from "fontkitten";

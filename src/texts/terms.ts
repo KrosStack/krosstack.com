@@ -3,7 +3,7 @@
 // look at it again when an app gets a purchase, ads or a server. The Italian and Spanish were not read by a native speaker.
 import { SITE } from "../site";
 
-export const TERMS_DATE = "2026-12-28";
+export const TERMS_DATE = "2026-12-29";
 /** The apps give this address too. */
 export const TERMS_EMAIL = "info@krosstack.com";
 
@@ -126,10 +126,12 @@ export const TERMS: Record<TermsLanguage, Terms> = {
         {
           name: "Te Gjyshi",
           points: [
-            "Points have no value in money.",
+            "Points and gold have no value in money. You get gold by playing, as a gift and from the wheel, and you pay with it for other tables and cards to look at. Gold cannot be bought, sold or paid out.",
             "Everything in the game is free except one thing: a device that lies in the middle and is only the table, while everyone holds their cards on their own phone. The first evening with it is free, until five in the morning. After that, a one-time purchase opens it. Pesëqindësh has no such table.",
             "If Te Gjyshi was already on a device before version 1.4.0, the table stays free on that device, as long as the game and its data stay on it.",
-            "Playing over the internet needs our server. It has a daily limit and can be unavailable for a while. Friends can also join in their browser; these terms apply there too.",
+            "Playing over the internet needs our servers. They have a daily limit and can be unavailable for a while. Friends can also join in their browser; these terms apply there too.",
+            "Online you play with people you don’t know. The computer takes the empty places, and plays for whoever leaves or does not answer in time.",
+            "The wheel turns once more when you watch a video with an advert from Google. That is your choice. There are no other adverts in the game.",
           ],
         },
       ],
@@ -230,10 +232,12 @@ export const TERMS: Record<TermsLanguage, Terms> = {
         {
           name: "Te Gjyshi",
           points: [
-            "Punten hebben geen waarde in geld.",
+            "Punten en goud hebben geen waarde in geld. Goud krijg je door te spelen, als cadeau en van het rad, en je betaalt er andere tafels en kaarten mee, die er alleen anders uitzien. Goud kun je niet kopen, verkopen of laten uitbetalen.",
             "Alles in het spel is gratis, behalve één ding: een toestel dat in het midden ligt en alleen de tafel is, terwijl iedereen de eigen kaarten op de eigen telefoon heeft. De eerste avond daarmee is gratis, tot vijf uur ’s ochtends. Daarna geeft een eenmalige aankoop er toegang toe. Bij Pesëqindësh bestaat zo’n tafel niet.",
             "Stond Te Gjyshi al vóór versie 1.4.0 op een toestel, dan blijft de tafel op dat toestel gratis, zolang het spel en zijn gegevens erop blijven staan.",
-            "Spelen via het internet heeft onze server nodig. Die heeft een daglimiet en kan een tijd niet beschikbaar zijn. Vrienden kunnen ook in hun browser meespelen; ook dan gelden deze voorwaarden.",
+            "Spelen via het internet heeft onze servers nodig. Die hebben een daglimiet en kunnen een tijd niet beschikbaar zijn. Vrienden kunnen ook in hun browser meespelen; ook dan gelden deze voorwaarden.",
+            "Online speel je met mensen die je niet kent. De computer neemt de lege plaatsen in en speelt voor wie weggaat of niet op tijd antwoordt.",
+            "Het rad draait nog een keer als je een video met reclame van Google bekijkt. Dat kies je zelf. Andere reclame is er niet in het spel.",
           ],
         },
       ],
@@ -334,10 +338,12 @@ export const TERMS: Record<TermsLanguage, Terms> = {
         {
           name: "Te Gjyshi",
           points: [
-            "Les points n’ont aucune valeur en argent.",
+            "Les points et l’or n’ont aucune valeur en argent. On gagne de l’or en jouant, en cadeau et avec la roue, et on l’échange contre d’autres tables et d’autres cartes, qui ne changent que l’apparence. L’or ne peut pas être acheté, vendu ou converti en argent.",
             "Tout est gratuit dans le jeu, sauf une chose : un appareil posé au milieu qui sert uniquement de table, pendant que chacun tient ses cartes sur son propre téléphone. La première soirée est gratuite, jusqu’à cinq heures du matin. Ensuite, un achat unique y donne accès. Pesëqindësh n’a pas cette table.",
             "Si Te Gjyshi était déjà sur un appareil avant la version 1.4.0, la table reste gratuite sur cet appareil, tant que le jeu et ses données y restent.",
-            "Jouer par Internet passe par notre serveur. Il a une limite par jour et peut être indisponible pendant un certain temps. Des amis peuvent aussi jouer dans leur navigateur ; ces conditions s’y appliquent aussi.",
+            "Jouer par Internet passe par nos serveurs. Ils ont une limite par jour et peuvent être indisponibles pendant un certain temps. Des amis peuvent aussi jouer dans leur navigateur ; ces conditions s’y appliquent aussi.",
+            "En ligne, vous jouez avec des personnes que vous ne connaissez pas. L’ordinateur prend les places libres et joue pour ceux qui partent ou ne répondent pas à temps.",
+            "La roue tourne une fois de plus si vous regardez une vidéo avec une publicité de Google. C’est votre choix. Il n’y a pas d’autre publicité dans le jeu.",
           ],
         },
       ],
@@ -438,10 +444,12 @@ export const TERMS: Record<TermsLanguage, Terms> = {
         {
           name: "Te Gjyshi",
           points: [
-            "I punti non hanno alcun valore in denaro.",
+            "I punti e l’oro non hanno alcun valore in denaro. L’oro si ottiene giocando, in regalo e con la ruota, e si scambia con altri tavoli e altre carte, che cambiano solo l’aspetto. L’oro non si può comprare, vendere o convertire in denaro.",
             "Nel gioco è tutto gratuito tranne una cosa: un dispositivo messo al centro che fa solo da tavolo, mentre ognuno tiene le proprie carte sul proprio telefono. La prima serata è gratuita, fino alle cinque del mattino. Poi serve un acquisto una tantum. Per Pesëqindësh questo tavolo non c’è.",
             "Se Te Gjyshi era già su un dispositivo prima della versione 1.4.0, su quel dispositivo il tavolo resta gratuito finché il gioco e i suoi dati vi rimangono.",
-            "Per giocare via internet serve il nostro server. Ha un limite giornaliero e può non essere disponibile per un po’ di tempo. Gli amici possono giocare anche nel browser; queste condizioni valgono anche lì.",
+            "Per giocare via internet servono i nostri server. Hanno un limite giornaliero e possono non essere disponibili per un po’ di tempo. Gli amici possono giocare anche nel browser; queste condizioni valgono anche lì.",
+            "Online si gioca con persone che non si conoscono. Il computer occupa i posti liberi e gioca per chi se ne va o non risponde in tempo.",
+            "La ruota gira un’altra volta se guardi un video con una pubblicità di Google. È una tua scelta. Nel gioco non c’è altra pubblicità.",
           ],
         },
       ],
@@ -542,10 +550,12 @@ export const TERMS: Record<TermsLanguage, Terms> = {
         {
           name: "Te Gjyshi",
           points: [
-            "Los puntos no tienen valor en dinero.",
+            "Los puntos y el oro no tienen valor en dinero. El oro se consigue jugando, como regalo y con la ruleta, y se cambia por otras mesas y otras cartas, que solo cambian el aspecto. El oro no se puede comprar, vender ni convertir en dinero.",
             "En el juego todo es gratis salvo una cosa: un dispositivo que está en el centro y es solo la mesa, mientras cada uno tiene sus cartas en su propio teléfono. La primera noche es gratis, hasta las cinco de la mañana. Después hace falta una compra única. Pesëqindësh no tiene esta mesa.",
             "Si Te Gjyshi ya estaba en un dispositivo antes de la versión 1.4.0, la mesa sigue siendo gratis en ese dispositivo mientras el juego y sus datos permanezcan en él.",
-            "Para jugar por internet hace falta nuestro servidor. Tiene un límite diario y puede no estar disponible durante un tiempo. Los amigos también pueden jugar en su navegador; estas condiciones se aplican también ahí.",
+            "Para jugar por internet hacen falta nuestros servidores. Tienen un límite diario y pueden no estar disponibles durante un tiempo. Los amigos también pueden jugar en su navegador; estas condiciones se aplican también ahí.",
+            "En línea juegas con personas que no conoces. El ordenador ocupa los sitios libres y juega por quien se va o no responde a tiempo.",
+            "La ruleta gira una vez más si ves un vídeo con un anuncio de Google. Es decisión tuya. No hay más anuncios en el juego.",
           ],
         },
       ],
