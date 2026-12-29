@@ -79,13 +79,52 @@ const POLICIES = {
       "the basis of limited ads": /Limited ads rely on our legitimate interest [^.]*\(article 6\.1\.f GDPR\)\. [^.]*\. You have the right to object to this\./,
     },
   },
+  tegjyshi: {
+    sq: {
+      "an ad only after a tap": /Reklamë sheh vetëm pasi e prek butonin për një video të tillë, dhe askund tjetër në lojë\./,
+      "who runs the ads": /Reklamat i drejton Google\./,
+      "what the advertising ID is for": /Google dhe partnerët e tij i përdorin të dhëna si identifikuesi i reklamave edhe për t’i përshtatur reklamat për ty\./,
+      "what the app set ID is": /“app set ID”, një kod që i njeh aplikacionet e KrosStack në pajisjen tënde;/,
+      "codes of an account": /kode të tjera, që i përkasin një llogarie të hapur në pajisjen tënde;/,
+      "personal ads only with consent": /Aty ku loja të kërkon leje, kjo ndodh vetëm nëse e jep\./,
+      "where the data goes": /mund të përpunohen jashtë Zonës Ekonomike Evropiane\./,
+      "ads after a refusal": /Edhe nëse nuk pranon asgjë, mund të vijë një video me reklamë të kufizuar\..*Ajo nuk është përshtatur për ty\./,
+      "the ad on the device": /Vetë reklama mund të mbetet pastaj për njëfarë kohe në pajisje\./,
+      "storage without consent": /Ne e lejojmë Google edhe të ruajë e të lexojë të dhëna në pajisjen tënde pa lejen tënde, vetëm për të gjetur mashtrime/,
+      "how to get no ad": /Nëse nuk do asnjë reklamë, mos e prek butonin për një video\./,
+      "for whom the game is": /Loja është për njerëz nga 16 vjeç e lart\./,
+      "the basis of ads with consent": /është leja jote, aty ku loja e kërkon \(neni 6\.1\.a i GDPR-së\)\./,
+      "the basis of limited ads": /Reklamat e kufizuara mbështeten te interesi ynë [^.]*\(neni 6\.1\.f\)\. [^.]*\(neni 6\.1\.f\)\. Ke të drejtë ta kundërshtosh këtë\./,
+    },
+    en: {
+      "an ad only after a tap": /You see an advert only after you tap for such a video, and nowhere else in the game\./,
+      "who runs the ads": /Google runs the adverts\./,
+      "what the advertising ID is for": /Google and its partners also use data such as the advertising ID to fit adverts to you\./,
+      "what the app set ID is": /app set ID, a code that recognises the apps of KrosStack on your device;/,
+      "codes of an account": /other codes, which belong to an account that is signed in on your device;/,
+      "personal ads only with consent": /Where the game asks for your permission, that only happens if you give it\./,
+      "where the data goes": /can be processed outside the European Economic Area\./,
+      "ads after a refusal": /If you refuse everything, you can still get a video with a limited advert\..*It is not fitted to you\./,
+      "the ad on the device": /The advert itself can then stay on your device for a while\./,
+      "storage without consent": /We also let Google store and read data on your device without your permission, only to find fraud/,
+      "how to get no ad": /If you want no advert at all, do not tap for a video\./,
+      "for whom the game is": /The game is meant for people of 16 and older\./,
+      "the basis of ads with consent": /is your permission, where the game asks for it \(article 6\.1\.a of the GDPR\)\./,
+      "the basis of limited ads": /Limited adverts rest on our interest [^.]*\(article 6\.1\.f\)\. [^.]*\(article 6\.1\.f\)\. You have the right to object to this\./,
+    },
+  },
 };
-const UPDATED = { nl: "Laatst bijgewerkt op", fr: "Dernière mise à jour le", en: "Last updated on" };
+/** The policies with a page for each language. The others are one page with a section for each. */
+const PAGES = { tegjyshi: { sq: "tegjyshi/privacy", en: "tegjyshi/en/privacy" } };
+const UPDATED = { nl: "Laatst bijgewerkt op", fr: "Dernière mise à jour le", sq: "Ndryshuar së fundi më", en: "Last updated on" };
+/** Google explains limited ads in the language of the policy, but not in Albanian. */
+const EXPLAINED = { sq: "en" };
 
 /** The part of a policy in one language, with its line breaks as spaces. */
 function sectionOf(app, language) {
-  const html = readFileSync(new URL(`../public/${app}/privacy/index.html`, import.meta.url), "utf8").replace(/\s+/g, " ");
-  return new RegExp(`<section id="${language}"[^>]*>.*?</section>`).exec(html)?.[0];
+  const page = PAGES[app]?.[language];
+  const html = readFileSync(new URL(`../public/${page ?? `${app}/privacy`}/index.html`, import.meta.url), "utf8").replace(/\s+/g, " ");
+  return new RegExp(page ? `<html lang="${language}".*</html>` : `<section id="${language}"[^>]*>.*?</section>`).exec(html)?.[0];
 }
 
 /** The date in a section as year, month and day. */
@@ -105,7 +144,7 @@ for (const [app, sentences] of Object.entries(POLICIES)) {
       const section = sectionOf(app, language);
       assert.ok(section, `${language} is there`);
       for (const [subject, sentence] of Object.entries(sentences[language])) assert.match(section, sentence, `${language}: ${subject}`);
-      assert.ok(section.includes(`href="https://support.google.com/admob/answer/10105530?hl=${language}"`), `${language} links to Google's explanation of limited ads`);
+      assert.ok(section.includes(`href="https://support.google.com/admob/answer/10105530?hl=${EXPLAINED[language] ?? language}"`), `${language} links to Google's explanation of limited ads`);
     }
   });
 
