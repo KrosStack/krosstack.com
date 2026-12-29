@@ -134,6 +134,14 @@ function dateIn(section, language) {
   return [Number(year), months.indexOf(month) + 1, Number(day)];
 }
 
+for (const [app, pages] of Object.entries(PAGES)) {
+  test(`the policy of ${app} names the same versions under each heading in every language`, () => {
+    const [first, ...others] = Object.keys(pages).map((language) => sectionOf(app, language).split("<h2>").map((part) => (part.match(/\b\d\.\d\.\d\b/g) ?? []).sort()));
+    assert.ok(first.flat().length > 0);
+    for (const versions of others) assert.deepEqual(versions, first);
+  });
+}
+
 for (const [app, sentences] of Object.entries(POLICIES)) {
   const languages = Object.keys(sentences);
 

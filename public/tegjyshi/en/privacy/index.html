@@ -30,12 +30,12 @@
 something, once: a device that is only the table. Against the computer the game works without internet. When you play with
 friends, names and cards go to the device of whoever started the game: over the same Wi-Fi, or since version 1.3.0 over our server on the
 internet. That server passes them on and does not store them.</p>
-<p>From version 2.0.0 on you can also play online with people you don’t know. There our server deals the cards. It stores
-the match while it lasts and then erases it. The others see a first name from our list, not one that you type. And from
-version 2.0.0 on you can watch a video with an advert, to turn the wheel once more. It comes from Google, which processes
-data from your device for it. You see an advert only after you tap for one. If you refuse to give permission, you can
-still get one that is not fitted to you. Older versions have no matches with people you don’t know, and no
-adverts.</p>
+<p>From version 2.0.0 on you can also play online with people you don’t know. There our server deals the cards. It
+stores the match while it lasts and then erases it. The others see a first name from our list, not one that you type,
+and from version 2.0.2 on also a picture from our list. And from version 2.0.0 on you can watch a video with an advert,
+to turn the wheel once more. It comes from Google, which processes data from your device for it. You see an advert only
+after you tap for one. If you refuse to give permission, you can still get one that is not fitted to you. Older versions
+have no matches with people you don’t know, and no adverts.</p>
 
 <h2>Who is responsible</h2>
 <p>KrosStack, a sole trader in Belgium (company number 1045.749.971). Privacy questions:
@@ -48,7 +48,7 @@ backups are switched on, Google may store that file in your own account. We cann
 by uninstalling the game or clearing its data. The copy in your account is yours to manage at Google.</p>
 <p>From version 2.0.0 on the file also holds your gold, the tables and cards you chose for it, the last days on which you
 took a gift, turned the wheel or watched a video, your name for online matches, and how many of those you finished and
-won.</p>
+won. From version 2.0.2 on it also holds the picture you chose for online matches.</p>
 
 <h2>When you play with friends, on your phones</h2>
 <p>One device is the table: the phone on which somebody starts the game, or a device that you lay down for everyone. The
@@ -122,10 +122,14 @@ the server and from it is encrypted. If you never play online, the game never co
 <p>The others at the table see a first name, the cards you play and whether you are still there. After a deal they can
 see which cards everybody had. The name comes from a fixed list in the game. You can swap it for another one from the
 list, but you cannot type one. Nobody can write or send anything to anybody.</p>
-<p>For the match the server stores the cards and moves, the names from the list, a random key of each phone, so that it
-gets its place back after a break, and a short number made from its IP address. The number keeps people in one household
-from getting a second hand of the same deal. Thousands of addresses give the same number, and at another table it is a
-different one, so nobody can tell the address from it.</p>
+<p>From version 2.0.2 on the others also see the picture, the back of the cards and the rug that you have in the game, and
+whether you let your last turn go by. The pictures come from a fixed list too: you cannot use a photo or anything else
+of your own. The game sends the server which ones you have when you sit down at a table.</p>
+<p>For the match the server stores the cards and moves, the names from the list, from version 2.0.2 on also the
+pictures, card backs and rugs, how many turns in a row somebody let go by, a random key of each phone, so that it gets
+its place back after a break, and a short number made from its IP address. The number keeps people in one household from
+getting a second hand of the same deal, and from coming back to a match that one of them left. Thousands of addresses
+give the same number, and at another table it is a different one, so nobody can tell the address from it.</p>
 <p>The server erases all of this as soon as everybody has left the table, and ten minutes after the last card at the
 latest. If everybody loses the connection during a match, it keeps the places for ten minutes from when it notices that,
 and then erases everything. That normally takes no more than 40 minutes. At Cloudflare it could still be restored for up
@@ -201,6 +205,18 @@ the game’s temporary storage until you send another.</p>
 <p>The link holds the day, the language and your points. When it opens in the game, our website receives nothing. When it
 opens in a browser, the browser gets the hand of that day from our website. The browser itself reads the points; our
 website does not receive them.</p>
+
+<h2>When you report a problem, from version 2.0.2 on</h2>
+<p>“Report a problem” opens an email to us in your own mail app. The game has already written in it the version of the
+game, the make and model of your device, its version of Android, the language of the game, and the match that was open,
+or else the last one against the computer: which game it was, whether against the computer, friends or people online,
+how many played, how strong the computer was, the number from which the cards were dealt, and how far the match had
+come. It holds no names of players. You see the whole email, can change it, and send it yourself. Before that we receive
+nothing.</p>
+<p>When you send it, we receive what is in it and your email address. We use it to find the fault and to answer you.
+Google handles our email for us, also outside the European Economic Area, where the standard contractual clauses of the
+European Commission or an adequacy decision apply. The email stays in our mailbox until you ask us to delete it. This
+rests on our interest in repairing the game and in answering who writes to us (article 6.1.f of the GDPR).</p>
 
 <h2>Purchases, since version 1.4.0</h2>
 <p>You can lay a device in the middle that is only the table, while everyone holds their cards on their own phone.

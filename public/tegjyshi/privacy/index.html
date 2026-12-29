@@ -31,11 +31,11 @@ dhe paguhet një herë: një pajisje që është vetëm tavolinë. Kundër kompj
 emrat dhe letrat shkojnë te pajisja e atij që e nisi lojën: përmes të njëjtit Wi-Fi, ose që nga versioni 1.3.0 përmes serverit tonë në
 internet. Ai server i kalon më tej dhe nuk i ruan.</p>
 <p>Që nga versioni 2.0.0 mund të luash online edhe me njerëz që nuk i njeh. Aty letrat i ndan serveri ynë. Ai e ruan
-lojën sa kohë që zgjat, dhe pastaj e fshin. Të tjerët shohin një emër nga lista jonë, jo një emër që e shkruan ti.
-Gjithashtu që nga versioni 2.0.0 mund të shohësh një video me reklamë, që ta rrotullosh rrotën edhe një herë. Videoja vjen
-nga Google, dhe për këtë Google përpunon të dhëna nga pajisja jote. Reklamë sheh vetëm pasi e prek butonin për një video.
-Edhe nëse nuk jep leje, mund të të dalë një reklamë që nuk është përshtatur për ty. Versionet më të vjetra nuk kanë as
-lojëra me njerëz që nuk i njeh, as reklama.</p>
+lojën sa kohë që zgjat, dhe pastaj e fshin. Të tjerët shohin një emër nga lista jonë, jo një emër që e shkruan ti, dhe
+që nga versioni 2.0.2 edhe një foto nga lista jonë. Gjithashtu që nga versioni 2.0.0 mund të shohësh një video me
+reklamë, që ta rrotullosh rrotën edhe një herë. Videoja vjen nga Google, dhe për këtë Google përpunon të dhëna nga
+pajisja jote. Reklamë sheh vetëm pasi e prek butonin për një video. Edhe nëse nuk jep leje, mund të të dalë një reklamë
+që nuk është përshtatur për ty. Versionet më të vjetra nuk kanë as lojëra me njerëz që nuk i njeh, as reklama.</p>
 
 <h2>Kush është përgjegjës</h2>
 <p>KrosStack, biznes individual në Belgjikë (numri i ndërmarrjes 1045.749.971). Pyetje për privatësinë:
@@ -48,7 +48,7 @@ kopjen rezervë, Google mund ta ruajë atë skedar në llogarinë tënde. Ne nuk
 lojën ose duke i fshirë të dhënat e saj. Kopjen në llogarinë tënde e menaxhon te Google.</p>
 <p>Që nga versioni 2.0.0 në atë skedar janë edhe floriri yt, tavolinat dhe letrat që ke zgjedhur me të, ditët e fundit
 kur more një dhuratë, rrotullove rrotën ose pe një video, emri yt për lojërat online, dhe sa lojëra online ke mbaruar e
-sa ke fituar.</p>
+sa ke fituar. Që nga versioni 2.0.2 aty është edhe fotoja që zgjodhe për lojërat online.</p>
 
 <h2>Kur luani me miq, me telefonat</h2>
 <p>Një pajisje është tavolina: telefoni ku dikush e nis lojën, ose një pajisje që e vini në mes për të gjithë. Të tjerët
@@ -125,10 +125,15 @@ tij është e enkriptuar. Nëse nuk luan kurrë online, loja nuk lidhet kurrë m
 <p>Të tjerët në tavolinë shohin një emër, letrat që luan dhe nëse je ende aty. Pas çdo dore ata mund të shohin cilat letra
 kishte secili. Emri vjen nga një listë e caktuar në lojë. Mund ta ndërrosh me një tjetër nga lista, por nuk mund ta
 shkruash vetë. Askush nuk mund t’i shkruajë ose t’i dërgojë gjë askujt.</p>
-<p>Për lojën serveri ruan letrat dhe lëvizjet, emrat nga lista, një çelës të rastësishëm të çdo telefoni, që ai ta marrë
+<p>Që nga versioni 2.0.2 të tjerët shohin edhe foton, anën e pasme të letrave dhe qilimin që ke në lojë, dhe nëse herën e
+fundit nuk luajte me kohë. Edhe fotot vijnë nga një listë e caktuar: nuk mund të vësh një foto ose diçka tjetër tënden.
+Loja i tregon serverit cilat ke kur ulesh në një tavolinë.</p>
+<p>Për lojën serveri ruan letrat dhe lëvizjet, emrat nga lista, që nga versioni 2.0.2 edhe fotot, anët e pasme të
+letrave dhe qilimat, sa herë radhazi dikush nuk luajti me kohë, një çelës të rastësishëm të çdo telefoni, që ai ta marrë
 përsëri vendin pas një ndërprerjeje, dhe një numër të shkurtër të nxjerrë nga adresa e tij IP. Ky numër nuk lejon që
-dikush nga e njëjta shtëpi të marrë edhe një herë letra në të njëjtën dorë. Mijëra adresa japin të njëjtin numër, dhe te një tavolinë tjetër
-numri është tjetër, prandaj prej tij askush nuk e gjen dot adresën.</p>
+dikush nga e njëjta shtëpi të marrë edhe një herë letra në të njëjtën dorë, ose të kthehet në një lojë nga e cila ka
+dalë dikush prej tyre. Mijëra adresa japin të njëjtin numër, dhe te një tavolinë tjetër numri është tjetër, prandaj prej
+tij askush nuk e gjen dot adresën.</p>
 <p>Serveri i fshin të gjitha këto sapo të gjithë të kenë dalë nga tavolina, dhe më së voni dhjetë minuta pas letrës së
 fundit. Nëse gjatë lojës të gjithëve u shkëputet lidhja, ai i mban vendet për dhjetë minuta pasi e vë re këtë, dhe
 pastaj fshin gjithçka. Zakonisht kjo nuk zgjat më shumë se 40 minuta. Te Cloudflare mund të rikthehet ende deri në 30
@@ -207,6 +212,19 @@ reja edhe me një lidhje, dhe ia jep aplikacionit që zgjedh ti. Ne nuk i marrim
 memorien e përkohshme të lojës derisa të dërgosh një tjetër.</p>
 <p>Lidhja përmban ditën, gjuhën dhe pikët e tua. Kur hapet në lojë, faqja jonë nuk merr asgjë. Kur hapet në shfletues, ai
 merr nga faqja jonë dorën e asaj dite. Pikët i lexon vetë shfletuesi, faqja jonë nuk i merr.</p>
+
+<h2>Kur raporton një problem, që nga versioni 2.0.2</h2>
+<p>“Raporto një problem” hap një email për ne në aplikacionin tënd të emailit. Loja ka shkruar tashmë aty versionin e
+lojës, markën dhe modelin e pajisjes, versionin e saj të Android-it, gjuhën e lojës, dhe lojën që ishte hapur, ose
+përndryshe të fundit kundër kompjuterit: cila lojë ishte, nëse ishte kundër kompjuterit, me miq apo me njerëz online, sa
+veta luanin, sa i fortë ishte kompjuteri, numrin nga i cili u ndanë letrat, dhe deri ku kishte arritur loja. Emra
+lojtarësh nuk ka aty. Ti e sheh të gjithë emailin, mund ta ndryshosh, dhe e dërgon vetë. Para kësaj ne nuk marrim
+asgjë.</p>
+<p>Kur e dërgon, ne marrim atë që është aty dhe adresën tënde të emailit. I përdorim për ta gjetur gabimin dhe për të të
+përgjigjur ty. Emailin tonë e mban Google, që punon për ne, edhe jashtë Zonës Ekonomike Evropiane; aty vlejnë klauzolat
+standarde të kontratës të Komisionit Evropian ose një vendim i tij për mbrojtje të mjaftueshme. Emaili mbetet te ne
+derisa të na kërkosh ta fshijmë. Baza ligjore është interesi ynë për ta ndrequr lojën dhe për t’iu përgjigjur kujt na
+shkruan (neni 6.1.f i GDPR-së).</p>
 
 <h2>Blerjet, që nga versioni 1.4.0</h2>
 <p>Mund të vini në mes një pajisje që është vetëm tavolinë, ndërsa secili i mban letrat në telefonin e vet. Nëse për ty
