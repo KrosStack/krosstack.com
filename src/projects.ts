@@ -12,9 +12,9 @@ export type Moment =
   | ("top" | "services" | "before-after" | "work")
   | ("setup" | "match" | "match-point" | "result")
   | ("menu" | "bid" | "play")
-  | ("puzzle" | "solved" | "calendar")
+  | ("puzzle" | "hint" | "solved" | "calendar")
   | ("question" | "answer" | "topics")
-  | ("table" | "hint" | "dare");
+  | ("table" | "looks" | "dare");
 
 /** Pictures of the same moments on one or two devices. The visitor swipes through the moments. */
 export interface Showcase {
@@ -81,7 +81,7 @@ export const SHOWCASES = {
   kroskaart: { devices: ["phone"], moments: ["menu", "bid", "play", "result"], first: "menu" },
   kroswoord: { devices: ["phone"], moments: ["puzzle", "hint", "solved", "calendar"], first: "puzzle", onlyIn: "nl" },
   krostheory: { devices: ["phone"], moments: ["question", "answer", "topics", "result"], first: "question", onlyIn: "nl" },
-  tegjyshi: { devices: ["phone"], moments: ["menu", "table", "hint", "dare"], first: "menu", onlyIn: "en" },
+  tegjyshi: { devices: ["phone"], moments: ["menu", "table", "looks", "dare"], first: "menu", onlyIn: "en" },
 } as const satisfies Partial<Record<ProjectId, Showcase>>;
 export type ShowcaseId = keyof typeof SHOWCASES;
 

@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { inFull } from "./cards";
+import { INK, PAPER, RED, inFull } from "./cards";
 import type { Game } from "./games";
 import { dayAndMonth, type Hand } from "./hands";
 import { line, widthOf } from "./letters";
@@ -25,18 +25,12 @@ const TEXT_LEFT = 222;
 const TEXT_WIDEST = 910;
 const CARDS_TOP = BORDER_TOP + BORDER_HEIGHT + FRINGE + 8;
 const CARDS_MARGIN = 34;
-const CHALK = "#f6f3ea";
 
 const inline = (png: Uint8Array) => `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
 const asPng = async (file: string, width?: number, height?: number) => inline(await sharp(readFileSync(join(FOLDER, file))).resize(width, height, { fit: "fill" }).png().toBuffer());
 
-const faces = new Map<string, Promise<string>>();
-/** The face of a card as PNG: what draws the picture leaves a WebP out without a word. */
-function faceAsPng(card: string): Promise<string> {
-  const face = faces.get(card) ?? asPng(`faces/${card}.webp`);
-  faces.set(card, face);
-  return face;
-}
+/** The pictures on the cards as PNG: what draws the preview leaves a WebP out without a word. */
+const FACES = Object.fromEntries(await Promise.all(["s", "h", "c", "d", "bj", "rj"].map(async (name) => [name, await asPng(`faces/${name}.webp`)] as const)));
 
 /** The loose ends of the warp, drawn as in the app but always the same. */
 export function fringe(width: number, height: number, gap: number): string {
@@ -55,12 +49,12 @@ export function fringe(width: number, height: number, gap: number): string {
 
 function leaf(day: number, month: string): string {
   const { width } = LEAF;
-  const holes = Array.from({ length: 6 }, (_, i) => `<circle cx="${(width * (i + 0.5)) / 6}" cy="${width * 0.0765}" r="${width * 0.034}" fill="${WOOL.black}"/>`);
+  const holes = Array.from({ length: 6 }, (_, i) => `<circle cx="${(width * (i + 0.5)) / 6}" cy="${width * 0.0765}" r="${width * 0.034}" fill="${INK}"/>`);
   return `<g transform="translate(${LEAF.x} ${LEAF.y}) rotate(-2.5)">
-    <rect x="4" y="6" width="${width}" height="${width * 1.27}" fill="#000" opacity="0.35"/><rect width="${width}" height="${width * 1.27}" fill="#fefefa"/>
-    <rect width="${width}" height="${width * 0.17}" fill="#c4161c"/>${holes.join("")}
-    ${line({ text: String(day), x: width / 2, baseline: width * 0.83, size: width * 0.86, fill: "#c4161c", isCentred: true })}
-    ${line({ text: month, x: width / 2, baseline: width * 1.12, size: width * 0.22, fill: "#5b5e66", isCentred: true })}</g>`;
+    <rect x="4" y="6" width="${width}" height="${width * 1.27}" fill="#000" opacity="0.35"/><rect width="${width}" height="${width * 1.27}" fill="${PAPER}"/>
+    <rect width="${width}" height="${width * 0.17}" fill="${RED}"/>${holes.join("")}
+    ${line({ text: String(day), x: width / 2, baseline: width * 0.83, size: width * 0.86, fill: RED, isCentred: true })}
+    ${line({ text: month, x: width / 2, baseline: width * 1.12, size: width * 0.22, fill: "#574f43", isCentred: true })}</g>`;
 }
 
 interface Scene {
@@ -84,22 +78,21 @@ async function picture({ game, cards, title, label: words, leaf: day }: Scene): 
   );
   const wool = [32 * STITCH.width, 32 * STITCH.height];
   const threads = await asPng("wool.webp", ...wool);
-  const printed: Record<string, string> = Object.fromEntries(await Promise.all(cards.map(async (card) => [card, await faceAsPng(card)])));
   const size = Math.min(day ? 104 : 150, TEXT_WIDEST / widthOf(title));
   const label = underWords(game, (widthOf(words) * 58 + 40) / STITCH.width) * STITCH.width;
   const place = day ? { x: TEXT_LEFT } : { x: width / 2, isCentred: true };
-  const hand = inFull(cards, (card) => printed[card], width - 2 * CARDS_MARGIN, height - CARDS_TOP);
+  const hand = inFull(cards, (name) => FACES[name], width - 2 * CARDS_MARGIN, height - CARDS_TOP);
   const side = EDGE * STITCH.width;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs>
       <pattern id="border" patternUnits="userSpaceOnUse" x="${(width - across) / 2}" y="${BORDER_TOP}" width="${across}" height="${down}"><image width="${across}" height="${down}" preserveAspectRatio="none" href="${border}"/></pattern>
       <pattern id="threads" patternUnits="userSpaceOnUse" width="${wool[0]}" height="${wool[1]}"><image width="${wool[0]}" height="${wool[1]}" href="${threads}"/></pattern></defs>
-    <rect width="100%" height="100%" fill="${WOOL.black}"/>
+    <rect width="100%" height="100%" fill="${INK}"/>
     <rect width="100%" height="${BORDER_TOP}" fill="${WOOL[edge]}"/><rect x="${side}" y="${EDGE * STITCH.height}" width="${width - 2 * side}" height="${BORDER_TOP - EDGE * STITCH.height}" fill="${WOOL[ground]}"/>
     <rect y="${BORDER_TOP}" width="100%" height="${BORDER_HEIGHT}" fill="url(#border)"/><rect width="100%" height="${BORDER_TOP + BORDER_HEIGHT}" fill="url(#threads)" opacity="${THREADS}"/>
-    <rect x="${(width - label) / 2}" y="${BORDER_TOP + STITCH.height}" width="${label}" height="${BORDER_HEIGHT - STITCH.height}" fill="${WOOL.black}"/>
-    ${line({ text: words, x: width / 2, baseline: BORDER_TOP + BORDER_HEIGHT / 2 + 21, size: 58, fill: CHALK, isCentred: true })}
+    <rect x="${(width - label) / 2}" y="${BORDER_TOP + STITCH.height}" width="${label}" height="${BORDER_HEIGHT - STITCH.height}" fill="${INK}"/>
+    ${line({ text: words, x: width / 2, baseline: BORDER_TOP + BORDER_HEIGHT / 2 + 21, size: 58, fill: PAPER, isCentred: true })}
     <g transform="translate(0 ${BORDER_TOP + BORDER_HEIGHT})">${fringe(width, FRINGE, 8)}</g>
-    ${day ?? ""}${line({ text: title, ...place, baseline: BORDER_TOP / 2 + size * 0.36, size, fill: CHALK })}
+    ${day ?? ""}${line({ text: title, ...place, baseline: BORDER_TOP / 2 + size * 0.36, size, fill: PAPER })}
     <g transform="translate(${CARDS_MARGIN} ${CARDS_TOP + (height - CARDS_TOP - hand.height) / 2})">${hand.svg}</g></svg>`;
   return sharp(Buffer.from(svg)).jpeg({ quality: 62, mozjpeg: true }).toBuffer();
 }

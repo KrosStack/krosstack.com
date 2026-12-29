@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import sharp from "sharp";
+import { line } from "../src/tegjyshi/letters.ts";
 import { pointsIn, scoreText, withoutPoints } from "../src/tegjyshi/score.ts";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
@@ -138,7 +139,7 @@ test("Android may open the link of a hand in the app, and no other page", () => 
 
 test("the page has a place for the points, and says how to find a hand of an earlier day", () => {
   assert.match(page("en", SHARED), /<p data-open data-score[^>]*>with these cards<\/p>/);
-  assert.match(page("en", SHARED), /data-open data-android[^>]*>After 23 December, turn the calendar in the app back to that day\.</);
+  assert.match(page("en", SHARED), /data-open data-android[^>]*>In the app, open “Gifts” and then “Hand of the day”\. After 23 December, turn the calendar there back to that day\.</);
 });
 
 test("an iPhone gets the last day too, and hears that the app is only for Android", () => {
@@ -158,15 +159,35 @@ test("the picture has the size that the page promises", async () => {
   }
 });
 
-test("a hand shows the faces of its own cards, from left to right", () => {
+test("a hand shows its own cards, from left to right", () => {
   const faces = fileURLToPath(new URL("../src/tegjyshi/faces/", import.meta.url));
-  assert.deepEqual(readdirSync(faces).sort(), ORDER.murlan.map((card) => `${card}.webp`).sort());
+  const names = [...SUITS, "bj", "rj"];
+  assert.deepEqual(readdirSync(faces).sort(), names.map((name) => `${name}.webp`).sort());
+  const nameOf = (address) => names.find((name) => readFileSync(join(faces, `${name}.webp`)).equals(readFileSync(join(DIST, address))));
   // The second day has both jokers.
-  for (const date of [SHARED, "2027-01-12"]) {
-    const shown = [...page("en", date).matchAll(/<image [^>]*href="([^"]+)"/g)].map((match) => readFileSync(join(DIST, match[1])));
+  const dates = [SHARED, "2027-01-12", ...HANDS.slice(0, 40).map(({ date }) => date)];
+  const shapeOf = (rank) => line({ text: rank, x: 0, baseline: 0, size: 1, fill: "" }).match(/<path.*\/>/)[0];
+  for (const date of dates) {
+    const svg = page("en", date).match(/<svg class="hand"[^>]*>([^]*?)<\/svg>/)[1];
+    // Every card begins with its shadow.
+    const shown = svg.split(/(?=<g transform="translate\([^"]+"><rect x="-0\.6")/);
+    const places = shown.map((card) => card.match(/translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/).slice(1).map(Number));
+    const isCovered = (i) => places[i + 1]?.[1] === places[i][1] && places[i + 1][0] - places[i][0] < 100 * places[i][2];
     const cards = HANDS.find((hand) => hand.date === date).cards.split(" ");
     assert.equal(shown.length, cards.length, date);
-    cards.forEach((card, i) => assert.ok(shown[i].equals(readFileSync(join(faces, `${card}.webp`))), `${date}: ${card}`));
+    cards.forEach((card, i) => {
+      const pictures = [...shown[i].matchAll(/<image [^>]*href="([^"]+)"/g)].map((match) => nameOf(match[1]));
+      if (card === "bj" || card === "rj") {
+        assert.deepEqual(pictures, [card], date);
+        assert.ok(!shown[i].includes("<path"), `${date}: ${card}`);
+        return;
+      }
+      // A card that the next one covers has only the small sign.
+      const suit = card.slice(-1);
+      assert.deepEqual(pictures, isCovered(i) ? [suit] : [suit, suit], `${date}: ${card}`);
+      assert.ok(shown[i].includes(shapeOf(card.slice(0, -1))), `${date}: ${card} has another value`);
+      assert.equal(shown[i].match(/<g fill="(#\w+)"/)[1], "hd".includes(suit) ? "#cb1520" : "#17161a", `${date}: ${card}`);
+    });
   }
 });
 

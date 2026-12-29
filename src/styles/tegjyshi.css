@@ -1,5 +1,5 @@
-/* The pages of Te Gjyshi. Everything is wool except what lies on the table: that is paper. --ground, --edge, --border,
-   --piece, --rows, --wool and --fringe come from the rug of the game, see layouts/TeGjyshi.astro. */
+/* The pages of Te Gjyshi, in the colours of the app: the rug is wool, and the cards lie on plain ink in front of it. --ground,
+   --edge, --border, --piece, --rows, --wool and --fringe come from the rug of the game, see layouts/TeGjyshi.astro. */
 @import "@fontsource/sofia-sans-extra-condensed/latin-800.css";
 @import "@fontsource/sofia-sans-extra-condensed/latin-700.css";
 @import "@fontsource/sofia-sans-condensed/latin-500.css";
@@ -10,10 +10,9 @@
   /* Weaving is a little flatter than it is wide. */
   --row: 2.5px;
   --threads: var(--wool) 0 0 / calc(32 * var(--stitch)) calc(32 * var(--row));
-  --black: #1a1828;
-  --chalk: #f6f3ea;
-  --paper: #fefefa;
-  --red: #c4161c;
+  --ink: #17161a;
+  --paper: #fbf7ec;
+  --red: #cb1520;
   --sign: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
   color-scheme: dark;
 }
@@ -28,8 +27,8 @@ body {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  background: var(--threads), var(--black);
-  color: var(--chalk);
+  background: var(--ink);
+  color: var(--paper);
   font: 500 18px/24px "Sofia Sans Condensed", "Arial Narrow", sans-serif;
   -webkit-text-size-adjust: 100%;
 }
@@ -83,12 +82,12 @@ main {
   margin-right: 20px;
   padding: 20px 0 8px;
   background:
-    radial-gradient(circle, var(--black) 3.2px, transparent 3.8px) 0 0 / calc(100% / 6) 15px repeat-x,
+    radial-gradient(circle, var(--ink) 3.2px, transparent 3.8px) 0 0 / calc(100% / 6) 15px repeat-x,
     linear-gradient(var(--red), var(--red)) 0 0 / 100% 17px no-repeat,
     var(--paper);
   background-clip: border-box;
   box-shadow: 0 4px 8px rgb(0 0 0 / 0.4);
-  color: #5b5e66;
+  color: #574f43;
   font: 700 20px/20px var(--sign);
   text-align: center;
   transform: rotate(-2.5deg);
@@ -132,7 +131,7 @@ h1 span {
 /* Over whole pieces of the pattern, so that no figure is cut. */
 .border p {
   width: calc(var(--words) * var(--stitch));
-  background: var(--threads), var(--black);
+  background: var(--ink);
   font: 700 30px / calc((var(--rows) - 1) * var(--row)) var(--sign);
   text-align: center;
 }
@@ -170,7 +169,7 @@ h2 {
 
 .later {
   margin-top: 14px;
-  color: #cfcbdb;
+  color: #d3cdbe;
   font-size: 17px;
   line-height: 23px;
 }
@@ -200,22 +199,17 @@ h2 {
   margin: 10px 0 4px;
   padding: 16px 12px;
   border: 0;
-  border-radius: 6px;
-  background:
-    repeating-linear-gradient(90deg, #b62030 0 4px, transparent 4px 7.5px) 8px 4px / calc(100% - 16px) 1.5px no-repeat,
-    repeating-linear-gradient(90deg, #b62030 0 4px, transparent 4px 7.5px) 8px calc(100% - 4px) / calc(100% - 16px) 1.5px no-repeat,
-    #f8f1df;
-  box-shadow: 0 4px #a89879;
-  color: #17181a;
-  font: 700 26px/28px var(--sign);
+  border-radius: 14px;
+  background: var(--red);
+  color: #fff;
+  font: 700 25px/28px "Sofia Sans Condensed", "Arial Narrow", sans-serif;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
 .button:active {
-  box-shadow: 0 1px #a89879;
-  transform: translateY(3px);
+  background: #a6111a;
 }
 
 .button small {
@@ -227,7 +221,7 @@ footer {
   max-width: 460px;
   margin: 0 auto;
   padding: 26px 24px max(24px, env(safe-area-inset-bottom));
-  color: #a6a1b6;
+  color: #aaa497;
   font-size: 14px;
   line-height: 20px;
 }
