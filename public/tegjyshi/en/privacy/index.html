@@ -40,7 +40,7 @@ adverts.</p>
 <h2>Who is responsible</h2>
 <p>KrosStack, a sole trader in Belgium (company number 1045.749.971). Privacy questions:
 <a href="mailto:info@krosstack.com">info@krosstack.com</a>. For the adverts Google is
-responsible too, for what it does with the data itself.</p>
+responsible too, for what Google itself does with the data.</p>
 
 <h2>What is kept on your device</h2>
 <p>Your matches against the computer, your scores and your settings are kept in one file on your device. If Android
@@ -126,15 +126,16 @@ list, but you cannot type one. Nobody can write or send anything to anybody.</p>
 gets its place back after a break, and a short number made from its IP address. The number keeps people in one household
 from getting a second hand of the same deal. Thousands of addresses give the same number, and at another table it is a
 different one, so nobody can tell the address from it.</p>
-<p>The server erases all of this as soon as everybody has left the table. If everybody only loses the connection, it
-keeps the places for ten minutes from when it notices that, and then erases everything. That is usually done within half
-an hour. At Cloudflare it could still be restored for up to 30 days after that. We keep no list of who played with whom.</p>
+<p>The server erases all of this as soon as everybody has left the table, and ten minutes after the last card at the
+latest. If everybody loses the connection during a match, it keeps the places for ten minutes from when it notices that,
+and then erases everything. That takes 40 minutes at most. At Cloudflare it could still be restored for up to 30 days
+after that. We keep no list of who played with whom.</p>
 <p>Your phone keeps the key and the table in the game’s file until the match is over for you. When you leave a match
 early, it keeps the number of that table, for the last twenty of them, and tells the server not to send you back there,
 because you have seen cards there. If backups are switched on, this goes with the file to your Google account.</p>
 <p>The server also counts the new tables of a day by groups of IP addresses, so that one household cannot take them all.
-The next day it starts counting again. We use the IP address itself to count how often
-somebody connects within a minute. Apart from that count, this server does not store it either.</p>
+The next day it starts counting again. We use the IP address itself to count how often somebody connects within a minute.
+Apart from that count, this server does not store it either.</p>
 <p>This server also runs at Cloudflare, and what it stores is in the European Union. What is said above about Cloudflare
 is true here too: each phone first connects to a computer near it, Cloudflare keeps technical records of its own, and
 for what leaves the European Union the same agreements hold. Its statistics show how many tables there were, how often
