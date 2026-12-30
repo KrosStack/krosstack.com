@@ -104,21 +104,26 @@ test("the listed page of a daily app shows a link to today, and sends on only a 
   for (const [home, days] of listed) {
     const html = read(fileAt(home));
     assert.match(html, /<a id="today"[^>]*\shidden/, `${home} without JavaScript`);
-    /** What the page's own scripts do for a visitor who opens it with this ending, and taps the link on [tapped]. */
+    /** What the head's scripts do for a visitor who opens the page with this ending, and taps the link on [tapped]. */
     const visit = (opened, hash, tapped = opened) => {
       let now = new Date(opened);
-      let whenTapped;
-      let whenRead;
+      const on = {};
+      const addEventListener = (event, listener) => (on[event] = listener);
       const sentTo = [];
-      const link = { hidden: true, addEventListener: (_, listener) => (whenTapped = listener) };
-      const document = { getElementById: (id) => (id === "today" && whenRead ? link : null), addEventListener: (_, listener) => (whenRead = listener) };
+      const link = { hidden: true, addEventListener };
+      let isRead = false;
+      const document = { getElementById: (id) => (isRead && id === "today" ? link : null), addEventListener };
       const context = { document, location: { hash, replace: (to) => sentTo.push(to) }, Date: function () { return now; } };
-      const scripts = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>(.*?)<\/script>/gs)].map((match) => match[1]);
+      const scripts = [...html.split("</head>")[0].matchAll(/<script(?![^>]*\ssrc=)[^>]*>(.*?)<\/script>/gs)].map((match) => match[1]);
       assert.ok(scripts.length > 0, home);
       for (const script of scripts) runInNewContext(script, context);
-      whenRead();
+      // Later than this, the page would already be on the screen.
+      const sentAtOnce = [...sentTo];
+      isRead = true;
+      on.DOMContentLoaded();
       now = new Date(tapped);
-      whenTapped();
+      on.click();
+      assert.deepEqual(sentTo, sentAtOnce, home);
       return { hidden: link.hidden, href: link.href, sentTo };
     };
     const dayOf = (address) => address.slice(home.length, -1);

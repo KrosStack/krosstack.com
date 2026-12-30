@@ -104,5 +104,5 @@ export function preview({ date, game, cards }: Hand, language: Language): Promis
   return picture({ game, cards, title: `${texts.canYou} ${texts.inGame(gameName(game))}?`, label: texts.withThese, leaf: leaf(day, texts.months[month - 1]) });
 }
 
-/** The page that opens today's hand. */
-export const homePreview = (language: Language) => picture({ game: HOME.game, cards: HOME.cards, title: NAME, label: TEXTS[language].handOfTheDay });
+/** The app's own page. */
+export const homePreview = (language: Language) => picture({ game: HOME.game, cards: HOME.cards, title: NAME, label: TEXTS[language].kind });
