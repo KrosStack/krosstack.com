@@ -1,7 +1,7 @@
 // The texts of the site in English, and the shape each other language has to fill in (see nl.ts). The privacy page is
 // too long for a list like this: it is in PrivacyEn.astro and PrivacyNl.astro, beside this file.
 // The logo's generator, outside this repository, reads the headline from this file.
-import type { AppId } from "../apps";
+import type { AppId, AppToTry } from "../apps";
 import type { Device, Moment, ProjectId, ShowcaseId } from "../projects";
 import type { ClientTexts } from "./client";
 
@@ -20,6 +20,8 @@ export interface Texts {
   services: readonly string[];
   projects: {
     entries: Record<ProjectId, { line: string; link: string }>;
+    /** The link to the page of an app on this site. */
+    tries: Record<AppToTry, string>;
     /** Read out with the name of the app in front of it. */
     policy: string;
     /** What the dots under the pictures choose, for screen readers. */
@@ -85,6 +87,12 @@ export const EN: Texts = {
       krostheory: { line: "Practice for the driving theory exam in Flanders, in Dutch.", link: "Open on Google Play" },
       tegjyshi: { line: "Five card games Albanians grow up with: online, with friends or against the computer.", link: "Open on Google Play" },
       krosscope: { line: "Shows developers what a change will touch.", link: "Open on GitHub" },
+    },
+    tries: {
+      kroskaart: "About the two games",
+      kroswoord: "Play in your browser",
+      krostheory: "Try a question",
+      tegjyshi: "See today’s hand",
     },
     policy: "Privacy policy",
     moments: {

@@ -31,7 +31,7 @@ const main = one(document, "main");
 main.style.setProperty("--flight", `${FLIGHT_MS}ms`);
 const puzzle: Puzzle = JSON.parse(main.dataset.puzzle ?? "");
 // The address of a day that has not come yet leads to today's puzzle.
-if (!hasBegun(puzzle.date, Date.now())) location.replace("/kroswoord/");
+if (!hasBegun(puzzle.date, Date.now())) location.replace("/kroswoord/#today");
 
 const scene = one<SVGSVGElement>(main, ".scene");
 const town = one<SVGGElement>(main, ".town");

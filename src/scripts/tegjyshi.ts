@@ -12,7 +12,7 @@ const game = GAMES.find((each) => each === main?.dataset.game);
 if (!main || !date || !last || !home || !game) throw new Error("This is not the page of a hand");
 
 // A hand of a day that has not begun anywhere yet leads to today's hand.
-if (date > new Date(Date.now() + FURTHEST_AHEAD_MS).toISOString().slice(0, 10)) location.replace(home);
+if (date > new Date(Date.now() + FURTHEST_AHEAD_MS).toISOString().slice(0, 10)) location.replace(`${home}#today`);
 
 const now = new Date();
 const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");

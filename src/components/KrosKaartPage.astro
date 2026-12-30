@@ -8,7 +8,7 @@ import AppPageHead from "./AppPageHead.astro";
 import { STORE_PAGES } from "../apps";
 import king from "../kroskaart/figure_king.webp?url";
 import queen from "../kroskaart/figure_queen.webp?url";
-import { LANGUAGES, homeOf, type Language } from "../kroskaart/texts";
+import { LANGUAGES, LANGUAGE_NAMES, homeOf, type Language } from "../kroskaart/texts";
 import { wordsIn } from "../kroskaart/words";
 
 interface Props {
@@ -115,6 +115,9 @@ const preview = { file: "preview.jpg", type: "image/jpeg", width: 1200, height: 
         </div>
         <a data-android href={STORE_PAGES.kroskaart}>{texts.play}</a>
       </div>
+      <p class="languages">
+        {LANGUAGES.filter((other) => other !== language).map((other) => <a href={homeOf(other)} lang={other} hreflang={other}>{LANGUAGE_NAMES[other]}</a>)}
+      </p>
     </main>
     <AppPageFooter name="KrosKaart" policy={`/kroskaart/privacy/#${language}`} language={language} />
     <script>
