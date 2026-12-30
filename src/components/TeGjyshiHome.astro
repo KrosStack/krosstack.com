@@ -1,12 +1,12 @@
 ---
 // Te Gjyshi's own page, with a link to the hand of today. Search engines list this one, and not the pages of the days.
 import TeGjyshi from "../layouts/TeGjyshi.astro";
-import TodayLink from "./TodayLink.astro";
+import Today from "./Today.astro";
 import { STORE_PAGES } from "../apps";
 import { onCloth } from "../tegjyshi/cards";
 import { faceOf } from "../tegjyshi/faces";
 import { HANDS } from "../tegjyshi/hands";
-import { HOME, NAME, TEXTS, homeOf, type Language } from "../tegjyshi/texts";
+import { HOME, NAME, TEXTS, capitalised, homeOf, type Language } from "../tegjyshi/texts";
 
 interface Props {
   language: Language;
@@ -14,22 +14,25 @@ interface Props {
 
 const { language } = Astro.props;
 const texts = TEXTS[language];
+const home = homeOf(language);
 const laid = onCloth(HOME.cards, faceOf);
 ---
 
-<TeGjyshi language={language} title={NAME} description={texts.about} game={HOME.game} picture={texts.handOfTheDay}>
+<TeGjyshi language={language} title={texts.homeTitle} description={texts.about} game={HOME.game} picture={texts.handOfTheDay}>
+  <Today slot="head" home={home} first={HANDS[0].date} last={HANDS[HANDS.length - 1].date} />
   <main>
     <div class="rug">
       <div class="room"><h1 class="title">{NAME}</h1></div>
-      <div class="border"><p>{texts.handOfTheDay}</p></div>
+      <div class="border"><p>{texts.kind}</p></div>
     </div>
     <div class="fringe"></div>
     <div class="table">
       <svg class="hand" viewBox={`0 0 ${laid.width} ${laid.height.toFixed(1)}`} aria-hidden="true" set:html={laid.svg} />
       <div class="words">
         <p>{texts.about}</p>
-        <TodayLink class="button" home={homeOf(language)} first={HANDS[0].date} last={HANDS[HANDS.length - 1].date}>{texts.today}</TodayLink>
+        <a id="today" class="button" href={home} hidden>{texts.today}</a>
         <a class="button second" href={STORE_PAGES.tegjyshi}>{NAME} <small>{texts.onGooglePlay}</small></a>
+        <p class="later">{capitalised(texts.forAndroid)}</p>
       </div>
     </div>
   </main>

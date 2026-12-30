@@ -12,7 +12,7 @@ import { LANGUAGES, NAME, TEXTS, homeOf, type Language } from "../tegjyshi/texts
 
 interface Props {
   language: Language;
-  /** The day of the hand. The page of today's hand has none, and is the one that search engines may list. */
+  /** The day of the hand. The app's own page has none, and is the one that search engines may list. */
   date?: string;
   title: string;
   description: string;
@@ -74,6 +74,7 @@ const rug = `:root{--ground:${WOOL[ground]};--edge:${WOOL[edge]};--border:url("$
       <p>
         {texts.nothingKept} <a href={pathOf("privacy", "en")}>{texts.privacy}</a>, <a href={`${homeOf(language)}privacy/`}>{texts.policy}</a>.
       </p>
+      {!date && LANGUAGES.filter((other) => other !== language).map((other) => <p><a href={homeOf(other)} lang={other} hreflang={other}>{TEXTS[other].language}</a></p>)}
     </footer>
   </body>
 </html>

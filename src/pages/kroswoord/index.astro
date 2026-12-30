@@ -2,7 +2,7 @@
 // /kroswoord/ is KrosWoord's own page, with a link to the puzzle of today. Search engines list this one, and not the
 // pages of the days.
 import Paving from "../../components/Paving.astro";
-import TodayLink from "../../components/TodayLink.astro";
+import Today from "../../components/Today.astro";
 import KrosWoord from "../../layouts/KrosWoord.astro";
 import { STORE_PAGES } from "../../apps";
 import { DAYS } from "../../kroswoord/days";
@@ -22,6 +22,7 @@ const view = viewAt(words, words.length);
   weekday={SIGN_WEEKDAY}
   isListed
 >
+  <Today slot="head" home="/kroswoord/" first={DAYS[0].date} last={DAYS[DAYS.length - 1].date} />
   <main>
     <div class="sky">
       <header><h1>KrosWoord</h1></header>
@@ -34,7 +35,7 @@ const view = viewAt(words, words.length);
       <Paving />
       <section class="end">
         <p class="next">Elke dag een nieuw huis van vijf woorden, telkens met één letter erbij.</p>
-        <TodayLink class="main" home="/kroswoord/" first={DAYS[0].date} last={DAYS[DAYS.length - 1].date}>Speel het huis van vandaag</TodayLink>
+        <a id="today" class="main" href="/kroswoord/" hidden>Speel het huis van vandaag</a>
         <a class="tool" href={STORE_PAGES.kroswoord}>Gratis op Google Play</a>
         <noscript><p class="next">Zet JavaScript aan om hier te spelen.</p></noscript>
       </section>

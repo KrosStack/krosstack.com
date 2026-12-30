@@ -24,7 +24,7 @@ export const NL: Texts = {
       kroskaart: "Over de twee spelen",
       kroswoord: "Speel in uw browser",
       krostheory: "Probeer een vraag",
-      tegjyshi: "De hand van vandaag",
+      tegjyshi: "Bekijk de kaarten van vandaag",
     },
     policy: "Privacybeleid",
     moments: {

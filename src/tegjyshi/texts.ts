@@ -14,7 +14,12 @@ export const HOME: { game: Game; cards: string[] } = { game: "murlan", cards: ["
 const GAME_NAMES: Record<Game, string> = { murlan: "murlan", xing: "xing", spathi: "spathi", katesh: "5 katësh", five_hundred: "pesëqindësh" };
 
 interface Texts {
+  /** What the language calls itself. */
+  language: string;
   locale: string;
+  /** The title of the page that belongs to no day, and what stands on its rug. */
+  homeTitle: string;
+  kind: string;
   months: string[];
   /** The dare, without its question mark: a game and the cards may follow. */
   canYou: string;
@@ -54,7 +59,10 @@ interface Texts {
 
 export const TEXTS: Record<Language, Texts> = {
   sq: {
+    language: "Shqip",
     locale: "sq_AL",
+    homeTitle: "Te Gjyshi: lojëra me letra, falas për Android",
+    kind: "Lojëra me letra",
     months: ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"],
     canYou: "A më mund",
     inGame: (game) => `në ${game}`,
@@ -85,7 +93,7 @@ export const TEXTS: Record<Language, Texts> = {
     suits: { s: "maç", h: "kupë", c: "spathi", d: "karo" },
     card: (rank, suit) => `${rank} ${suit}`,
     jokers: { red: "xhol i kuq", black: "xhol i zi" },
-    about: "Murlan, xing, spathi, 5 katësh dhe pesëqindësh. Çdo ditë, të njëjtat letra për të gjithë.",
+    about: "Murlan, xing, spathi, 5 katësh dhe pesëqindësh. Çdo ditë ka një dorë të re. Të njëjtat letra për të gjithë.",
     madeBy: "Te Gjyshi është bërë nga",
     // An Albanian name takes a -t when something is of that person.
     soleTrader: (owner) => `biznes individual i ${owner}t`,
@@ -95,7 +103,10 @@ export const TEXTS: Record<Language, Texts> = {
     policy: "privatësia e lojës",
   },
   en: {
+    language: "English",
     locale: "en_GB",
+    homeTitle: "Te Gjyshi: card games, free for Android",
+    kind: "Card games",
     months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     canYou: "Can you beat me",
     inGame: (game) => `at ${game}`,
@@ -126,7 +137,7 @@ export const TEXTS: Record<Language, Texts> = {
     suits: { s: "spades", h: "hearts", c: "clubs", d: "diamonds" },
     card: (rank, suit) => `${rank} of ${suit}`,
     jokers: { red: "red joker", black: "black joker" },
-    about: "Murlan, xing, spathi, 5 katësh and pesëqindësh. Every day, the same cards for everyone.",
+    about: "Murlan, xing, spathi, 5 katësh and pesëqindësh. There is a new hand every day. The same cards for everyone.",
     madeBy: "Te Gjyshi is made by",
     soleTrader: (owner) => `sole trader ${owner}`,
     belgium: "Belgium",

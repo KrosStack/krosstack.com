@@ -46,7 +46,7 @@ export const STORE_PAGES: Record<AppId, string> = {
   tegjyshi: "https://play.google.com/store/apps/details?id=be.krosstack.tegjyshi",
 };
 
-/** Where the homepage sends a reader of this language to try an app. KrosCourt has no page yet. #today is in TodayLink.astro. */
+/** Where the homepage sends a reader of this language to try an app. KrosCourt has no page yet. #today is in Today.astro. */
 export const TRY_LINKS = {
   kroskaart: { en: "/kroskaart/en/", nl: "/kroskaart/" },
   // These two are only in Dutch, like the apps.

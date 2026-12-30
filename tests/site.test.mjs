@@ -97,29 +97,42 @@ test("only / (the device's language), a link to today and a puzzle or hand of a 
   assert.deepEqual(loading.map(addressOf).sort(), PUZZLES.toSorted());
 });
 
-test("the listed page of a daily app shows a link to today, and sends on only a visitor who asked for today", () => {
+test("the listed page of a daily app shows a link to today, and sends on only a visitor who asked for today", (t) => {
+  const zone = process.env.TZ;
+  t.after(() => (zone === undefined ? delete process.env.TZ : (process.env.TZ = zone)));
   const listed = [["/kroswoord/", PUZZLES], ...TEGJYSHI.map((home) => [home, HANDS.filter((address) => address.startsWith(`${home}2`))])];
   for (const [home, days] of listed) {
     const html = read(fileAt(home));
     assert.match(html, /<a id="today"[^>]*\shidden/, `${home} without JavaScript`);
-    /** What the page's own scripts do for a visitor who opens it with this ending, at noon of this day. */
-    const visit = (day, hash) => {
-      const link = { hidden: true };
+    /** What the page's own scripts do for a visitor who opens it with this ending, and taps the link on [tapped]. */
+    const visit = (opened, hash, tapped = opened) => {
+      let now = new Date(opened);
+      let whenTapped;
+      let whenRead;
       const sentTo = [];
-      const noon = new Date(`${day}T12:00:00`);
-      const context = { document: { getElementById: (id) => (id === "today" ? link : null) }, location: { hash, replace: (to) => sentTo.push(to) }, Date: function () { return noon; } };
+      const link = { hidden: true, addEventListener: (_, listener) => (whenTapped = listener) };
+      const document = { getElementById: (id) => (id === "today" && whenRead ? link : null), addEventListener: (_, listener) => (whenRead = listener) };
+      const context = { document, location: { hash, replace: (to) => sentTo.push(to) }, Date: function () { return now; } };
       const scripts = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>(.*?)<\/script>/gs)].map((match) => match[1]);
       assert.ok(scripts.length > 0, home);
       for (const script of scripts) runInNewContext(script, context);
+      whenRead();
+      now = new Date(tapped);
+      whenTapped();
       return { hidden: link.hidden, href: link.href, sentTo };
     };
     const dayOf = (address) => address.slice(home.length, -1);
-    for (const address of [days[0], days.at(-1)]) {
-      assert.deepEqual(visit(dayOf(address), ""), { hidden: false, href: address, sentTo: [] });
-      assert.deepEqual(visit(dayOf(address), "#today"), { hidden: false, href: address, sentTo: [address] });
-    }
     const dayAfter = new Date(Date.parse(dayOf(days.at(-1))) + 86_400_000).toISOString().slice(0, 10);
-    assert.deepEqual(visit(dayAfter, "#today"), { hidden: true, href: undefined, sentTo: [] }, `${home} after its last day`);
+    // Just after midnight and just before it, where the day has another date in UTC.
+    for (const [zone, time] of [["Pacific/Kiritimati", "T00:30"], ["Pacific/Pago_Pago", "T23:30"]]) {
+      process.env.TZ = zone;
+      for (const address of [days[0], days.at(-1)]) {
+        assert.deepEqual(visit(dayOf(address) + time, ""), { hidden: false, href: address, sentTo: [] });
+        assert.deepEqual(visit(dayOf(address) + time, "#today"), { hidden: false, href: address, sentTo: [address] });
+      }
+      assert.deepEqual(visit(dayAfter + time, "#today"), { hidden: true, href: undefined, sentTo: [] }, `${home} after its last day`);
+      assert.equal(visit(dayOf(days[0]) + time, "", dayOf(days[1]) + time).href, days[1], `${home} left open until the next day`);
+    }
   }
 });
 
@@ -131,6 +144,26 @@ test("the homepage leads to the page of every app that has one, in the reader's 
       assert.deepEqual(own, app in TRY_LINKS[locale] ? [TRY_LINKS[locale][app]] : [], `the ${app} card on ${address}`);
       for (const link of own) assert.ok(APP_PAGES.includes(link.split("#")[0]), `${link} is in the sitemap`);
     }
+  }
+});
+
+test("every page of an app that search engines list is linked from another page that they list", () => {
+  const listed = [...everyPage.map(({ address }) => address), ...POLICIES, TERMS_PAGE, ...APP_PAGES];
+  const linkedFrom = (address) => listed.filter((other) => other !== address && new RegExp(`<a [^>]*href="${address}(?:#[^"]*)?"`).test(read(fileAt(other))));
+  for (const address of APP_PAGES) assert.ok(linkedFrom(address).length > 0, address);
+});
+
+test("whoever comes for today from a page of another day gets there at once", () => {
+  const codeOf = (address) => {
+    const html = read(fileAt(address));
+    return [html, ...[...html.matchAll(/src="(\/_astro\/[^"]+\.js)"/g)].map((match) => read(match[1].slice(1)))].join("\n");
+  };
+  assert.match(read(fileAt(PUZZLES[0])), /<a href="\/kroswoord\/#today"/);
+  assert.match(codeOf(PUZZLES[0]), /location\.replace\([`"']\/kroswoord\/#today/);
+  for (const home of TEGJYSHI) {
+    const hand = HANDS.find((address) => address.startsWith(`${home}2`));
+    assert.match(read(fileAt(hand)), new RegExp(`<a [^>]*href="${home}#today" data-over`));
+    assert.match(codeOf(hand), /location\.replace\([^)]*#today/);
   }
 });
 

@@ -4,6 +4,8 @@ import type { Reason } from "./hand.ts";
 
 export const LANGUAGES = ["nl", "en", "fr"] as const;
 export type Language = (typeof LANGUAGES)[number];
+/** What each language calls itself. */
+export const LANGUAGE_NAMES: Record<Language, string> = { nl: "Nederlands", en: "English", fr: "Français" };
 
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export const homeOf = (language: Language) => (language === "nl" ? "/kroskaart/" : `/kroskaart/${language}/`);
