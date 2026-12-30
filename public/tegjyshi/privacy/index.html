@@ -133,12 +133,12 @@ tavolinë.</p>
 <p>Për lojën serveri ruan letrat, lëvizjet dhe pikët, emrat nga lista, dhe që nga versioni 2.0.2 edhe fotot, anët e
 pasme të letrave dhe qilimat. Ai shënon kush është i lidhur dhe kush i ka parë pikët e një dore, kush nuk ka luajtur
 ende asnjë herë, kush u ul në mes të një dore, kush ka luajtur në cilat duar, sa shpesh kohët e fundit dikush nuk ka
-luajtur me kohë, kush ka dalë dhe kush doli i fundit, dhe kohët që i tregojnë kur mbaron një radhë ose një ndërprerje.
-Ai ruan edhe cilat rregulla i njeh loja në çdo telefon, një çelës të rastësishëm të çdo telefoni, që ai ta marrë përsëri
-vendin pas një ndërprerjeje, dhe një numër të shkurtër të nxjerrë nga adresa e tij IP. Ky numër nuk lejon që dikush nga
-e njëjta shtëpi të marrë edhe një herë letra në të njëjtën dorë, të kthehet në një lojë nga e cila ka dalë dikush prej
-tyre, ose të fitojë sepse del tjetri. Mijëra adresa japin të njëjtin numër, dhe te një tavolinë tjetër numri është
-tjetër, prandaj prej tij askush nuk e gjen dot adresën.</p>
+luajtur me kohë, kush ka dalë dhe kush doli i fundit, dhe deri kur zgjat një radhë ose një ndërprerje. Ai ruan edhe
+cilat rregulla i njeh loja në çdo telefon, një çelës të rastësishëm të çdo telefoni, që ai ta marrë përsëri vendin pas
+një ndërprerjeje, dhe një numër të shkurtër të nxjerrë nga adresa e tij IP. Ky numër nuk lejon që dikush nga e njëjta
+shtëpi të marrë edhe një herë letra në të njëjtën dorë, të kthehet në një lojë nga e cila ka dalë dikush prej tyre, ose
+të fitojë sepse del tjetri. Mijëra adresa japin të njëjtin numër, dhe te një tavolinë tjetër numri është tjetër, prandaj
+prej tij askush nuk e gjen dot adresën.</p>
 <p>Serveri i fshin të gjitha këto sapo të gjithë të kenë dalë nga tavolina, dhe më së voni dhjetë minuta pas fundit të
 lojës. Nëse gjatë lojës të gjithëve u shkëputet lidhja, ai i mban vendet për dhjetë minuta pasi e vë re këtë, dhe pastaj
 fshin gjithçka. Zakonisht kjo nuk zgjat më shumë se 40 minuta. Te Cloudflare mund të rikthehet ende deri në 30 ditë pas
@@ -147,9 +147,11 @@ kësaj. Ne nuk mbajmë asnjë listë se kush luajti me kë.</p>
 para fundit, ose e humb sepse nuk luajte me kohë, telefoni e mban numrin e asaj tavoline, për njëzet të fundit, dhe i
 thotë serverit të mos të dërgojë përsëri aty, sepse aty ke parë letra. Nëse kopja rezervë është e ndezur, kjo shkon
 bashkë me skedarin në llogarinë tënde Google.</p>
-<p>Serveri numëron edhe tavolinat e reja të një dite sipas grupeve të adresave IP, që një shtëpi e vetme të mos i zërë
-të gjitha. Të nesërmen numërimi fillon nga e para. Vetë adresën IP e përdorim për të numëruar sa herë lidhet
-dikush brenda një minute. Përveç këtij numërimi, as ky server nuk e ruan adresën.</p>
+<p>Që të gjejë një tavolinë për ty, serveri mban një listë të tavolinave më të reja: lojën, një numër dhe kur filloi
+secila, por jo kush është ulur aty. Tavolinat më të vjetra se një çerek ore dalin nga lista sapo dikush kërkon një
+tavolinë. Serveri numëron edhe tavolinat e reja të një dite sipas grupeve të adresave IP, që një shtëpi e vetme të mos i
+zërë të gjitha. Të nesërmen numërimi fillon nga e para. Vetë adresën IP e përdorim për të numëruar sa herë lidhet dikush
+brenda një minute. Përveç këtij numërimi, as ky server nuk e ruan adresën.</p>
 <p>Edhe ky server punon te Cloudflare, dhe ajo që ruan është në Bashkimin Evropian. Ajo që thuhet më sipër për Cloudflare
 vlen edhe këtu: çdo telefon lidhet së pari me një kompjuter pranë tij, Cloudflare ruan të dhëna teknike të vetat, dhe për
 atë që del nga Bashkimi Evropian vlejnë të njëjtat marrëveshje. Statistikat e tij tregojnë sa tavolina pati, sa shpesh
