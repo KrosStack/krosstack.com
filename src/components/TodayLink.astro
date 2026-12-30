@@ -1,0 +1,27 @@
+---
+// The link of an app's page to what the app has for today, in the day of the visitor's own clock. A link that ends in
+// #today goes straight on to it. The bare address does not: search engines list that page, and one that sends
+// everybody on is out of the list. The link stays hidden without JavaScript and on a day that has no page.
+interface Props {
+  /** The page of the app. Each day has its own page below it. */
+  home: string;
+  /** The first and the last day with a page. */
+  first: string;
+  last: string;
+  class: string;
+}
+
+const { home, first, last, class: look } = Astro.props;
+---
+
+<a id="today" class={look} href={home} hidden><slot /></a>
+<script is:inline define:vars={{ home, first, last }}>
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  if (today >= first && today <= last) {
+    const link = document.getElementById("today");
+    link.href = `${home}${today}/`;
+    link.hidden = false;
+    if (location.hash === "#today") location.replace(link.href);
+  }
+</script>

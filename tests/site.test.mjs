@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import { SITE } from "../src/site.ts";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
@@ -44,6 +45,11 @@ const TEGJYSHI = ["/tegjyshi/", "/tegjyshi/en/"];
 const APP_PAGES = ["/kroskaart/", "/kroskaart/en/", "/kroskaart/fr/", "/krostheory/", "/kroswoord/", ...TEGJYSHI];
 const THEORY_PAGES = [...JSON.parse(readFileSync(new URL("../src/krostheory/questions.json", import.meta.url), "utf8")).flatMap(({ id }) => ["", "a/", "b/", "c/"].map((answer) => `/krostheory/${id}/${answer}`))];
 const HANDS = JSON.parse(readFileSync(new URL("../src/tegjyshi/hands.json", import.meta.url), "utf8")).flatMap(({ date }) => TEGJYSHI.map((home) => `${home}${date}/`));
+/** Where the card of an app on the homepage leads to try it. KrosCourt has no page. */
+const TRY_LINKS = {
+  en: { kroskaart: "/kroskaart/en/", kroswoord: "/kroswoord/#today", krostheory: "/krostheory/", tegjyshi: "/tegjyshi/en/#today" },
+  nl: { kroskaart: "/kroskaart/", kroswoord: "/kroswoord/#today", krostheory: "/krostheory/", tegjyshi: "/tegjyshi/en/#today" },
+};
 const everyPage = Object.values(PAGES).flatMap((page) => Object.entries(page).map(([locale, address]) => ({ locale, address })));
 
 test("the site has exactly the pages it should have", () => {
@@ -83,12 +89,49 @@ test("each page names itself and the same page in the other language", () => {
   }
 });
 
-test("only / (the device's language), the pages that open today and a puzzle or hand of a day to come send visitors on", () => {
+test("only / (the device's language), a link to today and a puzzle or hand of a day to come send visitors on", () => {
   const sendsOn = (file) => /\blocation(?:\.href)?=[^=]|\blocation\.(?:replace|assign)\(/.test(read(file));
   assert.deepEqual(htmlFiles.filter(sendsOn).map(addressOf).sort(), ["/", "/kroswoord/", ...TEGJYSHI, ...HANDS].sort());
   const scripts = files.filter((file) => file.endsWith(".js") && sendsOn(file)).map((file) => file.split("/").at(-1));
   const loading = htmlFiles.filter((file) => scripts.some((script) => read(file).includes(script)));
   assert.deepEqual(loading.map(addressOf).sort(), PUZZLES.toSorted());
+});
+
+test("the listed page of a daily app shows a link to today, and sends on only a visitor who asked for today", () => {
+  const listed = [["/kroswoord/", PUZZLES], ...TEGJYSHI.map((home) => [home, HANDS.filter((address) => address.startsWith(`${home}2`))])];
+  for (const [home, days] of listed) {
+    const html = read(fileAt(home));
+    assert.match(html, /<a id="today"[^>]*\shidden/, `${home} without JavaScript`);
+    /** What the page's own scripts do for a visitor who opens it with this ending, at noon of this day. */
+    const visit = (day, hash) => {
+      const link = { hidden: true };
+      const sentTo = [];
+      const noon = new Date(`${day}T12:00:00`);
+      const context = { document: { getElementById: (id) => (id === "today" ? link : null) }, location: { hash, replace: (to) => sentTo.push(to) }, Date: function () { return noon; } };
+      const scripts = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>(.*?)<\/script>/gs)].map((match) => match[1]);
+      assert.ok(scripts.length > 0, home);
+      for (const script of scripts) runInNewContext(script, context);
+      return { hidden: link.hidden, href: link.href, sentTo };
+    };
+    const dayOf = (address) => address.slice(home.length, -1);
+    for (const address of [days[0], days.at(-1)]) {
+      assert.deepEqual(visit(dayOf(address), ""), { hidden: false, href: address, sentTo: [] });
+      assert.deepEqual(visit(dayOf(address), "#today"), { hidden: false, href: address, sentTo: [address] });
+    }
+    const dayAfter = new Date(Date.parse(dayOf(days.at(-1))) + 86_400_000).toISOString().slice(0, 10);
+    assert.deepEqual(visit(dayAfter, "#today"), { hidden: true, href: undefined, sentTo: [] }, `${home} after its last day`);
+  }
+});
+
+test("the homepage leads to the page of every app that has one, in the reader's language", () => {
+  for (const [locale, address] of Object.entries(PAGES.home)) {
+    for (const app of Object.keys(APPS)) {
+      const card = read(fileAt(address)).match(new RegExp(`<article[^>]*id="${app}".*?</article>`, "s"))?.[0] ?? "";
+      const own = [...card.matchAll(/<a href="(\/[^"]*)"/g)].map((match) => match[1]).filter((link) => link !== POLICY_LINKS[locale][app]);
+      assert.deepEqual(own, app in TRY_LINKS[locale] ? [TRY_LINKS[locale][app]] : [], `the ${app} card on ${address}`);
+      for (const link of own) assert.ok(APP_PAGES.includes(link.split("#")[0]), `${link} is in the sitemap`);
+    }
+  }
 });
 
 test("the policy of every app can be opened from every page, in the page's language", () => {

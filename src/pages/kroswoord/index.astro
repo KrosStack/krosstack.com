@@ -1,7 +1,8 @@
 ---
-// /kroswoord/ opens the puzzle of today, in the day of the visitor's own clock, as the app does. What stands on it is
-// for chats and search engines, for a browser without JavaScript and for the days after the last puzzle in days.json.
+// /kroswoord/ is KrosWoord's own page, with a link to the puzzle of today. Search engines list this one, and not the
+// pages of the days.
 import Paving from "../../components/Paving.astro";
+import TodayLink from "../../components/TodayLink.astro";
 import KrosWoord from "../../layouts/KrosWoord.astro";
 import { STORE_PAGES } from "../../apps";
 import { DAYS } from "../../kroswoord/days";
@@ -11,7 +12,6 @@ import { SIGN, SIGN_NUMBER, SIGN_WEEKDAY } from "../../kroswoord/preview";
 
 const words = SIGN.map((word) => word.length);
 const view = viewAt(words, words.length);
-const [first, last] = [DAYS[0].date, DAYS[DAYS.length - 1].date];
 ---
 
 <KrosWoord
@@ -22,11 +22,6 @@ const [first, last] = [DAYS[0].date, DAYS[DAYS.length - 1].date];
   weekday={SIGN_WEEKDAY}
   isListed
 >
-  <script slot="head" is:inline define:vars={{ first, last }}>
-    const now = new Date();
-    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-    if (today >= first && today <= last) location.replace(`/kroswoord/${today}/`);
-  </script>
   <main>
     <div class="sky">
       <header><h1>KrosWoord</h1></header>
@@ -39,7 +34,8 @@ const [first, last] = [DAYS[0].date, DAYS[DAYS.length - 1].date];
       <Paving />
       <section class="end">
         <p class="next">Elke dag een nieuw huis van vijf woorden, telkens met één letter erbij.</p>
-        <a class="main" href={STORE_PAGES.kroswoord}>Gratis op Google Play</a>
+        <TodayLink class="main" home="/kroswoord/" first={DAYS[0].date} last={DAYS[DAYS.length - 1].date}>Speel het huis van vandaag</TodayLink>
+        <a class="tool" href={STORE_PAGES.kroswoord}>Gratis op Google Play</a>
         <noscript><p class="next">Zet JavaScript aan om hier te spelen.</p></noscript>
       </section>
     </div>

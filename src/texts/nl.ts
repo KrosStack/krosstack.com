@@ -20,6 +20,12 @@ export const NL: Texts = {
       tegjyshi: { line: "Vijf kaartspelen waar Albanezen mee opgroeien: online, met vrienden of tegen de computer.", link: "Open in Google Play" },
       krosscope: { line: "Toont ontwikkelaars wat een wijziging raakt.", link: "Open op GitHub" },
     },
+    tries: {
+      kroskaart: "Over de twee spelen",
+      kroswoord: "Speel in uw browser",
+      krostheory: "Probeer een vraag",
+      tegjyshi: "De hand van vandaag",
+    },
     policy: "Privacybeleid",
     moments: {
       top: "Eerste scherm",

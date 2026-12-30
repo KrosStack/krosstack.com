@@ -1,6 +1,6 @@
 ---
 import "../styles/projects.css";
-import { APP_NAMES, policyLink } from "../apps";
+import { APP_NAMES, TRY_LINKS, canTry, policyLink } from "../apps";
 import { TEXTS, type Locale } from "../locales";
 import { PROJECTS, PROJECT_IDS } from "../projects";
 import FileMap from "./FileMap.astro";
@@ -33,6 +33,7 @@ const { nav, services, projects } = TEXTS[locale];
             <p>{projects.entries[id].line}</p>
             <div class="links">
               <a href={link}>{projects.entries[id].link}</a>
+              {app && canTry(app) && <a href={TRY_LINKS[app][locale]}>{projects.tries[app]}</a>}
               {app && (
                 <a href={policyLink(app, locale)} aria-label={`${APP_NAMES[app]}: ${projects.policy}`}>
                   {projects.policy}
