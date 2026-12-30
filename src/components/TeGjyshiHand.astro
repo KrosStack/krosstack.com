@@ -58,7 +58,7 @@ const title = `${texts.handOfTheDay}: ${name}, ${itsDay}`;
         <a class="button" href={STORE_PAGES.tegjyshi} data-open data-android>{texts.getTheApp} <small>{texts.onGooglePlay}</small></a>
         <p class="later" data-open data-android>{texts.turnBack(itsDay)}</p>
         <button class="button" type="button" data-open data-apple data-send={`${title}. ${until}`} hidden>{texts.sendOn}</button>
-        <a class="button" href={home} data-over hidden>{texts.today}</a>
+        <a class="button" href={`${home}#today`} data-over hidden>{texts.today}</a>
       </div>
     </div>
   </main>

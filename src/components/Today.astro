@@ -1,0 +1,36 @@
+---
+// In the head of an app's page: fills the page's link with the id "today" with the page of today, in the day of the
+// visitor's own clock. A link from elsewhere that ends in #today goes straight on to that page. The bare address does not:
+// search engines list it, and they leave out a page that sends everybody on. The link stays hidden without JavaScript
+// and on a day that has no page.
+interface Props {
+  /** The page of the app. Each day has its own page below it. */
+  home: string;
+  /** The first and the last day with a page. */
+  first: string;
+  last: string;
+}
+
+const { home, first, last } = Astro.props;
+---
+
+<script is:inline define:vars={{ home, first, last }}>
+  const pageOfToday = () => {
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+    return today >= first && today <= last ? `${home}${today}/` : null;
+  };
+  const page = pageOfToday();
+  if (page && location.hash === "#today") location.replace(page);
+  document.addEventListener("DOMContentLoaded", () => {
+    const link = document.getElementById("today");
+    const fill = () => {
+      const address = pageOfToday();
+      link.hidden = !address;
+      if (address) link.href = address;
+    };
+    fill();
+    // The page may have been open since yesterday.
+    link.addEventListener("click", fill);
+  });
+</script>

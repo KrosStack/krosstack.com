@@ -46,5 +46,17 @@ export const STORE_PAGES: Record<AppId, string> = {
   tegjyshi: "https://play.google.com/store/apps/details?id=be.krosstack.tegjyshi",
 };
 
+/** Where the homepage sends a reader of this language to try an app. KrosCourt has no page yet. #today is in Today.astro. */
+export const TRY_LINKS = {
+  kroskaart: { en: "/kroskaart/en/", nl: "/kroskaart/" },
+  // These two are only in Dutch, like the apps.
+  kroswoord: { en: "/kroswoord/#today", nl: "/kroswoord/#today" },
+  krostheory: { en: "/krostheory/", nl: "/krostheory/" },
+  // The app is in Albanian and English.
+  tegjyshi: { en: "/tegjyshi/en/#today", nl: "/tegjyshi/en/#today" },
+} as const satisfies Partial<Record<AppId, Record<Locale, string>>>;
+export type AppToTry = keyof typeof TRY_LINKS;
+export const canTry = (app: AppId): app is AppToTry => app in TRY_LINKS;
+
 /** Pages of an app that belong in the sitemap. The pages for one shared link do not. */
 export const APP_PAGES = ["/kroskaart/", "/kroskaart/en/", "/kroskaart/fr/", "/krostheory/", "/kroswoord/", "/tegjyshi/", "/tegjyshi/en/"];

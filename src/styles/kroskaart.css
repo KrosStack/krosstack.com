@@ -164,6 +164,17 @@ h2 {
   background: var(--paper);
 }
 
+.languages {
+  display: flex;
+  gap: 24px;
+  padding: 12px 18px 0;
+  color: #b3aa9c;
+}
+
+.languages a {
+  padding: 6px 0;
+}
+
 /* --- The hand of the link --------------------------------------------------------------------------------------------- */
 
 /* The poster waits for the hand, but not for ever: the script that lays the hand may not arrive. */
@@ -747,6 +758,7 @@ footer p + p {
     padding: 16px 3.4vw;
   }
 
+  .languages,
   footer {
     padding-inline: 3.4vw;
   }

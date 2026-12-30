@@ -1,4 +1,4 @@
-// What a chat shows with the page that opens today's hand.
+// What a chat shows with the app's own page.
 import type { APIRoute } from "astro";
 import { homePreview } from "../../tegjyshi/preview";
 
